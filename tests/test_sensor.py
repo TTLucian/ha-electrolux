@@ -1203,6 +1203,37 @@ class TestBatteryStatusSensor:
     """batteryStatus is a 1-6 step on the PUREi9 and must be shown as a percentage."""
 
     def _sensor(self, mock_coordinator, value, capability) -> ElectroluxSensor:
+        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+
+        # Wear counter / remaining life test: value is a catalog key
+        # (e.g. "sideBrushRemaining") and capability is the reported data dict.
+        if isinstance(value, str) and value in CATALOG_RVC:
+            entry = CATALOG_RVC[value]
+            entity = ElectroluxSensor(
+                coordinator=mock_coordinator,
+                name="Battery",
+                config_entry=mock_coordinator.config_entry,
+                pnc_id="TEST_PNC",
+                entity_type=SENSOR,
+                entity_name=value,
+                entity_attr=value,
+                entity_source=None,
+                capability=dict(entry.capability_info),
+                unit=entry.unit,
+                device_class=entry.device_class,
+                entity_category=entry.entity_category,
+                icon=entry.entity_icon,
+                catalog_entry=entry,
+            )
+            entity.hass = mock_coordinator.hass
+            entity.appliance_status = {
+                "applianceId": "test_appliance",
+                "properties": {"reported": capability, "desired": {}, "metadata": {}},
+            }
+            entity.reported_state = capability
+            return entity
+
+        # Battery percentage test: value is a raw battery status step (1-6).
         entity = ElectroluxSensor(
             coordinator=mock_coordinator,
             name="Battery",
