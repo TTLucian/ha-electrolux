@@ -10,6 +10,7 @@ from homeassistant.const import UnitOfTemperature, UnitOfTime, UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .cleaning_session import create_last_cleaning_sensors
 from .const import SENSOR, TIME_INVALID_SENTINEL
 from .entity import ElectroluxEntity
 from .util import get_capability, sanitize_nul_string, time_seconds_to_minutes
@@ -55,6 +56,8 @@ async def async_setup_entry(
                         )
                         continue
                 filtered.append(entity)
+            if appliance.appliance_type == "PUREi9":
+                filtered.extend(create_last_cleaning_sensors(coordinator, entry, appliance))
             _LOGGER.debug(
                 "Electrolux add %d SENSOR entities to registry for appliance %s",
                 len(filtered),
@@ -105,6 +108,12 @@ class ElectroluxSensor(ElectroluxEntity, SensorEntity):
         lifetime = getattr(self.catalog_entry, "lifetime_sqm", None) if self.catalog_entry else None
         if isinstance(lifetime, (int, float)) and not isinstance(lifetime, bool) and lifetime > 0:
             return self._remaining_life(value, float(lifetime))
+
+        # Translated enum states (RVC robotStatus / dustbinStatus)
+        if (states := self._translated_states) is not None:
+            if value is None or isinstance(value, bool):
+                return None
+            return states.get(str(value).lower())
 
         # RVC (#130): reduce the persistent-map zone list to a count
         if self.json_path == "mapData/mapMatch/zones":
@@ -321,6 +330,18 @@ class ElectroluxSensor(ElectroluxEntity, SensorEntity):
         if used < 0:
             return None
         return max(0, round(100 - used / lifetime * 100))
+
+    @property
+    def _translated_states(self) -> dict[str, str] | None:
+        states = getattr(self.catalog_entry, "translated_states", None) if self.catalog_entry else None
+        return states if isinstance(states, dict) and states else None
+
+    @property
+    def options(self) -> list[str] | None:
+        """Return the state keys of a translated enum sensor."""
+        if (states := self._translated_states) is not None:
+            return list(dict.fromkeys(states.values()))
+        return None
 
     @property
     def state_class(self) -> SensorStateClass | None:
