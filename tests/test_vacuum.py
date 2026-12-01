@@ -961,6 +961,46 @@ class TestElectroluxVacuumZoneCleaning:
         mock_execute.assert_awaited_once()
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("power_mode", [2, "Smart", "Standard"])
+    async def test_clean_zones_gen1_refuses_level_2(self, power_mode):
+        """Gen 1 has only Eco (1) and Power (3): level 2 is refused before anything is sent."""
+        from homeassistant.exceptions import ServiceValidationError
+
+        vacuum = _make_purei9_gen1_vacuum()
+        vacuum.get_appliance.data.get_capability = MagicMock(return_value={"access": "readwrite"})
+
+        with (
+            patch(
+                "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+                new=AsyncMock(),
+            ) as mock_execute,
+            pytest.raises(ServiceValidationError, match="only has Eco"),
+        ):
+            await vacuum.async_clean_zones(
+                persistent_map_id="map-1",
+                zones=[{"zone_id": "zone-1", "power_mode": 1}, {"zone_id": "zone-2", "power_mode": power_mode}],
+            )
+        mock_execute.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(("power_mode", "expected"), [(1, 1), ("Eco", 1), (3, 3), ("Power", 3)])
+    async def test_clean_zones_gen1_sends_eco_and_power(self, power_mode, expected):
+        vacuum = _make_purei9_gen1_vacuum()
+        vacuum.get_appliance.data.get_capability = MagicMock(return_value={"access": "readwrite"})
+
+        with patch(
+            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            new=AsyncMock(),
+        ) as mock_execute:
+            await vacuum.async_clean_zones(
+                persistent_map_id="map-1",
+                zones=[{"zone_id": "zone-1", "power_mode": power_mode}],
+            )
+        call = mock_execute.await_args
+        assert call is not None
+        assert call.args[2]["CustomPlay"]["zones"] == [{"zoneId": "zone-1", "powerMode": expected}]
+
+    @pytest.mark.asyncio
     async def test_clean_zones_raises_when_capability_absent(self):
         """async_clean_zones raises HomeAssistantError when CustomPlay not supported."""
         from homeassistant.exceptions import HomeAssistantError

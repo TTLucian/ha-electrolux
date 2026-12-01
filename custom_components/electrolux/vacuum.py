@@ -11,7 +11,7 @@ from homeassistant.components.vacuum.const import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.entity_platform import (
     AddEntitiesCallback,
@@ -621,6 +621,12 @@ class ElectroluxVacuum(ElectroluxEntity, StateVacuumEntity):
                         z["zone_id"],
                     )
                 pm = _PUREI9_ANY_SPEED_TO_INT.get(pm, 1)
+            if self._is_purei9_gen1 and pm not in _PUREI9_GEN1_SPEED_TO_INT.values():
+                # Gen 1 has only Eco (1) and Power (3); refuse before anything is sent
+                raise ServiceValidationError(
+                    f"Power mode '{z['power_mode']}' for zone {z['zone_id']} is not available on this "
+                    "PUREi9, which only has Eco (1) and Power (3)."
+                )
             api_zones.append({"zoneId": z["zone_id"], "powerMode": pm})
 
         command = {

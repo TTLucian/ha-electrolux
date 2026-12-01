@@ -134,14 +134,15 @@ class TestRvcModeSetup:
         assert sum(isinstance(e, ElectroluxRvcModeSelect) for e in added) == expected
 
     @pytest.mark.asyncio
-    async def test_number_setup_drops_purei9_power_mode(self):
+    async def test_number_setup_keeps_power_mode(self):
+        """The number entity stays next to the mode select, so existing automations keep working."""
         from custom_components.electrolux.number import async_setup_entry
 
         power_mode = MagicMock(entity_type=Platform.NUMBER, entity_attr="powerMode")
         other = MagicMock(entity_type=Platform.NUMBER, entity_attr="targetTemperatureC")
-        for appliance_type, expected in (("PUREi9", [other]), ("700series", [power_mode, other])):
+        for appliance_type in ("PUREi9", "700series"):
             entry = MagicMock()
             entry.runtime_data = _setup_coordinator(appliance_type, [power_mode, other])
             add_entities = MagicMock()
             await async_setup_entry(MagicMock(), entry, add_entities)
-            assert add_entities.call_args.args[0] == expected
+            assert add_entities.call_args.args[0] == [power_mode, other]

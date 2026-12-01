@@ -661,6 +661,9 @@
       "dwywdatatodryer_programuid": {
         "name": "Dwyw data to dryer program UID"
       },
+      "cleaningcommand": {
+        "name": "Cleaning command"
+      },
       "rvcmode": {
         "name": "Mode",
         "state": {
