@@ -24,6 +24,7 @@
 
 - __docs: explain missing SSE state updates__ by @TTLucian Documented that some appliance states may not arrive through SSE, the limits of the integration's refresh workaround, and the logs and diagnostics needed when reporting stale state. (#357)
 - __docs: add an estimated end-time example__ by @wit3 Added a README template sensor example for an estimated cycle end time. (#386)
+- Updated installation instructions for Home Assistant 2026.11+, where the built-in Marketplace replaces the separate HACS integration.
 
 ## 🔧 Internal / dependency updates
 
