@@ -585,6 +585,15 @@
             },
             "cleaningcommand": {
                 "name": "Städkommando"
+            },
+            "rvcmode": {
+                "name": "Läge",
+                "state": {
+                    "quiet": "Tyst",
+                    "smart": "Smart",
+                    "power": "Power",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {

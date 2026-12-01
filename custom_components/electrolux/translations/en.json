@@ -666,6 +666,15 @@
       },
       "cleaningcommand": {
         "name": "Cleaning command"
+      },
+      "rvcmode": {
+        "name": "Mode",
+        "state": {
+          "quiet": "Quiet",
+          "smart": "Smart",
+          "power": "Power",
+          "eco": "Eco"
+        }
       }
     },
     "sensor": {
