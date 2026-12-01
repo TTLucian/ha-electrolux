@@ -156,6 +156,15 @@ class ElectroluxButton(ElectroluxEntity, ButtonEntity):
             if name.lower().endswith(suffix.lower()):
                 return name[: -len(suffix)]
             return name
+        # A translated name is the full name: Home Assistant already prefixes the
+        # device name (has_entity_name), so the catalog fallback below would show
+        # it twice and in English ("Dryer Dryer manual sync"). The value is only
+        # appended when several buttons share this translation key.
+        if translated:
+            values = self.capability.get("values") if isinstance(self.capability, dict) else None
+            if isinstance(values, dict) and len(values) > 1:
+                return f"{translated} {self.val_to_send}"
+            return translated
         if self.catalog_entry and self.catalog_entry.friendly_name:
             # Get appliance name from coordinator data
             appliances = self.coordinator.data.get("appliances", None)
