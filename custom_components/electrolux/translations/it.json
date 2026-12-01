@@ -663,6 +663,18 @@
             },
             "dwywdatatodryer_programuid": {
                 "name": "DWYW dati all'asciugatrice: UID del programma"
+            },
+            "cleaningcommand": {
+                "name": "Comando di pulizia"
+            },
+            "rvcmode": {
+                "name": "Modalità",
+                "state": {
+                    "quiet": "Silenzioso",
+                    "smart": "Intelligente",
+                    "power": "Alimentazione",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {
@@ -1342,13 +1354,35 @@
                 "name": "Batteria"
             },
             "robotstatus": {
-                "name": "Stato del robot"
+                "name": "Stato del robot",
+                "state": {
+                    "cleaning": "Pulizia",
+                    "paused_cleaning": "Pausa",
+                    "spot_cleaning": "Pulizia macchie",
+                    "paused_spot_cleaning": "Pulizia in pausa",
+                    "returning": "Ritorno alla base di ricarica",
+                    "paused_returning": "Ritorno alla base di ricarica in pausa",
+                    "returning_for_pitstop": "Ritorno per la ricarica",
+                    "paused_returning_for_pitstop": "Ritorno per la ricarica sospeso",
+                    "charging": "Carica",
+                    "sleeping": "Pronto per la pulizia",
+                    "error": "Errore",
+                    "pitstop": "Ricarica per riprendere",
+                    "manual_steering": "Sterzo manuale a sinistra.",
+                    "firmware_upgrade": "Aggiornamento software"
+                }
             },
             "cleaningcommand": {
                 "name": "Comando di pulizia"
             },
             "dustbinstatus": {
-                "name": "Stato del contenitore della polvere"
+                "name": "Stato del contenitore della polvere",
+                "state": {
+                    "connected": "Inserita",
+                    "not_connected": "Non inserita",
+                    "full": "Completo",
+                    "empty": "Svuotato"
+                }
             },
             "mainbrushsqm": {
                 "name": "Utilizzo della spazzola principale"
@@ -1565,6 +1599,30 @@
             },
             "adtankbsoftstandarddose": {
                 "name": "Serbatoio B: dose standard di ammorbidente"
+            },
+            "mainbrushremaining": {
+                "name": "Spazzola"
+            },
+            "sidebrushremaining": {
+                "name": "Pennello laterale"
+            },
+            "filterremaining": {
+                "name": "Filtro particolato"
+            },
+            "lastcleaningstart": {
+                "name": "Inizio dell'ultima pulizia"
+            },
+            "lastcleaningend": {
+                "name": "Ultima pulitura"
+            },
+            "lastcleaningduration": {
+                "name": "durata pulizia"
+            },
+            "lastcleaningarea": {
+                "name": "Ultima pulitura"
+            },
+            "lastcleaningrecharges": {
+                "name": "Ultimi rimborsi per le pulizie"
             }
         },
         "switch": {
@@ -1789,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Indicazione del filtro a carbone"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Mappa"
             }
         }
     }

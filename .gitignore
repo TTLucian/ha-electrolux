@@ -21,6 +21,7 @@ pyrightconfig.local.json
 *.log
 *diag-sample.json*
 *translate.py*
+*test_translation_script.py*
 *claude*
 *subtask*
 *junit.xml*

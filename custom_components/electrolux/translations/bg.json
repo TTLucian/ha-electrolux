@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Сонда Край на готвенето"
+            },
+            "reverseplus": {
+                "name": "Обратно плюс"
+            },
+            "refresh": {
+                "name": "Обновяване на програмата"
+            },
+            "ewx1493a_intensive": {
+                "name": "Интензивно измиване"
+            },
+            "ewx1493a_drymode": {
+                "name": "Сух режим:"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Лесно гладене"
+            },
+            "ewx1493a_steammode": {
+                "name": "Режим на пара"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ултра микс"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Режим „Мокро“"
+            },
+            "adlocalfinetuning": {
+                "name": "Локално фино настройване на автоматичното дозиране"
+            },
+            "defaultsoftplus": {
+                "name": "Стандартно меко плюс"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "намери ме"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Изчистване на персонализирането на цикъла"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Индикация за филтър за грес"
+            },
+            "adtankasel": {
+                "name": "Резервоар за автоматично дозиране А"
+            },
+            "adtankbsel": {
+                "name": "Резервоар за автоматично дозиране Б"
+            },
+            "drynessvalue": {
+                "name": "Ниво на сухота"
+            },
+            "steamvalue": {
+                "name": "Ниво на парата"
+            },
+            "command": {
+                "name": "Dwyw: команда"
+            },
+            "analogspinspeed": {
+                "name": "Скорост"
+            },
+            "analogtemperature": {
+                "name": "Температура"
+            },
+            "extrarinsenumber": {
+                "name": "Допълнителни изплаквания"
+            },
+            "programuid": {
+                "name": "Уникален идентификатор на програмата"
+            },
+            "timemanagerlevel": {
+                "name": "Специалист по управление на времето"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Персонализиране на скоростта на центрофугиране на цикъла"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Температура за персонализиране на цикъла"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Персонализиране на цикъла с допълнителни изплаквания"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "UID на програмата за персонализиране на цикъла"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Мениджър на времето за персонализиране на цикъла"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Данни от Dwyw към UID на програмата на сушилнята"
+            },
+            "cleaningcommand": {
+                "name": "Команда за почистване"
+            },
+            "rvcmode": {
+                "name": "Режим",
+                "state": {
+                    "quiet": "Тих",
+                    "smart": "Звезда",
+                    "power": "Мощност",
+                    "eco": "7)"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Батерия"
             },
             "robotstatus": {
-                "name": "Състояние на робота"
+                "name": "Състояние на робота",
+                "state": {
+                    "cleaning": "Почистване",
+                    "paused_cleaning": "Пауза",
+                    "spot_cleaning": "Почистване на петна",
+                    "paused_spot_cleaning": "Почистването на петна е поставено на пауза",
+                    "returning": "връщане към",
+                    "paused_returning": "Връщането към докинг станцията е поставено на пауза",
+                    "returning_for_pitstop": "Връщане за презареждане",
+                    "paused_returning_for_pitstop": "Връщането за презареждане е поставено на пауза",
+                    "charging": "Зареждане",
+                    "sleeping": "Готово за почистване",
+                    "error": "Грешка",
+                    "pitstop": "Презареждане за възобновяване",
+                    "manual_steering": "Ръчно управление",
+                    "firmware_upgrade": "Актуализиране на софтуера"
+                }
             },
             "cleaningcommand": {
                 "name": "Команда за почистване"
             },
             "dustbinstatus": {
-                "name": "Състояние на кофата за боклук"
+                "name": "Състояние на кофата за боклук",
+                "state": {
+                    "connected": "Вмъкнато",
+                    "not_connected": "Не е поставено",
+                    "full": "Пълен",
+                    "empty": "Изпратено"
+                }
             },
             "mainbrushsqm": {
                 "name": "Използване на основната четка"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Намотка, бобина"
+            },
+            "fcpn_wmalert": {
+                "name": "Функция за известяване за миене"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Функция за поддръжка на устройството за измиване"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Удължаване на функцията против намачкване"
+            },
+            "starttime": {
+                "name": "Отложен старт"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Завършване във функция"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Функция за запаметяване на позицията"
+            },
+            "categorymycare": {
+                "name": "Категория „Моите грижи“"
+            },
+            "categorymyhome": {
+                "name": "Категория „Моят дом“"
+            },
+            "categorymysport": {
+                "name": "Моята категория „Спорт“"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Програмата по подразбиране не може да се презаписва"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Програми на контролния панел"
+            },
+            "pntdanticreaseextension": {
+                "name": "Удължаване на функцията против намачкване"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "Функция за стъпка 2 на EU Dwyw"
+            },
+            "adtankadetstandarddose": {
+                "name": "Резервоар за стандартна доза препарат"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Стандартна доза препарат в резервоар Б"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Стандартна доза омекотител за резервоар Б"
+            },
+            "mainbrushremaining": {
+                "name": "Въртяща се четка"
+            },
+            "sidebrushremaining": {
+                "name": "Странична четка"
+            },
+            "filterremaining": {
+                "name": "Филтър за частици"
+            },
+            "lastcleaningstart": {
+                "name": "Начало на последното почистване"
+            },
+            "lastcleaningend": {
+                "name": "Край на последното почистване"
+            },
+            "lastcleaningduration": {
+                "name": "Продължителност на последното почистване"
+            },
+            "lastcleaningarea": {
+                "name": "Последна зона за почистване"
+            },
+            "lastcleaningrecharges": {
+                "name": "Последни такси за почистване"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Индикация за филтър за дървени въглища"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Карта"
             }
         }
     }

@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Sonda Konec vaření"
+            },
+            "reverseplus": {
+                "name": "Zpětný chod plus"
+            },
+            "refresh": {
+                "name": "Obnovit program"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intenzivní mytí"
+            },
+            "ewx1493a_drymode": {
+                "name": "Suchý režim:"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Snadné žehlení"
+            },
+            "ewx1493a_steammode": {
+                "name": "Režim páry"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Režim pro mokrou vozovku"
+            },
+            "adlocalfinetuning": {
+                "name": "Místní jemné doladění automatického dávkování"
+            },
+            "defaultsoftplus": {
+                "name": "Výchozí měkké plus"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Najdi mě"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Vymazat přizpůsobení cyklu"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Indikace mazacího filtru"
+            },
+            "adtankasel": {
+                "name": "Automatická dávkovací nádrž A"
+            },
+            "adtankbsel": {
+                "name": "Automatická dávkovací nádrž B"
+            },
+            "drynessvalue": {
+                "name": "Úroveň suchosti"
+            },
+            "steamvalue": {
+                "name": "Úroveň páry"
+            },
+            "command": {
+                "name": "Dwyw: příkaz"
+            },
+            "analogspinspeed": {
+                "name": "Otáčky při odstřeďování"
+            },
+            "analogtemperature": {
+                "name": "Teplota"
+            },
+            "extrarinsenumber": {
+                "name": "Dodatečné máchání"
+            },
+            "programuid": {
+                "name": "UID programu"
+            },
+            "timemanagerlevel": {
+                "name": "Manažer/ka času"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Přizpůsobení cyklu – rychlost odstřeďování"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Teplota přizpůsobení cyklu"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Přizpůsobení cyklu – dodatečná máchání"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "UID programu personalizace cyklu"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Správce času personalizace cyklu"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Data Dwyw do programu sušičky UID"
+            },
+            "cleaningcommand": {
+                "name": "Příkaz k čištění"
+            },
+            "rvcmode": {
+                "name": "Režim",
+                "state": {
+                    "quiet": "Quiet",
+                    "smart": "Chytrý",
+                    "power": "Výkon",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Baterie"
             },
             "robotstatus": {
-                "name": "Stav robota"
+                "name": "Stav robota",
+                "state": {
+                    "cleaning": "Čištění",
+                    "paused_cleaning": "Pozastaveno",
+                    "spot_cleaning": "Čištění skvrn",
+                    "paused_spot_cleaning": "Místní čištění pozastaveno",
+                    "returning": "Vrací se do doku",
+                    "paused_returning": "Návrat do dokovací stanice pozastaven",
+                    "returning_for_pitstop": "Vrací se k dobití",
+                    "paused_returning_for_pitstop": "Návrat k dobití pozastaven",
+                    "charging": "Nabíjení",
+                    "sleeping": "Připraveno k úklidu",
+                    "error": "Chyba",
+                    "pitstop": "Pro pokračování je třeba dobít",
+                    "manual_steering": "Ruční řízení vlevo",
+                    "firmware_upgrade": "Aktualizace softwaru"
+                }
             },
             "cleaningcommand": {
                 "name": "Příkaz čištění"
             },
             "dustbinstatus": {
-                "name": "Stav popelnice"
+                "name": "Stav popelnice",
+                "state": {
+                    "connected": "Vloženo",
+                    "not_connected": "\"Není vloženo\"",
+                    "full": "Obsazeno",
+                    "empty": "Vyprázdněno"
+                }
             },
             "mainbrushsqm": {
                 "name": "Použití hlavního kartáče"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Cívka"
+            },
+            "fcpn_wmalert": {
+                "name": "Funkce upozornění na mytí"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Funkce údržby myčky"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Prodloužení proti mačkání"
+            },
+            "starttime": {
+                "name": "Odložený start"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Dokončit v funkci"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Funkce uložení polohy do paměti"
+            },
+            "categorymycare": {
+                "name": "Kategorie Moje péče"
+            },
+            "categorymyhome": {
+                "name": "Kategorie Můj domov"
+            },
+            "categorymysport": {
+                "name": "Moje kategorie Sport"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Výchozí program nelze přepsat"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Programy na ovládacím panelu"
+            },
+            "pntdanticreaseextension": {
+                "name": "Prodloužení proti mačkání"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "Funkce EU Dwyw krok 2"
+            },
+            "adtankadetstandarddose": {
+                "name": "Nádrž na standardní dávku čisticího prostředku"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Standardní dávka čisticího prostředku v nádrži B"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Standardní dávka změkčovače v nádrži B"
+            },
+            "mainbrushremaining": {
+                "name": "Rotační kartáč"
+            },
+            "sidebrushremaining": {
+                "name": "Boční kartáč"
+            },
+            "filterremaining": {
+                "name": "filtr pevných částic"
+            },
+            "lastcleaningstart": {
+                "name": "Poslední zahájení čištění"
+            },
+            "lastcleaningend": {
+                "name": "Konec posledního úklidu"
+            },
+            "lastcleaningduration": {
+                "name": "Doba čištění"
+            },
+            "lastcleaningarea": {
+                "name": "Poslední čištěná oblast"
+            },
+            "lastcleaningrecharges": {
+                "name": "Poslední dobíjení po úklidu"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Indikace filtru dřevěného uhlí"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Mapa"
             }
         }
     }

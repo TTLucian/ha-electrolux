@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Probe Τέλος μαγειρέματος"
+            },
+            "reverseplus": {
+                "name": "Όπισθεν συν"
+            },
+            "refresh": {
+                "name": "Ανανέωση προγράμματος"
+            },
+            "ewx1493a_intensive": {
+                "name": "Έντονο πλύσιμο"
+            },
+            "ewx1493a_drymode": {
+                "name": "Λειτουργία αφύγρανσης"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Εύκολο σιδέρωμα"
+            },
+            "ewx1493a_steammode": {
+                "name": "Λειτουργία ατμού"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Λειτουργία Wet"
+            },
+            "adlocalfinetuning": {
+                "name": "Τοπική λεπτομερής ρύθμιση αυτόματης δοσολογίας"
+            },
+            "defaultsoftplus": {
+                "name": "Προεπιλογή soft plus"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Βρείτε με"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Διαγραφή εξατομίκευσης κύκλου"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Ένδειξη φίλτρου λίπους"
+            },
+            "adtankasel": {
+                "name": "Δεξαμενή αυτόματης δοσομέτρησης Α"
+            },
+            "adtankbsel": {
+                "name": "Δεξαμενή αυτόματης δοσομέτρησης Β"
+            },
+            "drynessvalue": {
+                "name": "Επίπεδο στεγνώματος"
+            },
+            "steamvalue": {
+                "name": "Επίπεδο ατμού"
+            },
+            "command": {
+                "name": "Dwyw: εντολή"
+            },
+            "analogspinspeed": {
+                "name": "Ταχύτητα περιδίνησης"
+            },
+            "analogtemperature": {
+                "name": "Θερμοκρασία"
+            },
+            "extrarinsenumber": {
+                "name": "Επιπλέον ξεβγάλματα"
+            },
+            "programuid": {
+                "name": "Αναγνωριστικό προγράμματος"
+            },
+            "timemanagerlevel": {
+                "name": "Διαχειριστής χρόνου"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Προσαρμογή κύκλου - Ταχύτητα στροφών"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Θερμοκρασία εξατομίκευσης κύκλου"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Εξατομίκευση κύκλου - επιπλέον ξεβγάλματα"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "Αναγνωριστικό χρήστη προγράμματος εξατομίκευσης κύκλου"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Διαχειριστής χρόνου εξατομίκευσης κύκλου"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Δεδομένα Dwyw στο UID προγράμματος στεγνωτηρίου"
+            },
+            "cleaningcommand": {
+                "name": "Εντολή καθαρισμού"
+            },
+            "rvcmode": {
+                "name": "Λειτουργία",
+                "state": {
+                    "quiet": "Σιγανά",
+                    "smart": "Εξυπνη μέθοδος",
+                    "power": "Ισχύς",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Μπαταρία"
             },
             "robotstatus": {
-                "name": "Κατάσταση ρομπότ"
+                "name": "Κατάσταση ρομπότ",
+                "state": {
+                    "cleaning": "Καθαρισμός",
+                    "paused_cleaning": "Σε παύση",
+                    "spot_cleaning": "Καθαρισμός λεκέδων",
+                    "paused_spot_cleaning": "Ο επιτόπιος καθαρισμός τέθηκε σε παύση",
+                    "returning": "Επιστροφή στη βάση φόρτισης",
+                    "paused_returning": "Η επιστροφή στη βάση έχει τεθεί σε παύση",
+                    "returning_for_pitstop": "Επιστροφή για επαναφόρτιση",
+                    "paused_returning_for_pitstop": "Η επιστροφή για επαναφόρτιση τέθηκε σε παύση",
+                    "charging": "Φόρτιση",
+                    "sleeping": "Έτοιμο για καθαρισμό",
+                    "error": "Σφάλμα",
+                    "pitstop": "Φόρτιση για επανάληψη",
+                    "manual_steering": "Χειροκίνητο σύστημα διεύθυνσης",
+                    "firmware_upgrade": "Ενημέρωση λογισμικού"
+                }
             },
             "cleaningcommand": {
                 "name": "Εντολή καθαρισμού"
             },
             "dustbinstatus": {
-                "name": "Κατάσταση κάδου απορριμμάτων"
+                "name": "Κατάσταση κάδου απορριμμάτων",
+                "state": {
+                    "connected": "Εισήχθηκε",
+                    "not_connected": "Δεν έχει τοποθετηθεί",
+                    "full": "Πλήρης",
+                    "empty": "Έγινε εκκένωση"
+                }
             },
             "mainbrushsqm": {
                 "name": "Χρήση κύριας βούρτσας"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Δεξαμενή"
+            },
+            "fcpn_wmalert": {
+                "name": "Λειτουργία ειδοποίησης πλυντηρίου"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Λειτουργία συντήρησης πλυντηρίου"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Επέκταση λειτουργίας κατά του τσαλακώματος"
+            },
+            "starttime": {
+                "name": "Καθυστερημένη έναρξη"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Ολοκλήρωση στη λειτουργία"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Λειτουργία θέσης μνήμης"
+            },
+            "categorymycare": {
+                "name": "Κατηγορία «Η φροντίδα μου»"
+            },
+            "categorymyhome": {
+                "name": "Κατηγορία «Το σπίτι μου»"
+            },
+            "categorymysport": {
+                "name": "Η κατηγορία «Αθλητισμός» μου"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Το προεπιλεγμένο πρόγραμμα δεν μπορεί να αντικατασταθεί"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Προγράμματα στον πίνακα ελέγχου"
+            },
+            "pntdanticreaseextension": {
+                "name": "Επέκταση λειτουργίας κατά του τσαλακώματος"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "Λειτουργία Dwyw βήμα 2 της ΕΕ"
+            },
+            "adtankadetstandarddose": {
+                "name": "Δοχείο τυπικής δόσης απορρυπαντικού"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Τυπική δόση απορρυπαντικού δεξαμενής Β"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Τυπική δόση αποσκληρυντικού δεξαμενής β"
+            },
+            "mainbrushremaining": {
+                "name": "Κύλινδρος βούρτσας"
+            },
+            "sidebrushremaining": {
+                "name": "Πλευρική βούρτσα"
+            },
+            "filterremaining": {
+                "name": "Φίλτρο σωματιδίων"
+            },
+            "lastcleaningstart": {
+                "name": "Έναρξη τελευταίου καθαρισμού"
+            },
+            "lastcleaningend": {
+                "name": "Λήξη τελευταίου καθαρισμού"
+            },
+            "lastcleaningduration": {
+                "name": "Διάρκεια τελευταίου καθαρισμού"
+            },
+            "lastcleaningarea": {
+                "name": "Τελευταίος χώρος καθαρισμού"
+            },
+            "lastcleaningrecharges": {
+                "name": "Τελευταίες χρεώσεις για καθαρισμό"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Ένδειξη φίλτρου άνθρακα"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Χάρτης"
             }
         }
     }

@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Fühlen Sie das Ende des Garvorgangs"
+            },
+            "reverseplus": {
+                "name": "Rückwärts plus"
+            },
+            "refresh": {
+                "name": "Programm aktualisieren"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intensiv-Wäsche"
+            },
+            "ewx1493a_drymode": {
+                "name": "Trockenmodus"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Leicht zu bügeln"
+            },
+            "ewx1493a_steammode": {
+                "name": "Dampfmodus"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra-Mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Nassmodus"
+            },
+            "adlocalfinetuning": {
+                "name": "Lokale Feinabstimmung der automatischen Dosierung"
+            },
+            "defaultsoftplus": {
+                "name": "Standardmäßig Soft Plus"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Finde mich"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Zykluspersonalisierung löschen"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Fettfilteranzeige"
+            },
+            "adtankasel": {
+                "name": "Automatischer Dosiertank A"
+            },
+            "adtankbsel": {
+                "name": "Automatischer Dosiertank B"
+            },
+            "drynessvalue": {
+                "name": "Trocknungsgrad"
+            },
+            "steamvalue": {
+                "name": "Dampfmenge"
+            },
+            "command": {
+                "name": "Dwyw: Befehl"
+            },
+            "analogspinspeed": {
+                "name": "Schleudergeschwindigkeit"
+            },
+            "analogtemperature": {
+                "name": "Temperatur"
+            },
+            "extrarinsenumber": {
+                "name": "Zusätzliche Spülgänge"
+            },
+            "programuid": {
+                "name": "Programm-UID"
+            },
+            "timemanagerlevel": {
+                "name": "Zeit-Manager."
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Anpassung der Schleuderdrehzahl"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Temperatur für die Zykluspersonalisierung"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Anpassung des Waschgangs – zusätzliche Spülgänge"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "UID des Zyklus-Personalisierungsprogramms"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Zeitmanager für die Zykluspersonalisierung"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Dwyw-Daten an Trocknerprogramm-UID"
+            },
+            "cleaningcommand": {
+                "name": "Reinigungsbefehl"
+            },
+            "rvcmode": {
+                "name": "Betriebsmodus",
+                "state": {
+                    "quiet": "ruhig",
+                    "smart": "Intelligent",
+                    "power": "Leistung",
+                    "eco": "Öko"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Batterie"
             },
             "robotstatus": {
-                "name": "Roboterstatus"
+                "name": "Roboterstatus",
+                "state": {
+                    "cleaning": "Reinigung",
+                    "paused_cleaning": "Angehalten",
+                    "spot_cleaning": "Fleckentfernung",
+                    "paused_spot_cleaning": "Punktuelle Reinigung pausiert",
+                    "returning": "Kehrt zur Ladestation zurück",
+                    "paused_returning": "Rückkehr zur Ladestation pausiert",
+                    "returning_for_pitstop": "Kehrt zurück, um aufzuladen",
+                    "paused_returning_for_pitstop": "Rückkehr zum Aufladen pausiert",
+                    "charging": "Beschicken",
+                    "sleeping": "Bereit zum Reinigen",
+                    "error": "Fehler",
+                    "pitstop": "Aufladen, um fortzufahren",
+                    "manual_steering": "Manuelle Lenkung",
+                    "firmware_upgrade": "Software-Update"
+                }
             },
             "cleaningcommand": {
                 "name": "Reinigungsbefehl"
             },
             "dustbinstatus": {
-                "name": "Mülleimerstatus"
+                "name": "Mülleimerstatus",
+                "state": {
+                    "connected": "Eingesetzt",
+                    "not_connected": "nicht eingelegt",
+                    "full": "Vollständig",
+                    "empty": "leergefahren"
+                }
             },
             "mainbrushsqm": {
                 "name": "Verwendung der Hauptbürste"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Spule"
+            },
+            "fcpn_wmalert": {
+                "name": "Waschmaschinen-Warnfunktion"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Wartungsfunktion für die Waschmaschine"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Antifalten-Verlängerung"
+            },
+            "starttime": {
+                "name": "Verzögerter Start"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Im Feature beenden"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Speicherpositionsfunktion"
+            },
+            "categorymycare": {
+                "name": "Kategorie „Meine Versorgung“"
+            },
+            "categorymyhome": {
+                "name": "Startkategorie"
+            },
+            "categorymysport": {
+                "name": "Meine Sportkategorie"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Standardprogramm kann nicht überschrieben werden"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Programme auf dem Bedienfeld"
+            },
+            "pntdanticreaseextension": {
+                "name": "Antifalten-Verlängerung"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "EU Dwyw Schritt 2 Funktion"
+            },
+            "adtankadetstandarddose": {
+                "name": "Tank mit einer Standarddosis Reinigungsmittel"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Tank B – Standarddosis Waschmittel"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Standarddosis Wasserenthärter Tank B"
+            },
+            "mainbrushremaining": {
+                "name": "Bürstenwalze"
+            },
+            "sidebrushremaining": {
+                "name": "Seitenbürste"
+            },
+            "filterremaining": {
+                "name": "Sequenzielle Monte-Carlo-Methode"
+            },
+            "lastcleaningstart": {
+                "name": "Reinigung Start"
+            },
+            "lastcleaningend": {
+                "name": "Ende der letzten Reinigung"
+            },
+            "lastcleaningduration": {
+                "name": "Dauer der letzten Reinigung"
+            },
+            "lastcleaningarea": {
+                "name": "Reinigungsbereich"
+            },
+            "lastcleaningrecharges": {
+                "name": "Letzte Reinigungsgebühren"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Kohlefilteranzeige"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Karte"
             }
         }
     }

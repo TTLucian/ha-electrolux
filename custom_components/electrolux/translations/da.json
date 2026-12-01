@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Probe Slut på madlavning"
+            },
+            "reverseplus": {
+                "name": "Bak plus"
+            },
+            "refresh": {
+                "name": "Opdater program"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intensiv vask"
+            },
+            "ewx1493a_drymode": {
+                "name": "Tørringtilstand"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Let at stryge"
+            },
+            "ewx1493a_steammode": {
+                "name": "Dampfunktion"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra-blanding"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Våd-tilstand"
+            },
+            "adlocalfinetuning": {
+                "name": "Lokal finjustering af automatisk dosering"
+            },
+            "defaultsoftplus": {
+                "name": "Standard blød plus"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Find mig"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Ryd cykluspersonalisering"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Fedtfilterindikation"
+            },
+            "adtankasel": {
+                "name": "Automatisk doseringstank A"
+            },
+            "adtankbsel": {
+                "name": "Automatisk doseringstank B"
+            },
+            "drynessvalue": {
+                "name": "Tørreniveau"
+            },
+            "steamvalue": {
+                "name": "Dampniveau"
+            },
+            "command": {
+                "name": "Dwyw: kommando"
+            },
+            "analogspinspeed": {
+                "name": "Centrifugeringshastighed"
+            },
+            "analogtemperature": {
+                "name": "Temperatur"
+            },
+            "extrarinsenumber": {
+                "name": "Ekstra skylninger"
+            },
+            "programuid": {
+                "name": "Program-UID"
+            },
+            "timemanagerlevel": {
+                "name": "Tidsadministrator"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Tilpasning af cyklushastighed"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Tilpasning af cyklustemperatur"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Tilpasning af program med ekstra skylninger"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "UID for program til tilpasning af cyklus"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Tidsadministrator til tilpasning af cyklus"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Dwyw-data til tørremaskinens program-UID"
+            },
+            "cleaningcommand": {
+                "name": "Rengøringskommando"
+            },
+            "rvcmode": {
+                "name": "Tilstand",
+                "state": {
+                    "quiet": "Stille",
+                    "smart": "Smart",
+                    "power": "Strøm",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Batteri"
             },
             "robotstatus": {
-                "name": "Robot status"
+                "name": "Robot status",
+                "state": {
+                    "cleaning": "Rengøring",
+                    "paused_cleaning": "Sat på pause",
+                    "spot_cleaning": "Pletrensning",
+                    "paused_spot_cleaning": "Pletrensning sat på pause",
+                    "returning": "Vender tilbage til ladestationen",
+                    "paused_returning": "Tilbagevending til docken er sat på pause",
+                    "returning_for_pitstop": "Vender tilbage for at genoplade",
+                    "paused_returning_for_pitstop": "Tilbagevenden for at genoplade er sat på pause",
+                    "charging": "Opladning",
+                    "sleeping": "Klar til at gøre rent",
+                    "error": "Fejl",
+                    "pitstop": "Opladning for at genoptage",
+                    "manual_steering": "Manuel styring",
+                    "firmware_upgrade": "Opdatering af software"
+                }
             },
             "cleaningcommand": {
                 "name": "Rengøringskommando"
             },
             "dustbinstatus": {
-                "name": "Skraldespand status"
+                "name": "Skraldespand status",
+                "state": {
+                    "connected": "indskudt",
+                    "not_connected": "Ikke indsat",
+                    "full": "Fuld",
+                    "empty": "... tømt"
+                }
             },
             "mainbrushsqm": {
                 "name": "Anvendelse af hovedbørste"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Spole"
+            },
+            "fcpn_wmalert": {
+                "name": "Funktion til advarsel om vaskemiddel"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Vedligeholdelsesfunktion for vaskemaskinen"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Antikrøl-forlængelse"
+            },
+            "starttime": {
+                "name": "Forsinket start"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Afslut i funktionen"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Hukommelsespositionsfunktion"
+            },
+            "categorymycare": {
+                "name": "Kategorien Min pleje"
+            },
+            "categorymyhome": {
+                "name": "Kategorien Min bolig"
+            },
+            "categorymysport": {
+                "name": "Min sportskategori"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Standardprogrammet kan ikke overskrives"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Programmer på kontrolpanelet"
+            },
+            "pntdanticreaseextension": {
+                "name": "Antikrøl-forlængelse"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "EU Dwyw trin 2-funktion"
+            },
+            "adtankadetstandarddose": {
+                "name": "Tank en standarddosis vaskemiddel"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Standarddosis af rengøringsmiddel i tank b"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Standarddosis for blødgøringsmiddel i tank B"
+            },
+            "mainbrushremaining": {
+                "name": "Børstevalse"
+            },
+            "sidebrushremaining": {
+                "name": "Sidebørste"
+            },
+            "filterremaining": {
+                "name": "Partikelfilter"
+            },
+            "lastcleaningstart": {
+                "name": "Sidste rengøringsstart"
+            },
+            "lastcleaningend": {
+                "name": "Sidste rengøring sluttede"
+            },
+            "lastcleaningduration": {
+                "name": "Varighed af seneste rengøring"
+            },
+            "lastcleaningarea": {
+                "name": "Sidste rengøringsområde"
+            },
+            "lastcleaningrecharges": {
+                "name": "Seneste rengøringsopkrævninger"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Indikation af kulfilter"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Kort"
             }
         }
     }
