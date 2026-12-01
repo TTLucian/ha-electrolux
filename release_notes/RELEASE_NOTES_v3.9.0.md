@@ -52,4 +52,4 @@ If you own an appliance type that hasn't been tested, your feedback is especiall
 
 BIG thank-yous to all contributors and to all supporters!
 
-Special thanks to @drgreenbaum for the PUREi9 features, fixes, tests, and hardware testing; to @wit3 for washer/dryer and button fixes, translations, and the README documentation update. Thanks also to everyone who reported issues, tested changes, contributed fixes, and helped maintain the project.
+Special thanks to @drgreenbaum for the PUREi9 features, fixes, tests, and hardware testing and to @wit3 for washer/dryer and button fixes, translations, and the README documentation update. Thanks also to everyone who reported issues, tested changes, contributed fixes, and helped maintain the project.
