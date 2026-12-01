@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Küpsetamise lõpp"
+            },
+            "reverseplus": {
+                "name": "Tagurpidikäik pluss"
+            },
+            "refresh": {
+                "name": "Värskenda programmi"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intensiivpesu"
+            },
+            "ewx1493a_drymode": {
+                "name": "Kuivatusrežiim:"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Lihtne triikida"
+            },
+            "ewx1493a_steammode": {
+                "name": "Aururežiim"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Märg režiim"
+            },
+            "adlocalfinetuning": {
+                "name": "Automaatse doosi kohalik peenhäälestus"
+            },
+            "defaultsoftplus": {
+                "name": "Vaikimisi pehme pluss"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Leia mind"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Tühjenda tsükli isikupärastamine"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Rasvafiltri puhastamise märgutuli"
+            },
+            "adtankasel": {
+                "name": "Automaatne doseerimismahuti A"
+            },
+            "adtankbsel": {
+                "name": "Automaatne doseerimismahuti B"
+            },
+            "drynessvalue": {
+                "name": "(KUIVUSASTE)"
+            },
+            "steamvalue": {
+                "name": "Aurutase"
+            },
+            "command": {
+                "name": "Dwyw: käsk"
+            },
+            "analogspinspeed": {
+                "name": "Jah"
+            },
+            "analogtemperature": {
+                "name": "Temperature"
+            },
+            "extrarinsenumber": {
+                "name": "Lisaloputused"
+            },
+            "programuid": {
+                "name": "Programmi UID"
+            },
+            "timemanagerlevel": {
+                "name": "Aja planeerija"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Tsükli isikupärastamise tsentrifuugimiskiirus"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Tsükli isikupärastamise temperatuur"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Tsükli isikupärastamine – lisaloputused"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "Tsükli isikupärastamisprogrammi UID"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Tsükli isikupärastamise aja haldur"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Dwyw-andmed kuivati programmi UID-le"
+            },
+            "cleaningcommand": {
+                "name": "Puhastamiskäsklus"
+            },
+            "rvcmode": {
+                "name": "Režiim",
+                "state": {
+                    "quiet": "Vaikne",
+                    "smart": "Nutikas",
+                    "power": "Võimsus",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Aku"
             },
             "robotstatus": {
-                "name": "Roboti olek"
+                "name": "Roboti olek",
+                "state": {
+                    "cleaning": "Puhastamine",
+                    "paused_cleaning": "Peatatud",
+                    "spot_cleaning": "Kohtpuhastus",
+                    "paused_spot_cleaning": "Kohapealne puhastamine on peatatud",
+                    "returning": "Naaseb dokki",
+                    "paused_returning": "Dokki naasmine on peatatud",
+                    "returning_for_pitstop": "Naaseb laadima",
+                    "paused_returning_for_pitstop": "Tagasisõit laadimiseks on peatatud",
+                    "charging": "Laadimine",
+                    "sleeping": "Puhastamiseks valmis",
+                    "error": "Tõrge",
+                    "pitstop": "Laadimine jätkamiseks",
+                    "manual_steering": "Käsijuhtimine",
+                    "firmware_upgrade": "Tarkvara värskendamine"
+                }
             },
             "cleaningcommand": {
                 "name": "Puhastuskäsk"
             },
             "dustbinstatus": {
-                "name": "Prügikasti olek"
+                "name": "Prügikasti olek",
+                "state": {
+                    "connected": "Sisestatud",
+                    "not_connected": "Sisestamata",
+                    "full": "Full",
+                    "empty": "Tühjendatud"
+                }
             },
             "mainbrushsqm": {
                 "name": "Põhiharja kasutamine"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Küttepool?"
+            },
+            "fcpn_wmalert": {
+                "name": "Pesuri hoiatusteade"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Pesuri hooldusfunktsioon"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Kortsumisvastase tsükli pikendamine"
+            },
+            "starttime": {
+                "name": "Delayed start"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Lõpeta funktsioonis"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Mälupositsiooni funktsioon"
+            },
+            "categorymycare": {
+                "name": "Minu hooldus kategooria"
+            },
+            "categorymyhome": {
+                "name": "Kategooria „Minu kodu“"
+            },
+            "categorymysport": {
+                "name": "Minu spordikategooria"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Vaikeprogrammi ei saa üle kirjutada"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Programmid juhtpaneelil"
+            },
+            "pntdanticreaseextension": {
+                "name": "Kortsumisvastase tsükli pikendamine"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "ELi Dwyw 2. etapi funktsioon"
+            },
+            "adtankadetstandarddose": {
+                "name": "Paak pesuaine standarddoos"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Paagi b puhastusvahendi standarddoos"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Paagi b pehmendi standarddoos"
+            },
+            "mainbrushremaining": {
+                "name": "Harjarull"
+            },
+            "sidebrushremaining": {
+                "name": "Külghari"
+            },
+            "filterremaining": {
+                "name": "P2-tüüpi osakeste filter ."
+            },
+            "lastcleaningstart": {
+                "name": "Viimase puhastamise algus"
+            },
+            "lastcleaningend": {
+                "name": "Viimase koristuse lõpp"
+            },
+            "lastcleaningduration": {
+                "name": "Viimase puhastuse kestus"
+            },
+            "lastcleaningarea": {
+                "name": "Viimane puhastusala"
+            },
+            "lastcleaningrecharges": {
+                "name": "Viimase koristuse tasud"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Söefiltri näidik"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Kaart"
             }
         }
     }

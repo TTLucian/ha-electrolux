@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Sonda Kraj kuhanja"
+            },
+            "reverseplus": {
+                "name": "Obrnuto plus"
+            },
+            "refresh": {
+                "name": "Osvježi program"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intenzivno pranje"
+            },
+            "ewx1493a_drymode": {
+                "name": "Mod odvlaživanja"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Jednostavno glačanje"
+            },
+            "ewx1493a_steammode": {
+                "name": "Parni mod"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Način rada za mokre uvjete"
+            },
+            "adlocalfinetuning": {
+                "name": "Lokalno precizno podešavanje automatskog doziranja"
+            },
+            "defaultsoftplus": {
+                "name": "Zadani soft plus"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Nađi me"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Brisanje prilagodbe ciklusa"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Indikator filtra za masnoću"
+            },
+            "adtankasel": {
+                "name": "Spremnik za automatsko doziranje A"
+            },
+            "adtankbsel": {
+                "name": "Spremnik za automatsko doziranje B"
+            },
+            "drynessvalue": {
+                "name": "Stupanj suhoće"
+            },
+            "steamvalue": {
+                "name": "Razina pare"
+            },
+            "command": {
+                "name": "Dwyw: naredba"
+            },
+            "analogspinspeed": {
+                "name": "Brzina:"
+            },
+            "analogtemperature": {
+                "name": "Temperatura"
+            },
+            "extrarinsenumber": {
+                "name": "Dodatna ispiranja"
+            },
+            "programuid": {
+                "name": "Jedinstveni identifikator programa"
+            },
+            "timemanagerlevel": {
+                "name": "Osoba koja dobro upravlja vremenom"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Prilagodba brzine centrifuge ciklusa"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Temperatura personalizacije ciklusa"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Prilagodba ciklusa – dodatna ispiranja"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "UID programa za prilagodbu ciklusa"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Upravitelj vremena personalizacije ciklusa"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Podaci Dwyw za UID programa sušilice"
+            },
+            "cleaningcommand": {
+                "name": "Naredba za čišćenje"
+            },
+            "rvcmode": {
+                "name": "Način rada",
+                "state": {
+                    "quiet": "Tih/-a",
+                    "smart": "Prikaz pametnih grupa",
+                    "power": "Snaga",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Baterija"
             },
             "robotstatus": {
-                "name": "Status robota"
+                "name": "Status robota",
+                "state": {
+                    "cleaning": "Čišćenje",
+                    "paused_cleaning": "Pauzirano",
+                    "spot_cleaning": "Uklanjanje mrlja",
+                    "paused_spot_cleaning": "Čišćenje određenog područja je pauzirano",
+                    "returning": "Vraća se na mjesto za punjenje",
+                    "paused_returning": "Povratak na postolje je pauziran",
+                    "returning_for_pitstop": "Vraća se radi punjenja",
+                    "paused_returning_for_pitstop": "Povratak na punjenje je pauziran",
+                    "charging": "Punjenje",
+                    "sleeping": "Spreman za čišćenje",
+                    "error": "Pogreška",
+                    "pitstop": "Punjenje za nastavak",
+                    "manual_steering": "Ručno upravljanje",
+                    "firmware_upgrade": "Ažuriranje softvera"
+                }
             },
             "cleaningcommand": {
                 "name": "Naredba za čišćenje"
             },
             "dustbinstatus": {
-                "name": "Status kante za smeće"
+                "name": "Status kante za smeće",
+                "state": {
+                    "connected": "Ubačeno",
+                    "not_connected": "Nije unešeno",
+                    "full": "Puna",
+                    "empty": "ispražnjeno."
+                }
             },
             "mainbrushsqm": {
                 "name": "Upotreba glavne četke"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Zavojnica"
+            },
+            "fcpn_wmalert": {
+                "name": "Funkcija upozorenja za perilicu"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Funkcija održavanja perilice"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Produženje ciklusa za sprječavanje gužvanja"
+            },
+            "starttime": {
+                "name": "Odgođeni početak"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Završi u značajci"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Značajka memoriranja položaja"
+            },
+            "categorymycare": {
+                "name": "Kategorija Moja skrb"
+            },
+            "categorymyhome": {
+                "name": "Početna kategorija"
+            },
+            "categorymysport": {
+                "name": "Moja kategorija Sport"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Zadani program ne može se zamijeniti"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Programi na upravljačkoj ploči"
+            },
+            "pntdanticreaseextension": {
+                "name": "Produženje ciklusa za sprječavanje gužvanja"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "Značajka EU Dwyw, 2. korak"
+            },
+            "adtankadetstandarddose": {
+                "name": "Spremnik za standardnu dozu deterdženta"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Standardna doza deterdženta u spremniku b"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Standardna doza omekšivača u spremniku b"
+            },
+            "mainbrushremaining": {
+                "name": "Rotirajući valjak s četkom"
+            },
+            "sidebrushremaining": {
+                "name": "Bočna četka"
+            },
+            "filterremaining": {
+                "name": "Filtar čestica P3."
+            },
+            "lastcleaningstart": {
+                "name": "Početak posljednjeg čišćenja"
+            },
+            "lastcleaningend": {
+                "name": "Završetak posljednjeg čišćenja"
+            },
+            "lastcleaningduration": {
+                "name": "Trajanje posljednjeg čišćenja"
+            },
+            "lastcleaningarea": {
+                "name": "Posljednje očišćeno područje"
+            },
+            "lastcleaningrecharges": {
+                "name": "Naknade za posljednje čišćenje"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Indikator filtra s aktivnim ugljenom"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Mapa"
             }
         }
     }

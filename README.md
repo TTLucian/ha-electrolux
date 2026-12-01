@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/TTLucian/ha-electrolux/releases/latest"><img src="https://img.shields.io/github/v/release/TTLucian/ha-electrolux?style=for-the-badge" /></a>
   <a href="https://raw.githubusercontent.com/TTLucian/ha-electrolux/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" /></a>
-  <img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=for-the-badge" />
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg?style=for-the-badge" alt="Home Assistant Marketplace" /></a>
   <a href="https://github.com/TTLucian/ha-electrolux/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/TTLucian/ha-electrolux/ci.yml?style=for-the-badge" /></a>
   <a href="https://github.com/TTLucian/ha-electrolux#%E2%80%8D-status-update"><img src="https://img.shields.io/badge/Development-Slowed-yellow?style=for-the-badge" /></a>
 </p>
@@ -152,17 +152,17 @@ All appliances must be:
 
 ## 💾 Installation
 
-### 🎯 HACS Installation (Recommended)
+### 🎯 Home Assistant Marketplace (Recommended)
 
-**Good news!** This integration is now available directly in the HACS default repository.
+Starting with Home Assistant 2026.11, HACS is built into Home Assistant as the **Marketplace**. There is no separate HACS integration to install. The Marketplace uses the same catalog, so Electrolux is available there without adding a custom repository. See the [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/) for details.
 
-1. Open HACS in Home Assistant
-2. Go to **Integrations**
-3. Search for "Electrolux"
-4. Click **Install**
-5. Restart Home Assistant
+1. In Home Assistant, go to **Settings** → **Marketplace**
+2. Search for "Electrolux" and open its Marketplace page
+3. Select **Install**
+4. Follow the prompt to set up Electrolux, or add it later under **Settings** → **Devices & services** → **Add integration**
+5. Restart Home Assistant if prompted
 
-**Note:** No custom repository URL needed anymore!
+If you already used HACS before upgrading to Home Assistant 2026.11, the Marketplace takes over automatically and your installed integrations remain in place. Read the [HACS-to-Marketplace transition notes](https://hacs.xyz/docs/marketplace/) for more information.
 
 ### 🔧 Manual Installation
 
@@ -748,7 +748,7 @@ Reinstalling the integration doesn't fix the issue because:
 
 Versions 3.3.1 and later include automatic recovery for this issue:
 
-1. **Upgrade** to the latest version via HACS
+1. **Upgrade** to the latest version via the Home Assistant Marketplace
 2. **Restart Home Assistant**
 3. **Press the "Manual Sync" button** on the affected appliance device
 4. The integration will automatically:

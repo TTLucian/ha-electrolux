@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Szonda a főzés vége"
+            },
+            "reverseplus": {
+                "name": "Hátramenet plusz"
+            },
+            "refresh": {
+                "name": "Program frissítése"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intenzív mosás"
+            },
+            "ewx1493a_drymode": {
+                "name": "Száraz üzemmód"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Könnyen vasalható"
+            },
+            "ewx1493a_steammode": {
+                "name": "Gőzölési üzemmód"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Nedves üzemmód"
+            },
+            "adlocalfinetuning": {
+                "name": "Automatikus adagolás helyi finomhangolása"
+            },
+            "defaultsoftplus": {
+                "name": "Alapértelmezett lágy plusz"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Keress meg"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Ciklusszemélyre szabás törlése"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Zsírszűrő kijelzése"
+            },
+            "adtankasel": {
+                "name": "A automatikus adagolótartály"
+            },
+            "adtankbsel": {
+                "name": "B automatikus adagolótartály"
+            },
+            "drynessvalue": {
+                "name": "Szárazsági szint"
+            },
+            "steamvalue": {
+                "name": "Gőzszint"
+            },
+            "command": {
+                "name": "Dwyw: parancs"
+            },
+            "analogspinspeed": {
+                "name": "Centrifugálási sebesség"
+            },
+            "analogtemperature": {
+                "name": "1 Ktaitoéfctet"
+            },
+            "extrarinsenumber": {
+                "name": "Extra öblítések"
+            },
+            "programuid": {
+                "name": "Program azonosítója"
+            },
+            "timemanagerlevel": {
+                "name": "Időgazdálkodási szakértő"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Ciklus személyre szabása – centrifugálási sebesség"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Ciklus személyre szabási hőmérséklete"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Ciklus személyre szabása – extra öblítések"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "Ciklus-személyre szabási program azonosítója"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Ciklus-személyre szabási időkezelő"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Dwyw-adatok a szárítógép programjának UID-jéhez"
+            },
+            "cleaningcommand": {
+                "name": "Tisztítási parancs"
+            },
+            "rvcmode": {
+                "name": "Mód",
+                "state": {
+                    "quiet": "Csendes",
+                    "smart": "Okos",
+                    "power": "Teljesítmény",
+                    "eco": "Öko"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Akkumulátor"
             },
             "robotstatus": {
-                "name": "A robot állapota"
+                "name": "A robot állapota",
+                "state": {
+                    "cleaning": "Tisztítás",
+                    "paused_cleaning": "Szüneteltetve",
+                    "spot_cleaning": "Helyi tisztítás",
+                    "paused_spot_cleaning": "A helyi tisztítás szüneteltetve",
+                    "returning": "Visszatérés a dokkolóhoz",
+                    "paused_returning": "Visszatérés a dokkolóhoz szüneteltetve",
+                    "returning_for_pitstop": "Visszatérés feltöltésre",
+                    "paused_returning_for_pitstop": "Visszatérés feltöltésre szüneteltetve",
+                    "charging": "Töltés",
+                    "sleeping": "Készen áll a takarításra",
+                    "error": "Hiba",
+                    "pitstop": "Újratöltés a folytatáshoz",
+                    "manual_steering": "Kézi kormányzás",
+                    "firmware_upgrade": "A szoftver frissítése"
+                }
             },
             "cleaningcommand": {
                 "name": "Tisztítási parancs"
             },
             "dustbinstatus": {
-                "name": "Szemeteskuka állapota"
+                "name": "Szemeteskuka állapota",
+                "state": {
+                    "connected": "Beszúrva",
+                    "not_connected": "Nincs behelyezve",
+                    "full": "Teljes",
+                    "empty": "Kiürítve"
+                }
             },
             "mainbrushsqm": {
                 "name": "Főkefe használat"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Tekercs"
+            },
+            "fcpn_wmalert": {
+                "name": "Mosógép-riasztási funkció"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Mosógép-karbantartási funkció"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Gyűrődésgátló hosszabbítás"
+            },
+            "starttime": {
+                "name": "KÉSLELTETETT INDÍTÁS"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Befejezés a funkcióban"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Memóriás pozíció funkció"
+            },
+            "categorymycare": {
+                "name": "Saját ellátás kategória"
+            },
+            "categorymyhome": {
+                "name": "Otthonom kategória"
+            },
+            "categorymysport": {
+                "name": "Saját Sport kategória"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Az alapértelmezett program nem írható felül"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Programok a vezérlőpulton"
+            },
+            "pntdanticreaseextension": {
+                "name": "Gyűrődésgátló hosszabbítás"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "EU Dwyw 2. lépés funkció"
+            },
+            "adtankadetstandarddose": {
+                "name": "Adagoljon a tartályba egy normál adag mosogatószert"
+            },
+            "adtankbdetstandarddose": {
+                "name": "B tartály mosószer-szabványadagja"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "B tartály vízlágyító standard adagja"
+            },
+            "mainbrushremaining": {
+                "name": "Kefehenger"
+            },
+            "sidebrushremaining": {
+                "name": "Oldalkefe"
+            },
+            "filterremaining": {
+                "name": "Részecskeszűrő"
+            },
+            "lastcleaningstart": {
+                "name": "Utolsó tisztítás kezdete"
+            },
+            "lastcleaningend": {
+                "name": "Legutóbbi takarítás vége"
+            },
+            "lastcleaningduration": {
+                "name": "Legutóbbi tisztítás időtartama"
+            },
+            "lastcleaningarea": {
+                "name": "Utolsó takarítási terület"
+            },
+            "lastcleaningrecharges": {
+                "name": "Legutóbbi takarítási díjak"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Faszénszűrő jelzése"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Térkép"
             }
         }
     }

@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Koetin kypsennyksen loppu"
+            },
+            "reverseplus": {
+                "name": "Peruutus plus"
+            },
+            "refresh": {
+                "name": "Päivitä ohjelma"
+            },
+            "ewx1493a_intensive": {
+                "name": "Heute"
+            },
+            "ewx1493a_drymode": {
+                "name": "Kuivaustila"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Helppo silittää"
+            },
+            "ewx1493a_steammode": {
+                "name": "Höyrytoiminto"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra Mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Märkä tila"
+            },
+            "adlocalfinetuning": {
+                "name": "Automaattisen annostelun paikallinen hienosäätö"
+            },
+            "defaultsoftplus": {
+                "name": "Oletusarvoinen pehmeä plus"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Etsi minut"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Tyhjennä syklin personointi"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Rasvasuodattimen merkkivalo"
+            },
+            "adtankasel": {
+                "name": "Automaattinen annostelusäiliö A"
+            },
+            "adtankbsel": {
+                "name": "Automaattinen annostelusäiliö B"
+            },
+            "drynessvalue": {
+                "name": "Kuivuusaste"
+            },
+            "steamvalue": {
+                "name": "Höyrytaso"
+            },
+            "command": {
+                "name": "Dwyw: komento"
+            },
+            "analogspinspeed": {
+                "name": "Linkousnopeus"
+            },
+            "analogtemperature": {
+                "name": "Lämpötila"
+            },
+            "extrarinsenumber": {
+                "name": "Ylimääräiset huuhtelut"
+            },
+            "programuid": {
+                "name": "Ohjelman UID"
+            },
+            "timemanagerlevel": {
+                "name": "Aikatauluttaja"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Ohjelman mukauttaminen – linkousnopeus"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Kierron personointilämpötila"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Ohjelman mukauttaminen – ylimääräiset huuhtelut"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "Syklin personointiohjelman UID"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Kierron personointiajan hallinta"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Dwyw-tiedot kuivausohjelman UID:hen"
+            },
+            "cleaningcommand": {
+                "name": "Puhdistuskomento"
+            },
+            "rvcmode": {
+                "name": "Tila",
+                "state": {
+                    "quiet": "Hiljainen.",
+                    "smart": "Älykäs",
+                    "power": "Teho",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Akku"
             },
             "robotstatus": {
-                "name": "Robotin tila"
+                "name": "Robotin tila",
+                "state": {
+                    "cleaning": "Puhdistus",
+                    "paused_cleaning": "Keskeytetty",
+                    "spot_cleaning": "Tahrojen puhdistus",
+                    "paused_spot_cleaning": "Kohdepuhdistus keskeytetty",
+                    "returning": "Palaa telakalle",
+                    "paused_returning": "Paluu telakointiasemaan keskeytetty",
+                    "returning_for_pitstop": "Palaa lataamaan",
+                    "paused_returning_for_pitstop": "Palaa lataamaan -toiminto keskeytetty",
+                    "charging": "Lataus",
+                    "sleeping": "Valmis siivoamaan",
+                    "error": "Virhe",
+                    "pitstop": "Lataa jatkaaksesi",
+                    "manual_steering": "Manuaalinen ohjaus",
+                    "firmware_upgrade": "Ohjelmiston päivittäminen"
+                }
             },
             "cleaningcommand": {
                 "name": "Puhdistuskomento"
             },
             "dustbinstatus": {
-                "name": "Roskakorin tila"
+                "name": "Roskakorin tila",
+                "state": {
+                    "connected": "Syötetty",
+                    "not_connected": "Ei asetettu",
+                    "full": "Täysi",
+                    "empty": "Tyhjennetty"
+                }
             },
             "mainbrushsqm": {
                 "name": "Pääharjan käyttö"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Kela (Coil)"
+            },
+            "fcpn_wmalert": {
+                "name": "Pesuharjoitushälytysominaisuus"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Pesurin huolto-ominaisuus"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Rypistymiseneston jatkoaika"
+            },
+            "starttime": {
+                "name": "Viivästetty käynnistys"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Viimeistele ominaisuudessa"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Muistiasento-ominaisuus"
+            },
+            "categorymycare": {
+                "name": "Oma hoito -kategoria"
+            },
+            "categorymyhome": {
+                "name": "Oma koti -kategoria"
+            },
+            "categorymysport": {
+                "name": "Oma urheilukategoriani"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Oletusohjelmaa ei voi korvata"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Ohjelmat ohjauspaneelissa"
+            },
+            "pntdanticreaseextension": {
+                "name": "Rypistymiseneston jatkoaika"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "EU Dwyw – vaiheen 2 ominaisuus"
+            },
+            "adtankadetstandarddose": {
+                "name": "Säiliöön pesuaineen vakiomäärä"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Säiliön b pesuaineen vakiomäärä"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Säiliön b vedenpehmentimen vakiomäärä"
+            },
+            "mainbrushremaining": {
+                "name": "Harjatela"
+            },
+            "sidebrushremaining": {
+                "name": "Sivuharja"
+            },
+            "filterremaining": {
+                "name": "Hiukkassuodatin"
+            },
+            "lastcleaningstart": {
+                "name": "Viimeisin puhdistuksen aloitus"
+            },
+            "lastcleaningend": {
+                "name": "Viimeisimmän siivouksen päättyminen"
+            },
+            "lastcleaningduration": {
+                "name": "Viimeisimmän puhdistuksen kesto"
+            },
+            "lastcleaningarea": {
+                "name": "Kohde"
+            },
+            "lastcleaningrecharges": {
+                "name": "Viimeisimmän siivouksen korvaukset"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Hiilisuodattimen indikaatio"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Kartta"
             }
         }
     }

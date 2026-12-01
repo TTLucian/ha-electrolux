@@ -337,6 +337,36 @@
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Sonda Fin de Cocción"
+            },
+            "reverseplus": {
+                "name": "Invertir"
+            },
+            "refresh": {
+                "name": "Actualizar programa"
+            },
+            "ewx1493a_intensive": {
+                "name": "Lavado intensivo"
+            },
+            "ewx1493a_drymode": {
+                "name": "Modo seco"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Easy iron"
+            },
+            "ewx1493a_steammode": {
+                "name": "Modo vapor. "
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra Mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Modo mojado"
+            },
+            "adlocalfinetuning": {
+                "name": "Ajuste preciso local de la dosificación automática"
+            },
+            "defaultsoftplus": {
+                "name": "Soft Plus predeterminado"
             }
         },
         "button": {
@@ -390,6 +420,9 @@
             },
             "findme": {
                 "name": "Encuéntrame"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Eliminar la personalización del ciclo"
             }
         },
         "fan": {
@@ -582,6 +615,66 @@
             },
             "hoodfiltergreaseindication": {
                 "name": "Indicación del filtro de grasa"
+            },
+            "adtankasel": {
+                "name": "Depósito de dosificación automática A"
+            },
+            "adtankbsel": {
+                "name": "Depósito de dosificación automática B"
+            },
+            "drynessvalue": {
+                "name": "<g id=\"1\">NIVEL DE SEQUEDAD</g>"
+            },
+            "steamvalue": {
+                "name": "Nivel del tambor de vapor"
+            },
+            "command": {
+                "name": "Dwyw: comando"
+            },
+            "analogspinspeed": {
+                "name": "Velocidad de giro"
+            },
+            "analogtemperature": {
+                "name": "Temperatura"
+            },
+            "extrarinsenumber": {
+                "name": "Aclarados adicionales"
+            },
+            "programuid": {
+                "name": "UID del programa"
+            },
+            "timemanagerlevel": {
+                "name": "TIME MANAGER"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Personalización del ciclo: velocidad de centrifugado"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Temperatura de personalización del ciclo"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Personalización del ciclo: aclarados adicionales"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "UID del programa de personalización de ciclos"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Gestor del tiempo de personalización del ciclo"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Datos de Dwyw para el UID del programa de la secadora"
+            },
+            "cleaningcommand": {
+                "name": "Comando de limpieza"
+            },
+            "rvcmode": {
+                "name": "Modalidad",
+                "state": {
+                    "quiet": "Silencioso",
+                    "smart": "Inteligente",
+                    "power": "Potencia",
+                    "eco": "Eco"
+                }
             }
         },
         "sensor": {
@@ -1225,13 +1318,35 @@
                 "name": "Batería"
             },
             "robotstatus": {
-                "name": "Estado del robot"
+                "name": "Estado del robot",
+                "state": {
+                    "cleaning": "Limpieza",
+                    "paused_cleaning": "En pausa",
+                    "spot_cleaning": "Limpiezas puntuales",
+                    "paused_spot_cleaning": "limpieza pausada",
+                    "returning": "Volviendo al muelle",
+                    "paused_returning": "Regreso a la base en pausa",
+                    "returning_for_pitstop": "Volviendo para recargar",
+                    "paused_returning_for_pitstop": "Regreso para recargar en pausa",
+                    "charging": "Carga",
+                    "sleeping": "Listo para limpiar",
+                    "error": "Error",
+                    "pitstop": "Recargando para reanudar",
+                    "manual_steering": "Dirección manual a la izquierda.",
+                    "firmware_upgrade": "Actualizando Software"
+                }
             },
             "cleaningcommand": {
                 "name": "Comando de limpieza"
             },
             "dustbinstatus": {
-                "name": "Estado del cubo de basura"
+                "name": "Estado del cubo de basura",
+                "state": {
+                    "connected": "Se añade",
+                    "not_connected": "No insertado",
+                    "full": "Total",
+                    "empty": "Vaciado"
+                }
             },
             "mainbrushsqm": {
                 "name": "Uso del cepillo principal"
@@ -1436,6 +1551,78 @@
             },
             "hobcoil": {
                 "name": "Bobina"
+            },
+            "fcpn_wmalert": {
+                "name": "Función de aviso de lavadora"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Función de mantenimiento de la lavadora"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Extensión antiarrugas"
+            },
+            "starttime": {
+                "name": "Inicio retardado"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Terminar en la función"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Función de posición memorizada"
+            },
+            "categorymycare": {
+                "name": "Categoría «Mi atención»"
+            },
+            "categorymyhome": {
+                "name": "Categoría «Mi hogar»"
+            },
+            "categorymysport": {
+                "name": "Categoría deportiva"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "El programa predeterminado no se puede sobrescribir"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Programas en el panel de control"
+            },
+            "pntdanticreaseextension": {
+                "name": "Extensión antiarrugas"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "Función del paso 2 de EU Dwyw"
+            },
+            "adtankadetstandarddose": {
+                "name": "Depósito con una dosis estándar de detergente"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Dosis estándar de detergente del depósito B"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Dosis estándar del descalcificador del depósito B"
+            },
+            "mainbrushremaining": {
+                "name": "Cepillo/rollo"
+            },
+            "sidebrushremaining": {
+                "name": "Cepillo lateral"
+            },
+            "filterremaining": {
+                "name": "Filtro de partículas"
+            },
+            "lastcleaningstart": {
+                "name": "Inicio de la última limpieza"
+            },
+            "lastcleaningend": {
+                "name": "Fin de la última limpieza"
+            },
+            "lastcleaningduration": {
+                "name": "Duración de la última limpieza"
+            },
+            "lastcleaningarea": {
+                "name": "Última zona de limpieza"
+            },
+            "lastcleaningrecharges": {
+                "name": "Últimos cobros por limpieza"
             }
         },
         "switch": {
@@ -1660,6 +1847,11 @@
             },
             "hoodfiltercharcindication": {
                 "name": "Indicación del filtro de carbón"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Mapa"
             }
         }
     }

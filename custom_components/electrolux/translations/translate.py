@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import time
+from difflib import SequenceMatcher
 
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 
@@ -139,9 +140,9 @@ def _is_transient_error(error: str) -> bool:
 def _translate_with_retry(working_text, translator):
     """Call the translator, retrying transient errors with exponential backoff.
 
-    Returns the translated string. On "no translation found" returns the source
-    (working) text. Raises ``TranslationError`` when the request keeps failing
-    after retries, with ``rate_limited`` set for rate-limit/server failures.
+    Returns the translated string. Raises ``TranslationError`` when the request
+    cannot be translated after retries, with ``rate_limited`` set for
+    rate-limit/server failures.
     """
     last_transient = False
     for attempt in range(RATE_LIMIT_MAX_RETRIES + 1):
@@ -154,9 +155,8 @@ def _translate_with_retry(working_text, translator):
             error = str(e)
             _debug(f"request {working_text[:40]!r} attempt {attempt} error: {type(e).__name__}: {error}")
             if NO_TRANSLATION_FOUND in error:
-                # Some short labels genuinely aren't translatable for a pair.
                 _throttle()
-                return working_text
+                raise TranslationError("No translation found") from e
             last_transient = _is_transient_error(error)
             if attempt < RATE_LIMIT_MAX_RETRIES and last_transient:
                 wait = RATE_LIMIT_RETRY_BACKOFF * (2**attempt)
@@ -215,8 +215,7 @@ def translate_value(value, translator, cache):
     """Translate nested values recursively while preserving non-string types.
 
     A ``TranslationError`` from a failing ``translate_text`` call propagates to the
-    caller (used by ``translate_missing`` to skip a key and by ``--force`` mode to
-    abort safely).
+    caller so ``translate_missing`` can leave the key missing for a later retry.
     """
     if isinstance(value, dict):
         return {key: translate_value(nested_value, translator, cache) for key, nested_value in value.items()}
@@ -246,12 +245,14 @@ def translate_missing(en_value, existing_value, translator, cache, stats=None):
     if isinstance(en_value, dict):
         existing = existing_value if isinstance(existing_value, dict) else {}
         result = {}
-        for key, en_nested in en_value.items():
-            if isinstance(en_nested, dict):
+        keys = [key for key in existing if key in en_value]
+        keys.extend(key for key in en_value if key not in existing)
+        for key in keys:
+            en_nested = en_value[key]
+            if isinstance(en_nested, (dict, list)):
                 sub = translate_missing(en_nested, existing.get(key), translator, cache, stats)
-                # Only keep non-empty sub-dicts so we never emit `{}` for a
-                # translation group whose leaves failed / are still missing.
-                if sub:
+                # Omit empty dict groups when every leaf failed, but preserve list shape.
+                if sub or isinstance(en_nested, list):
                     result[key] = sub
             else:
                 val = _translate_leaf(en_nested, existing.get(key), translator, cache, stats)
@@ -260,15 +261,18 @@ def translate_missing(en_value, existing_value, translator, cache, stats=None):
         return result
 
     if isinstance(en_value, list):
-        existing = existing_value if isinstance(existing_value, list) else None
-        if isinstance(existing, list) and len(existing) == len(en_value):
-            return [translate_missing(e, x, translator, cache, stats) for e, x in zip(en_value, existing)]
-        out = []
-        for item in en_value:
-            val = _translate_leaf(item, None, translator, cache, stats)
-            if val is not _MISSING:
-                out.append(val)
-        return out
+        existing = existing_value if isinstance(existing_value, list) else []
+        result = []
+        for index, item in enumerate(en_value):
+            previous = existing[index] if index < len(existing) else None
+            if isinstance(item, (dict, list)):
+                translated = translate_missing(item, previous, translator, cache, stats)
+            else:
+                translated = _translate_leaf(item, previous, translator, cache, stats)
+            if translated is _MISSING:
+                raise TranslationError(f"Could not translate list item at index {index}")
+            result.append(translated)
+        return result
 
     # Non-dict, non-list leaf reached directly (only happens on non-catalog input).
     return _translate_leaf(en_value, existing_value, translator, cache, stats)
@@ -326,7 +330,82 @@ def missing_leaf_count(en_value, existing_value, prefix=""):
         return sum(
             missing_leaf_count(en_nested, existing.get(key), f"{prefix}{key}.") for key, en_nested in en_value.items()
         )
+    if isinstance(en_value, list):
+        existing = existing_value if isinstance(existing_value, list) else []
+        return sum(
+            missing_leaf_count(item, existing[index] if index < len(existing) else None, f"{prefix}{index}.")
+            for index, item in enumerate(en_value)
+        )
     return 0 if isinstance(existing_value, str) and existing_value != "" else 1
+
+
+def obsolete_key_count(en_value, existing_value):
+    """Count locale object keys and list entries no longer present in English."""
+    if isinstance(en_value, dict) and isinstance(existing_value, dict):
+        obsolete = sum(1 for key in existing_value if key not in en_value)
+        return obsolete + sum(
+            obsolete_key_count(en_value[key], value) for key, value in existing_value.items() if key in en_value
+        )
+    if isinstance(en_value, list) and isinstance(existing_value, list):
+        obsolete = max(0, len(existing_value) - len(en_value))
+        shared_count = min(len(en_value), len(existing_value))
+        return obsolete + sum(obsolete_key_count(en_value[index], existing_value[index]) for index in range(shared_count))
+    return 0
+
+
+def load_existing_translation(path):
+    """Load a locale file without treating malformed data as an empty translation."""
+    try:
+        with open(path, encoding="utf-8") as file:
+            data = json.load(file)
+    except FileNotFoundError:
+        return {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} must contain a JSON object")
+    return data
+
+
+def write_translation_file(path, data):
+    """Apply only changed JSON lines so existing locale text stays untouched."""
+    try:
+        with open(path, "r+b") as file:
+            existing_bytes = file.read()
+    except FileNotFoundError:
+        with open(path, "xb") as file:
+            file.write(json.dumps(data, ensure_ascii=False, indent=4).encode("utf-8"))
+        return
+
+    existing_text = existing_bytes.decode("utf-8")
+    indent_match = re.search(r"(?m)^( +)\"[^\"]+\":", existing_text)
+    indent = len(indent_match.group(1)) if indent_match else 4
+    updated_text = json.dumps(data, ensure_ascii=False, indent=indent)
+    if existing_text.endswith("\n"):
+        updated_text += "\n"
+    updated_bytes = updated_text.encode("utf-8")
+
+    old_lines = existing_bytes.splitlines(keepends=True)
+    new_lines = updated_bytes.splitlines(keepends=True)
+    old_offsets = [0]
+    for line in old_lines:
+        old_offsets.append(old_offsets[-1] + len(line))
+
+    edits = []
+    matcher = SequenceMatcher(a=old_lines, b=new_lines, autojunk=False)
+    for tag, old_start, old_end, new_start, new_end in matcher.get_opcodes():
+        if tag != "equal":
+            edits.append((old_offsets[old_start], old_offsets[old_end], b"".join(new_lines[new_start:new_end])))
+
+    if not edits:
+        return
+
+    with open(path, "r+b") as file:
+        for start, end, replacement in reversed(edits):
+            file.seek(start)
+            tail = file.read()
+            file.seek(start)
+            file.write(replacement)
+            file.write(tail[end - start :])
+            file.truncate()
 
 
 def main():
@@ -334,9 +413,9 @@ def main():
     # Read English translations
     en_data = load_en_data()
 
-    # Optional --force flag re-translates every key from scratch, ignoring
-    # any existing translations.
-    force = "--force" in sys.argv
+    if "--force" in sys.argv:
+        print("⛔ --force is not supported; existing non-empty translations are never overwritten.")
+        return
 
     # Optional --lang {code} [{code} ...]: translate only these languages.
     only_langs = None
@@ -374,28 +453,12 @@ def main():
     if "--help" in sys.argv or "-h" in sys.argv:
         print(__doc__)
         print(
-            "Usage: python translate.py [--force] [--lang it es de ...] [--delay 0.1] [--backend google|mymemory] [--debug]"
+            "Usage: python translate.py [--lang it es de ...] [--delay 0.1] [--backend google|mymemory] [--debug]"
         )
-        print("  --force         re-translate every key from scratch")
         print("  --lang CODE...  only translate the given language codes (e.g. it es de)")
         print("  --delay SECONDS override the per-request throttle (default 0.4s)")
         print("  --backend NAME  google (default) or mymemory (use if Google is rate-limiting you)")
         print("  --debug         print per-request diagnostics")
-        return
-
-    # Fast backend probe: if the provider is rate-limiting our IP, stop immediately
-    # with the raw error instead of waiting through per-key backoff across 26 languages.
-    try:
-        probe_tr = _make_translator(backend, "bg")
-        ok, probe_msg = _probe(probe_tr)
-    except Exception as e:
-        ok, probe_msg = False, str(e)
-    if not ok:
-        print("⛔ Translation backend is not responding:")
-        print(f"   {probe_msg}")
-        print("   This is a server-side rate limit on your IP.")
-        print("   Wait for it to reset, or try a different backend: python translate.py --backend mymemory")
-        print("   No translation files were changed.")
         return
 
     # Define the target languages (excluding English)
@@ -444,63 +507,96 @@ def main():
         # "pt",
         # "ru",
     ]
-    for language_code, (language_name, translator_target) in languages.items():
-        if language_code == "en":
-            continue
-        if only_langs is not None and language_code.lower() not in only_langs:
-            continue
-        # Skip manually translated languages
+    selected_languages = {
+        language_code: (language_name, translator_target)
+        for language_code, (language_name, translator_target) in languages.items()
+        if only_langs is None or language_code.lower() in only_langs
+    }
+    existing_by_language = {}
+    needs_translation = False
+
+    for language_code, (language_name, _) in selected_languages.items():
         if language_code in manually_translated:
             print(f"Skipping {language_name} ({language_code}.json) - already manually translated")
             continue
 
         output_path = os.path.join(os.path.dirname(__file__), f"{language_code}.json")
+        try:
+            existing_data = load_existing_translation(output_path)
+        except (OSError, json.JSONDecodeError, ValueError) as e:
+            print(f"✗ Cannot read {language_name} ({language_code}.json): {e} (file left unchanged)")
+            continue
 
-        # Load any existing translations so only missing keys are re-translated.
-        existing_data = {}
-        if not force:
-            try:
-                with open(output_path, encoding="utf-8") as file:
-                    existing_data = json.load(file)
-            except (OSError, json.JSONDecodeError):
-                existing_data = {}
+        existing_by_language[language_code] = existing_data
+        missing = missing_leaf_count(en_data, existing_data)
+        obsolete = obsolete_key_count(en_data, existing_data)
+        needs_translation |= missing > 0
+        _debug(f"{language_code}: {missing} missing leaves, {obsolete} obsolete keys")
 
-        # Skip languages that are already fully translated — no network / translator
-        # work at all for them.
-        if not force:
-            missing = missing_leaf_count(en_data, existing_data)
-            _debug(f"{language_code}: {missing} keys need translation")
-            if missing == 0:
-                print(f"⏭ {language_name} already up to date (no missing keys)")
-                continue
+    if needs_translation:
+        # Probe before modifying any locale, so provider failures leave every file untouched.
+        probe_target = next(
+            target
+            for code, (_, target) in selected_languages.items()
+            if code in existing_by_language and missing_leaf_count(en_data, existing_by_language[code]) > 0
+        )
+        try:
+            probe_tr = _make_translator(backend, probe_target)
+            ok, probe_msg = _probe(probe_tr)
+        except Exception as e:
+            ok, probe_msg = False, str(e)
+        if not ok:
+            print("⛔ Translation backend probe failed:")
+            print(f"   {probe_msg}")
+            if "too many requests" in probe_msg.lower() or "429" in probe_msg:
+                print(
+                    "   The provider reported a rate limit. This can be an egress-IP restriction or automated-request "
+                    "blocking, even when this script has not been used recently."
+                )
+                if backend == "google":
+                    print(
+                        "   Wait for the provider limit to reset, or try a different backend: "
+                        "python translate.py --backend mymemory"
+                    )
+                else:
+                    print("   Wait for the provider limit to reset before retrying.")
+            else:
+                print("   Check the provider response and network connectivity; this error is not classified as a rate limit.")
+            print("   No translation files were changed.")
+            return
+
+    for language_code, (language_name, translator_target) in selected_languages.items():
+        if language_code in manually_translated or language_code not in existing_by_language:
+            continue
+
+        output_path = os.path.join(os.path.dirname(__file__), f"{language_code}.json")
+        existing_data = existing_by_language[language_code]
+        missing = missing_leaf_count(en_data, existing_data)
+        obsolete = obsolete_key_count(en_data, existing_data)
+        if missing == 0 and obsolete == 0:
+            print(f"⏭ {language_name} already up to date")
+            continue
 
         print(f"Translating {language_name} ({language_code}.json)")
 
         try:
             translator = _make_translator(backend, translator_target)
             cache = {}
-            if force:
-                translated_data = translate_value(en_data, translator, cache)
-            else:
-                stats = {"added": 0, "skipped": 0, "rate_limited_run": 0}
-                translated_data = translate_missing(en_data, existing_data, translator, cache, stats)
+            stats = {"added": 0, "skipped": 0, "rate_limited_run": 0}
+            translated_data = translate_missing(en_data, existing_data, translator, cache, stats)
+            write_translation_file(output_path, translated_data)
 
-            with open(output_path, "w", encoding="utf-8") as file:
-                json.dump(translated_data, file, ensure_ascii=False, indent=4)
-
-            if force:
-                print(f"✓ Completed {language_name} (forced full re-translation)")
-            elif stats["skipped"]:
+            if stats["skipped"]:
                 print(
-                    f"✓ Completed {language_name} (+{stats['added']} new, "
+                    f"✓ Completed {language_name} (+{stats['added']} new, -{obsolete} obsolete, "
                     f"{stats['skipped']} skipped — rerun to retry the skipped keys)"
                 )
             else:
-                print(f"✓ Completed {language_name} (+{stats['added']} new keys)")
+                print(f"✓ Completed {language_name} (+{stats['added']} new, -{obsolete} obsolete keys)")
 
         except RateLimitError as e:
             # The IP is almost certainly globally rate-limited; stop the whole run
-            # rather than grinding through the remaining languages/keys.
+            # rather than grinding through the remaining keys.
             print(f"⏸ {language_name} paused — {e}. Wait a while, then rerun. (file left unchanged)")
             break
         except Exception as e:
