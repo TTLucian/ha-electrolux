@@ -22,8 +22,8 @@
 
 ## 📚 Documentation
 
-- Documented that some appliance states may not arrive through SSE, the limits of the integration's refresh workaround, and the logs and diagnostics needed when reporting stale state. (#357)
-- Added a README example for an estimated cycle end-time template sensor. (#386)
+- __docs: explain missing SSE state updates__ by @TTLucian Documented that some appliance states may not arrive through SSE, the limits of the integration's refresh workaround, and the logs and diagnostics needed when reporting stale state. (#357)
+- __docs: add an estimated end-time example__ by @wit3 Added a README template sensor example for an estimated cycle end time. (#386)
 
 ## 🔧 Internal / dependency updates
 
@@ -52,6 +52,6 @@ If you own an appliance type that hasn't been tested, your feedback is especiall
 
 BIG thank-yous to all contributors and to all supporters!
 
-Special thanks to @drgreenbaum for the PUREi9 features and hardware testing; to @wit3 for appliance compatibility fixes, translations, and documentation; and to @TTLucian for the Fuji/Muju fix and community guidance. Thanks also to everyone who reported issues, tested changes, contributed fixes, and helped maintain the project.
+Special thanks to @drgreenbaum for the PUREi9 features, fixes, tests, and hardware testing; to @wit3 for washer/dryer and button fixes, translations, and the README documentation update; and to @TTLucian for the Fuji/Muju fix, regression tests, and SSE troubleshooting documentation. Thanks also to everyone who reported issues, tested changes, contributed fixes, and helped maintain the project.
 
 Without you, this project would not have been possible.
