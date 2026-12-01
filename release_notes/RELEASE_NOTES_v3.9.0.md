@@ -12,6 +12,8 @@
 
 - __fix(button): preserve translated button names__ by @wit3 Catalog button names now use their translations rather than being replaced with generated text. (#385)
 
+- updated some translations but got rate-limited by the service; will update all in next version.
+
 ## ✨ Features
 
 - __feat(rvc): clean PUREi9 areas using interactive maps__ by @drgreenbaum PUREi9 map zones are available as Home Assistant vacuum areas, including multiple maps, and can be cleaned through the standard clean-area controls. (#370)
