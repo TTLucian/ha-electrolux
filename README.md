@@ -517,6 +517,27 @@ AC power and refrigerator ice maker ON/OFF buttons have no state restriction and
 - OTA update status
 - Communication quality
 
+### 🕒 Estimated End Time (Template Sensor)
+The integration exposes the remaining time (`sensor.{name}_time_to_end`, in seconds) but not an absolute end time. If you want a timestamp for dashboards or notifications ("Washer done at 14:35"), you can derive it with a [template sensor](https://www.home-assistant.io/integrations/template/):
+
+```yaml
+template:
+  - sensor:
+      - name: "Washer Estimated End Time"
+        device_class: timestamp
+        state: >
+          {% set remaining = states('sensor.washer_time_to_end') %}
+          {% if remaining not in ['unknown', 'unavailable', 'none', ''] %}
+            {{ (now() + timedelta(seconds=remaining | float))
+              .replace(second=0, microsecond=0)
+              .isoformat() }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+```
+
+Replace `sensor.washer_time_to_end` with your appliance's entity ID (the ID depends on the appliance name and your Home Assistant language). The time-to-end sensor is unknown when no cycle is running, so the template sensor is unknown too.
+
 ## 🛠️ Troubleshooting
 
 ### 🔐 Authentication Issues
