@@ -579,6 +579,78 @@ class TestExecuteCommandNames:
 
         assert entity.name == "Manual sync PRESS"
 
+    @staticmethod
+    def _make_catalog_button(coordinator, entity_attr, friendly_name, values, val_to_send):
+        from custom_components.electrolux.model import ElectroluxDevice
+
+        capability = {"access": "write", "type": "string", "values": {v: {} for v in values}}
+        appliance = MagicMock()
+        appliance.name = "Asciugatrice"
+        appliances = MagicMock()
+        appliances.get_appliance.return_value = appliance
+        coordinator.data = {"appliances": appliances}
+        return ElectroluxButton(
+            coordinator=coordinator,
+            capability=capability,
+            name=friendly_name,
+            config_entry=coordinator.config_entry,
+            pnc_id="TEST_PNC",
+            entity_type=BUTTON,
+            entity_name=entity_attr,
+            entity_attr=entity_attr,
+            entity_source=None,
+            unit="",
+            device_class="",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            icon="mdi:test",
+            catalog_entry=ElectroluxDevice(capability_info=capability, friendly_name=friendly_name),
+            val_to_send=val_to_send,
+        )
+
+    def test_catalog_button_without_translation_keeps_fallback(self, mock_coordinator):
+        """With no translation loaded, the catalog fallback name is unchanged."""
+        entity = self._make_catalog_button(mock_coordinator, "manualSync", "Manual Sync", ["SYNC"], "SYNC")
+
+        assert entity.name == "Asciugatrice manual sync"
+
+    def test_catalog_button_uses_translation_without_device_name(self, mock_coordinator):
+        """A translated single-value button is named by its translation alone.
+
+        Home Assistant prefixes the device name itself, so the catalog fallback
+        showed "Asciugatrice Asciugatrice manual sync" in English on an Italian
+        system, although button.manualsync has a translation.
+        """
+        entity = self._make_catalog_button(mock_coordinator, "manualSync", "Manual Sync", ["SYNC"], "SYNC")
+        self._set_translation(entity, "Sincronizzazione manuale")
+
+        assert entity.name == "Sincronizzazione manuale"
+
+    def test_catalog_button_numeric_value_is_not_appended(self, mock_coordinator):
+        """The API token of a single-value button ("0") is not part of the name."""
+        entity = self._make_catalog_button(
+            mock_coordinator,
+            "clearCyclePersonalizationCmd",
+            "Clear Cycle Personalization",
+            ["0"],
+            "0",
+        )
+        self._set_translation(entity, "Cancella personalizzazione del ciclo")
+
+        assert entity.name == "Cancella personalizzazione del ciclo"
+
+    def test_catalog_button_with_several_values_keeps_value_suffix(self, mock_coordinator):
+        """Buttons sharing one translation key stay distinct through the value."""
+        entity = self._make_catalog_button(
+            mock_coordinator,
+            "command",
+            "Network Command",
+            ["APPLIANCE_AUTHORIZE", "START_UPDATE"],
+            "START_UPDATE",
+        )
+        self._set_translation(entity, "Network command")
+
+        assert entity.name == "Network command START_UPDATE"
+
     def test_execute_command_unique_id_is_unchanged(self, mock_coordinator):
         """Translation-aware naming does not change executeCommand unique IDs."""
         import hashlib

@@ -420,6 +420,9 @@
       },
       "findme": {
         "name": "Find me"
+      },
+      "clearcyclepersonalizationcmd": {
+        "name": "Clear cycle personalization"
       }
     },
     "fan": {
