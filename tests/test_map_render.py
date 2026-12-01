@@ -29,11 +29,17 @@ def _parse(svg: str | None) -> xml.dom.minidom.Document:
     return xml.dom.minidom.parseString(svg)
 
 
+def _text_content(element: xml.dom.minidom.Element) -> str:
+    child = element.firstChild
+    assert isinstance(child, xml.dom.minidom.Text)
+    return child.data
+
+
 def test_renders_valid_svg_with_zones_labels_and_title():
     doc = _parse(render_maps_svg([GROUND]))
     polygons = doc.getElementsByTagName("polygon")
     assert [p.getAttribute("class") for p in polygons] == ["clean", "clean", "avoid"]  # avoid drawn last
-    texts = [t.firstChild.data for t in doc.getElementsByTagName("text")]
+    texts = [_text_content(t) for t in doc.getElementsByTagName("text")]
     # names are escaped and still readable after parsing
     assert texts == ["Ground & floor", "Kitchen", "Hall <1>"]
 
@@ -58,7 +64,7 @@ def test_one_panel_per_map_and_empty_maps_skipped():
     empty = {"id": "map-empty", "name": None, "zones": None}
     doc = _parse(render_maps_svg([empty, GROUND, second]))
     texts = doc.getElementsByTagName("text")
-    titles = [t.firstChild.data for t in texts if t.getAttribute("class") == "title"]
+    titles = [_text_content(t) for t in texts if t.getAttribute("class") == "title"]
     assert titles == ["Ground & floor", "Basement"]
 
 
@@ -101,4 +107,4 @@ def test_degenerate_polygon_uses_vertex_mean_for_label():
         ],
     }
     doc = _parse(render_maps_svg([line]))
-    assert doc.getElementsByTagName("text")[0].firstChild.data == "Line"
+    assert _text_content(doc.getElementsByTagName("text")[0]) == "Line"
