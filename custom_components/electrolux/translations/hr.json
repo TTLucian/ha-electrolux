@@ -678,6 +678,30 @@
             }
         },
         "sensor": {
+            "robotmessage": {
+                "name": "Poruka robota",
+                "state": {
+                    "none": "Nema poruke",
+                    "bumper_stuck": "Odbojnik je zaglavljen (E:10)",
+                    "right_wheel_stuck": "Desni kotačić je zaglavljen (E:11)",
+                    "left_wheel_stuck": "Lijevi kotačić je zaglavljen (E:12)",
+                    "brush_roll_stuck": "Četkasti valjak je zaglavljen (E:13)",
+                    "side_brush_stuck": "Bočna četka je zaglavljena (E:14)",
+                    "robot_stuck": "Robot je zaglavljen ili ne može navigirati (E:15)",
+                    "vision_system_blocked": "Sustav 3D Vision je blokiran ili prašnjav (E:16)",
+                    "surface_too_slippery": "Robot djeluje na površini koja je previše skliska (E:17)",
+                    "wrong_charging_base": "Koristi se nepravilna stanica za punjenje (E:20)",
+                    "battery_malfunction": "Baterije ne rade ispravno tijekom uporabe (E:21)",
+                    "temperature_too_high": "Temperatura proizvoda je previsoka (E:22)",
+                    "batteries_not_connected": "Baterije nisu ispravno spojene na robot (E:23)",
+                    "software_error": "Softver ne radi ispravno (E:30)",
+                    "software_update_failed": "Ažuriranje softvera nije uspjelo (E:31)",
+                    "service_needed": "Potreban je servis (E:40)",
+                    "internal_error": "Interna greška (E:41)",
+                    "system_error": "Greška sustava (E:42)",
+                    "other": "Druga poruka"
+                }
+            },
             "displaylight": {
                 "name": "Gornje svjetlo"
             },

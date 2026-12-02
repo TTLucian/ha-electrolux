@@ -585,6 +585,30 @@
             }
         },
         "sensor": {
+            "robotmessage": {
+                "name": "Robotmelding",
+                "state": {
+                    "none": "Ingen melding",
+                    "bumper_stuck": "Støtfangeren sitter fast (E:10)",
+                    "right_wheel_stuck": "Høyre hjul sitter fast (E:11)",
+                    "left_wheel_stuck": "Venstre hjul sitter fast (E:12)",
+                    "brush_roll_stuck": "Børstevalse sitter fast (E:13)",
+                    "side_brush_stuck": "Sidebørste sitter fast (E:14)",
+                    "robot_stuck": "Roboten sitter fast eller er ute av stand til å navigere (E:15)",
+                    "vision_system_blocked": "3D Vision System er blokkert eller støvete (E:16)",
+                    "surface_too_slippery": "Roboten jobber på en overflate som er for glatt (E:17)",
+                    "wrong_charging_base": "Feil ladestasjon brukes (E:20)",
+                    "battery_malfunction": "Batteriene svikter under bruk (E:21)",
+                    "temperature_too_high": "Produkttemperaturen er for høy (E:22)",
+                    "batteries_not_connected": "Batteriene er ikke riktig koblet til roboten (E:23)",
+                    "software_error": "Programvaren fungerer ikke slik den skal (E:30)",
+                    "software_update_failed": "Programvareoppgradering har mislyktes (E:31)",
+                    "service_needed": "Service er nødvendig (E:40)",
+                    "internal_error": "Intern feil (E:41)",
+                    "system_error": "Systemfeil (E:42)",
+                    "other": "Annen melding"
+                }
+            },
             "displaylight": {
                 "name": "Displaylys"
             },

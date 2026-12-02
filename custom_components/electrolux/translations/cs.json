@@ -678,6 +678,30 @@
             }
         },
         "sensor": {
+            "robotmessage": {
+                "name": "Zpráva robota",
+                "state": {
+                    "none": "Žádná zpráva",
+                    "bumper_stuck": "Nárazník vázne (E:10)",
+                    "right_wheel_stuck": "Pravé kolo vázne (E:11)",
+                    "left_wheel_stuck": "Levé kolo vázne (E:12)",
+                    "brush_roll_stuck": "Kartáčový váleček vázne (E:13)",
+                    "side_brush_stuck": "Boční kartáč vázne (E:14)",
+                    "robot_stuck": "Robotický vysavač vázne nebo nenavádí (E:15)",
+                    "vision_system_blocked": "Systém 3D Vision je zablokovaný nebo zanesený prachem (E:16)",
+                    "surface_too_slippery": "Robotický vysavač se pohybuje na příliš kluzkém povrchu (E:17)",
+                    "wrong_charging_base": "Je použita nesprávná dobíjecí stanice (E:20)",
+                    "battery_malfunction": "Baterie se při provozu porouchávají (E:21)",
+                    "temperature_too_high": "Teplota spotřebiče je příliš vysoká (E:22)",
+                    "batteries_not_connected": "Baterie nejsou do robotického vysavače řádně zapojeny (E:23)",
+                    "software_error": "Software nepracuje správně (E:30)",
+                    "software_update_failed": "Aktualizace softwaru se nezdařila (E:31)",
+                    "service_needed": "Je zapotřebí servis (E:40)",
+                    "internal_error": "Vnitřní chyba (E:41)",
+                    "system_error": "Chyba systému (E:42)",
+                    "other": "Jiná zpráva"
+                }
+            },
             "displaylight": {
                 "name": "osvětlení displeje"
             },

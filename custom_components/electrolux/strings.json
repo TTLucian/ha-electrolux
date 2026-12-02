@@ -1617,6 +1617,30 @@
       },
       "lastcleaningrecharges": {
         "name": "Last cleaning recharges"
+      },
+      "robotmessage": {
+        "name": "Robot message",
+        "state": {
+          "none": "No message",
+          "bumper_stuck": "Bumper is stuck (E:10)",
+          "right_wheel_stuck": "Right wheel is stuck (E:11)",
+          "left_wheel_stuck": "Left wheel is stuck (E:12)",
+          "brush_roll_stuck": "Brush roll is stuck (E:13)",
+          "side_brush_stuck": "Side brush is stuck (E:14)",
+          "robot_stuck": "Robot is stuck or cannot navigate (E:15)",
+          "vision_system_blocked": "3D Vision System is blocked or dusty (E:16)",
+          "surface_too_slippery": "Surface is too slippery (E:17)",
+          "wrong_charging_base": "Incorrect charging base (E:20)",
+          "battery_malfunction": "Batteries malfunctioning (E:21)",
+          "temperature_too_high": "Temperature too high (E:22)",
+          "batteries_not_connected": "Batteries not connected (E:23)",
+          "software_error": "Software error (E:30)",
+          "software_update_failed": "Software update failed (E:31)",
+          "service_needed": "Service needed (E:40)",
+          "internal_error": "Internal error (E:41)",
+          "system_error": "System error (E:42)",
+          "other": "Other message"
+        }
       }
     },
     "switch": {

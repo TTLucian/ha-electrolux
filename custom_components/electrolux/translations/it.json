@@ -678,6 +678,30 @@
             }
         },
         "sensor": {
+            "robotmessage": {
+                "name": "Messaggio del robot",
+                "state": {
+                    "none": "Nessun messaggio",
+                    "bumper_stuck": "Il paracolpi è incastrato (E:10)",
+                    "right_wheel_stuck": "La ruota destra è bloccata (E:11)",
+                    "left_wheel_stuck": "La ruota sinistra è bloccata (E:12)",
+                    "brush_roll_stuck": "Il rullo spazzola è bloccato (E:13)",
+                    "side_brush_stuck": "La spazzola laterale è bloccata (E:14)",
+                    "robot_stuck": "Il robot è bloccato o non riesce a muoversi (E:15)",
+                    "vision_system_blocked": "Il sistema 3D Vision è bloccato o coperto di polvere (E:16)",
+                    "surface_too_slippery": "Il robot sta operando su una superficie troppo scivolosa (E:17)",
+                    "wrong_charging_base": "Si sta utilizzando una base di ricarica inadatta (E:20)",
+                    "battery_malfunction": "Le batterie funzionano male durante l’utilizzo (E:21)",
+                    "temperature_too_high": "La temperatura del prodotto è troppo alta (E:22)",
+                    "batteries_not_connected": "Le batterie non sono collegate correttamente al robot (E:23)",
+                    "software_error": "Il software non funziona correttamente (E:30)",
+                    "software_update_failed": "L’aggiornamento del software non è riuscito (E:31)",
+                    "service_needed": "Si richiede intervento di manutenzione (E:40)",
+                    "internal_error": "Errore interno (E:41)",
+                    "system_error": "Errore del sistema (E:42)",
+                    "other": "Altro messaggio"
+                }
+            },
             "fcpn_wmalert": {
                 "name": "Funzione avvisi lavatrice"
             },

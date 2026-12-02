@@ -585,6 +585,30 @@
             }
         },
         "sensor": {
+            "robotmessage": {
+                "name": "Správa robota",
+                "state": {
+                    "none": "Žiadna správa",
+                    "bumper_stuck": "Nárazník je zaseknutý (E:10)",
+                    "right_wheel_stuck": "Pravé koliesko je zablokované (E:11)",
+                    "left_wheel_stuck": "Ľavé koliesko je zablokované (E:12)",
+                    "brush_roll_stuck": "Valec s kefou je zablokovaný (E:13)",
+                    "side_brush_stuck": "Bočná kefa je zablokovaná (E:14)",
+                    "robot_stuck": "Robot sa zasekol alebo sa nedokáže navigovať (E:15)",
+                    "vision_system_blocked": "Systém 3D videnia je zablokovaný alebo zaprášený (E:16)",
+                    "surface_too_slippery": "Robot pracuje na príliš klzkom povrchu (E:17)",
+                    "wrong_charging_base": "Používa sa nesprávna nabíjacia základňa (E:20)",
+                    "battery_malfunction": "Akumulátor počas používania zlyháva (E:21)",
+                    "temperature_too_high": "Teplota výrobku je príliš vysoká (E:22)",
+                    "batteries_not_connected": "Akumulátor nie je riadne pripojený k robotu (E:23)",
+                    "software_error": "Softvér nefunguje správne (E:30)",
+                    "software_update_failed": "Aktualizácia softvéru zlyhala (E:31)",
+                    "service_needed": "Potrebný servis (E:40)",
+                    "internal_error": "Interná chyba (E:41)",
+                    "system_error": "Chyba systému (E:42)",
+                    "other": "Iná správa"
+                }
+            },
             "displaylight": {
                 "name": "Kontrolka displeja"
             },

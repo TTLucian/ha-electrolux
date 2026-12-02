@@ -678,6 +678,30 @@
             }
         },
         "sensor": {
+            "robotmessage": {
+                "name": "Robotermeldung",
+                "state": {
+                    "none": "Keine Meldung",
+                    "bumper_stuck": "Der Stoßfänger ist stecken geblieben (E:10)",
+                    "right_wheel_stuck": "Das rechte Rad ist stecken geblieben (E:11)",
+                    "left_wheel_stuck": "Das linke Rad ist stecken geblieben (E:12)",
+                    "brush_roll_stuck": "Die Bürstenrolle ist stecken geblieben (E:13)",
+                    "side_brush_stuck": "Die Seitenbürste ist stecken geblieben (E:14)",
+                    "robot_stuck": "Der Roboter ist stecken geblieben oder kann nicht navigieren (E:15)",
+                    "vision_system_blocked": "Das 3D-Sichtsystem ist blockiert oder staubig (E:16)",
+                    "surface_too_slippery": "Der Roboter bewegt sich auf einer Oberfläche, die zu rutschig ist (E:17)",
+                    "wrong_charging_base": "Es wird eine falsche Ladestation verwendet (E:20)",
+                    "battery_malfunction": "Fehlfunktion der Akkus während des Betriebs (E:21)",
+                    "temperature_too_high": "Das Gerät ist zu heiß (E:22)",
+                    "batteries_not_connected": "Die Akkus sind nicht richtig in den Roboter eingesetzt (E:23)",
+                    "software_error": "Die Software funktioniert nicht richtig (E:30)",
+                    "software_update_failed": "Die Softwareaktualisierung ist fehlgeschlagen (E:31)",
+                    "service_needed": "Service erforderlich (E:40)",
+                    "internal_error": "Interner Fehler (E:41)",
+                    "system_error": "Systemfehler (E:42)",
+                    "other": "Andere Meldung"
+                }
+            },
             "displaylight": {
                 "name": "Displaybeleuchtung"
             },

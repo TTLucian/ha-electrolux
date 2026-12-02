@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .cleaning_session import create_last_cleaning_sensors
 from .const import SENSOR, TIME_INVALID_SENTINEL
 from .entity import ElectroluxEntity
+from .rvc_message import create_robot_message_sensor
 from .util import get_capability, sanitize_nul_string, time_seconds_to_minutes
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
@@ -58,6 +59,7 @@ async def async_setup_entry(
                 filtered.append(entity)
             if appliance.appliance_type == "PUREi9":
                 filtered.extend(create_last_cleaning_sensors(coordinator, entry, appliance))
+                filtered.append(create_robot_message_sensor(coordinator, entry, appliance))
             _LOGGER.debug(
                 "Electrolux add %d SENSOR entities to registry for appliance %s",
                 len(filtered),
