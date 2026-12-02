@@ -11,6 +11,8 @@ import pytest
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
 
+from custom_components.electrolux.coordinator import ElectroluxCoordinator
+from custom_components.electrolux.models import Appliance, Appliances
 from custom_components.electrolux.rvc_message import (
     ERROR_STATES,
     OPTIONS,
@@ -136,8 +138,81 @@ class TestRobotMessageSensor:
     def test_offline_is_unknown(self):
         assert _sensor({"messageList": STUCK}, connected=False).native_value is None
 
-    def test_no_message_list_reported(self):
-        assert _sensor({}).native_value == "none"
+    def test_no_message_list_reported_is_unknown(self):
+        """A missing messageList is unknown; only an empty list means no message."""
+        assert _sensor({}).native_value is None
+        assert _sensor({"messageList": {"Messages": []}}).native_value == "none"
+
+
+def _coordinator(appliances: Appliances) -> ElectroluxCoordinator:
+    """A coordinator with just the state incoming_data() needs (as in test_coordinator_update_paths)."""
+    with patch("homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__", return_value=None):
+        coord = ElectroluxCoordinator.__new__(ElectroluxCoordinator)
+    coord.hass = MagicMock()
+    coord.hass.loop.time.return_value = 1_000_000.0
+    coord.data = {"appliances": appliances}
+    coord._appliances_cache = appliances
+    coord._last_update_times = {}
+    coord._last_sse_message_time = 0.0
+    coord._last_time_to_end = {}
+    coord._last_time_to_end_seen = {}
+    coord._sse_value_history = {}
+    coord._commanded_value_history = {}
+    coord._deferred_tasks = set()
+    coord._deferred_tasks_by_appliance = {}
+    coord._last_known_connectivity = {}
+    coord._last_remote_control = {}
+    coord._pending_state_refresh_tasks = {}
+    return coord
+
+
+class TestCoordinatorUpdatePath:
+    """messageList pushed over SSE reaches the sensor, and so does the clear."""
+
+    def _setup(self) -> tuple[ElectroluxCoordinator, ElectroluxRobotMessageSensor]:
+        reported = {"connectivityState": "connected", "robotStatus": "1", "messageList": {"Messages": []}}
+        appliance = Appliance(
+            coordinator=MagicMock(),
+            name="Robot",
+            pnc_id="RVC_PNC",
+            brand="Electrolux",
+            model="PUREi9",
+            state={"properties": {"reported": reported}},
+        )
+        appliance.entities = []
+        appliance._catalog_cache = {}
+        coord = _coordinator(Appliances({"RVC_PNC": appliance}))
+        sensor = _sensor(reported)
+        sensor.coordinator = coord
+        sensor.is_connected = MagicMock(return_value=True)  # type: ignore[method-assign]
+        sensor.async_write_ha_state = MagicMock()  # type: ignore[method-assign]
+        coord.async_set_updated_data = MagicMock(  # type: ignore[method-assign]
+            side_effect=lambda _data: sensor._handle_coordinator_update()
+        )
+        sensor._handle_coordinator_update()
+        return coord, sensor
+
+    def test_message_and_clear(self):
+        coord, sensor = self._setup()
+        assert sensor.native_value == "none"
+
+        coord.incoming_data({"applianceId": "RVC_PNC", "property": "robotStatus", "value": "11"})
+        coord.incoming_data({"applianceId": "RVC_PNC", "property": "messageList", "value": STUCK})
+        assert sensor.native_value == "robot_stuck"
+        assert sensor.extra_state_attributes["error_code"] == "E:15"
+        assert sensor.extra_state_attributes["text"] == "Please help me get free"
+
+        coord.incoming_data({"applianceId": "RVC_PNC", "property": "messageList", "value": {"Messages": []}})
+        assert sensor.native_value == "none"
+        assert sensor.extra_state_attributes["error_code"] is None
+
+    def test_duplicate_push_does_not_notify(self):
+        coord, sensor = self._setup()
+        coord.incoming_data({"applianceId": "RVC_PNC", "property": "messageList", "value": STUCK})
+        calls = coord.async_set_updated_data.call_count  # type: ignore[attr-defined]
+        coord.incoming_data({"applianceId": "RVC_PNC", "property": "messageList", "value": STUCK})
+        assert coord.async_set_updated_data.call_count == calls  # type: ignore[attr-defined]
+        assert sensor.native_value == "robot_stuck"
 
 
 @pytest.mark.asyncio

@@ -139,10 +139,14 @@ class ElectroluxRobotMessageSensor(ElectroluxEntity, SensorEntity):
 
     @property
     def native_value(self) -> str | None:
-        """Return the cause of the latest message, or "none"."""
+        """Return the cause of the latest message, "none", or unknown if messageList is not reported."""
         if not self.is_connected():
             return None
-        return message_state(self.get_state_attr(MESSAGE_LIST))
+        message_list = self.get_state_attr(MESSAGE_LIST)
+        if message_list is None:
+            # Not reported at all is not the same as an empty list
+            return None
+        return message_state(message_list)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
