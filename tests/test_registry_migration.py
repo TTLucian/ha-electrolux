@@ -99,6 +99,63 @@ def test_migrates_only_matching_legacy_registry_records() -> None:
     )
 
 
+def test_rerun_removes_exact_stale_duplicate_cloud_device() -> None:
+    """An already-migrated cloud device does not leave an empty legacy duplicate."""
+    hass = MagicMock()
+    entry = _entry("new-entry", "same-api-key")
+    legacy_entry = _entry("legacy-entry", "same-api-key")
+    legacy_entry.data.update(
+        {
+            "access_token": "legacy-access-token",
+            "refresh_token": "legacy-refresh-token",
+        }
+    )
+    hass.config_entries.async_entries.return_value = [legacy_entry]
+
+    coordinator = MagicMock()
+    coordinator.data = {"appliances": SimpleNamespace(appliances={})}
+
+    old_cloud_device = SimpleNamespace(
+        id="legacy-cloud-device",
+        identifiers={(LEGACY_DOMAIN, "legacy-entry")},
+    )
+    new_cloud_device = SimpleNamespace(
+        id="new-cloud-device",
+        identifiers={(DOMAIN, "new-entry")},
+    )
+    device_registry = MagicMock()
+
+    def get_device(identifier, config_entry_id):
+        if config_entry_id == "legacy-entry" and identifier == (LEGACY_DOMAIN, "legacy-entry"):
+            return old_cloud_device
+        if config_entry_id == "new-entry" and identifier == (DOMAIN, "new-entry"):
+            return new_cloud_device
+        return None
+
+    device_registry.async_get_device_by_identifier.side_effect = get_device
+
+    entity_registry = MagicMock()
+    entity_registry.async_get_entity_id.side_effect = lambda domain, platform, unique_id: {
+        ("binary_sensor", LEGACY_DOMAIN, "legacy-entry_cloud_api"): "binary_sensor.old_cloud_api",
+        ("binary_sensor", LEGACY_DOMAIN, "legacy-entry_sse_stream"): "binary_sensor.old_cloud_stream",
+        ("binary_sensor", DOMAIN, "new-entry_cloud_api"): "binary_sensor.cloud_api",
+        ("binary_sensor", DOMAIN, "new-entry_sse_stream"): "binary_sensor.cloud_stream",
+    }.get((domain, platform, unique_id))
+    entity_registry.async_get.side_effect = lambda entity_id: None
+
+    with (
+        patch("custom_components.electrolux_custom.registry_migration.dr.async_get", return_value=device_registry),
+        patch("custom_components.electrolux_custom.registry_migration.er.async_get", return_value=entity_registry),
+        patch(
+            "custom_components.electrolux_custom.registry_migration.er.async_entries_for_device",
+            return_value=[],
+        ),
+    ):
+        assert async_migrate_legacy_registry(hass, entry, coordinator) == 0
+
+    device_registry.async_remove_device.assert_called_once_with("legacy-cloud-device")
+
+
 def test_does_not_migrate_unrelated_official_entry() -> None:
     """An Electrolux-domain entry without custom developer credentials is ignored."""
     hass = MagicMock()
