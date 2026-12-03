@@ -4,16 +4,13 @@
 
 Electrolux Custom now uses the Home Assistant integration domain `electrolux_custom` instead of `electrolux`.
 
-The HA 2026.12 release ships an official Electrolux integration that uses `electrolux`, so the custom integration needed a separate valid domain to coexist with it. `electrolux-custom` is not a valid Home Assistant domain because domains cannot contain hyphens; the technical domain is `electrolux_custom`, while the user-facing name is **Electrolux Custom**.
+The HA 2026.12 release ships an official Electrolux integration that uses `electrolux`, so the custom integration needed a separate valid domain to coexist with it. The technical domain is now `electrolux_custom`, while the user-facing name is **Electrolux Custom**.
 
 ## 🛠 Fixes
 
 - __feat(domain): migrate the custom integration to `electrolux_custom`__ by @TTLucian The custom component, config flow, services, registry identifiers, diagnostics, logs, and Marketplace metadata now use the new domain. (#400)
 - __fix(registry): preserve matching custom entity and device records__ by @TTLucian After the new entry loads, exact legacy custom registry records are reassigned to Electrolux Custom where the old entry and matching credentials are still available.
 - __fix: keep the official Electrolux entry isolated__ by @TTLucian Registry migration only matches entries containing the custom integration's API key, access token, and refresh token fields. It does not re-own official Electrolux entities.
-- __fix: complete missing bundled locale translations__ by @TTLucian Filled missing translation leaves in the bundled locales and preserved placeholders and existing translated values.
-- __fix(test): remove local appliance-dump dependencies__ by @TTLucian Tests no longer require ignored `samples/*.json` files. The suite now uses committed synthetic and fixture-based coverage so contributors get reproducible results.
-- __fix(deps): keep the pytest toolchain outside the 9.2 warning boundary__ by @TTLucian The test dependency remains compatible with the AnyIO pytest plugin while preserving the pytest 9 toolchain.
 
 ## ⚠️ HA 2026.12 credential/domain migration
 
