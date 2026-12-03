@@ -10,19 +10,19 @@ Home Assistant cannot distinguish an official `electrolux` entry from an old cus
 
 The removed migration did not change config-entry domains. It only attempted to move exact registry records after setup, but shared credentials and token rotation made that process unsafe.
 
-## Required setup for existing installations
+## Required setup for existing HA 2026.12+ installations
 
-Perform a fresh Electrolux Custom setup:
+1. Open **Settings → Devices & services** and identify the old Electrolux Custom entry separately from any official Electrolux entry.
+2. Keep the official Electrolux entry if you use it.
+3. Remove or disable only the old custom entry that used the `electrolux` domain.
+4. Generate a fresh Electrolux Developer credential set for Electrolux Custom.
+5. If both integrations remain installed, give the official entry and Electrolux Custom independent API credentials and refresh-token pairs.
+6. Add **Electrolux Custom** manually and enter the API key, access token, and refresh token from step 4.
+7. Reload or restart Home Assistant.
+8. Verify appliances, entity IDs, dashboards, automations, scripts, and scenes.
+9. After setup, verify that only the `Electrolux Cloud` device owning the API and Live Stream entities remains. Electrolux Custom v4.0.1 removes an entity-free duplicate automatically; it does not remove a populated or official integration device.
 
-1. Remove or disable the old custom entry that used the `electrolux` domain.
-2. Remove or replace stale duplicate cloud service devices after reloading.
-3. Generate fresh Electrolux Developer credentials for Electrolux Custom, unless your existing credentials are already under your control.
-4. Add **Electrolux Custom** manually and enter the API key, access token, and refresh token.
-5. If you also use the official Electrolux integration, authorize it independently with its own credential set. Do not leave both integrations rotating the same refresh-token pair.
-6. Reload or restart Home Assistant.
-7. Verify appliances, entity IDs, dashboards, automations, scripts, and scenes.
-
-A fresh setup may create new entity IDs. Update dashboards or automations if Home Assistant creates replacement entities. Do not delete entities individually as a migration workaround.
+A fresh setup may recreate entity IDs, so update dashboards or automations that reference an old ID. This release does not transfer entity IDs or credentials and does not migrate official Electrolux records.
 
 ## Coexistence guidance
 

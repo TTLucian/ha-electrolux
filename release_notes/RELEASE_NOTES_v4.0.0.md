@@ -2,21 +2,23 @@
 
 ## Legacy migration release for Home Assistant before 2026.12
 
-Electrolux Custom v4.0.0 uses the `electrolux_custom` integration domain and provides the legacy migration path for existing custom-integration installations.
+Electrolux Custom v4.0.0 uses the `electrolux_custom` domain and provides the legacy migration path for existing Electrolux Custom installations.
 
-Use this release only if you are upgrading from an older Home Assistant version before the official Electrolux integration was added under the `electrolux` domain.
+Use v4.0.0 only when upgrading a Home Assistant installation older than 2026.12 in which the `electrolux` domain belongs exclusively to Electrolux Custom.
 
-## Recommended for
+## When v4.0.0 is valid
 
-- Home Assistant versions before 2026.12.
-- Installations where `electrolux` belongs only to the Electrolux Custom integration.
-- Users who want the migration process to preserve matching entity and device registry records.
+- Home Assistant is older than 2026.12.
+- The existing `electrolux` config entry belongs to Electrolux Custom.
+- The official Electrolux integration is not yet installed under `electrolux`.
+- The migration process can match exact custom entity unique IDs and device identifiers.
 
-## Not recommended for
+## When v4.0.0 is not valid
 
-- Home Assistant 2026.12 or newer.
-- Installations that already contain the official Electrolux integration.
-- Installations that use the same API key, access token, and refresh token in both integrations.
+- Home Assistant is 2026.12 or newer.
+- The official Electrolux integration is already present.
+- Both integrations share one API key or refresh-token pair.
+- The old custom entry or its exact registry records no longer exist.
 
 For HA 2026.12+, use v4.0.1 and perform a fresh Electrolux Custom setup. The official integration and Electrolux Custom share authentication fields, so credential-based migration cannot reliably distinguish legacy custom records from official integration records.
 

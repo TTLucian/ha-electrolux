@@ -38,6 +38,7 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import FIRST_REFRESH_TIMEOUT, ElectroluxCoordinator
+from .registry_cleanup import async_cleanup_orphaned_cloud_service_devices
 from .util import get_electrolux_session
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
@@ -179,6 +180,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.debug("Forwarding entry setup to platforms")
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.debug("async_setup_entry async_forward_entry_setups completed - platforms forwarded")
+
+    removed_duplicates = async_cleanup_orphaned_cloud_service_devices(hass, entry)
+    if removed_duplicates:
+        _LOGGER.info("Removed %d orphaned Electrolux Cloud service devices", removed_duplicates)
 
     _LOGGER.debug("Scheduling websocket renewal task")
 
