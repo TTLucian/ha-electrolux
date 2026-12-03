@@ -303,6 +303,7 @@ The weekly `Dependency freshness` job (`.github/scripts/check_dependency_freshne
 
 ## Files to never commit
 
+
 - `*.log`
 - `*.txt` used as script output
 - `junit.xml` (CI artifact)
