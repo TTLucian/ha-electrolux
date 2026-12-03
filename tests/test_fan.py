@@ -9,8 +9,8 @@ import pytest
 from homeassistant.components.fan.const import FanEntityFeature
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.const import FAN
-from custom_components.electrolux.fan import ElectroluxFan
+from custom_components.electrolux_custom.const import FAN
+from custom_components.electrolux_custom.fan import ElectroluxFan
 
 # ---------------------------------------------------------------------------
 # Fixture helpers
@@ -708,11 +708,11 @@ class TestSendCommand:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Auto",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ) as mock_exec,
         ):
@@ -732,11 +732,11 @@ class TestSendCommand:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Auto",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ) as mock_exec,
         ):
@@ -758,11 +758,11 @@ class TestSendCommand:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Auto",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ) as mock_exec,
         ):
@@ -786,11 +786,11 @@ class TestSendCommand:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Manual",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ) as mock_exec,
         ):
@@ -813,11 +813,11 @@ class TestSendCommand:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="START",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ) as mock_exec,
         ):
@@ -828,7 +828,7 @@ class TestSendCommand:
 
     @pytest.mark.asyncio
     async def test_send_command_auth_error_triggers_reauth(self):
-        from custom_components.electrolux.exceptions import AuthenticationError
+        from custom_components.electrolux_custom.exceptions import AuthenticationError
 
         fan = _make_fan()
         fan.api = MagicMock()
@@ -840,11 +840,11 @@ class TestSendCommand:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Auto",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
                 side_effect=AuthenticationError("bad token"),
             ),
@@ -871,11 +871,11 @@ class TestSendCommand:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Auto",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ),
         ):
@@ -892,11 +892,11 @@ class TestSendCommand:
 
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Auto",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ),
         ):
@@ -956,7 +956,7 @@ class TestFanMissingCoverage:
         """Lines 64-76 — async_setup_entry iterates appliances and adds FAN entities."""
         from unittest.mock import MagicMock
 
-        from custom_components.electrolux.fan import async_setup_entry
+        from custom_components.electrolux_custom.fan import async_setup_entry
 
         fan_entity = MagicMock()
         fan_entity.entity_type = FAN
@@ -1075,7 +1075,7 @@ class TestFanMissingCoverage:
         fan = _make_fan()
         fan._send_command = AsyncMock()
         with patch(
-            "custom_components.electrolux.fan.percentage_to_ordered_list_item",
+            "custom_components.electrolux_custom.fan.percentage_to_ordered_list_item",
             side_effect=ValueError("invalid percentage"),
         ):
             # Should NOT raise — catches ValueError and returns
@@ -1097,11 +1097,11 @@ class TestFanMissingCoverage:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Auto",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ) as mock_exec,
         ):
@@ -1128,11 +1128,11 @@ class TestFanMissingCoverage:
         cap = {"access": "readwrite", "type": "string"}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value="Auto",
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 AsyncMock(side_effect=HomeAssistantError("command rejected")),
             ),
             pytest.raises(HomeAssistantError, match="command rejected"),
@@ -1180,11 +1180,11 @@ class TestSendCommandDamEntitySourceCapabilityFound:
         cap = {"access": "readwrite", "type": "number", "min": 1, "max": 9}
         with (
             patch(
-                "custom_components.electrolux.fan.format_command_for_appliance",
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
                 return_value=7,
             ),
             patch(
-                "custom_components.electrolux.fan.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ) as mock_exec,
         ):

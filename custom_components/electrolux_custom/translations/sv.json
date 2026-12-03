@@ -1,0 +1,1858 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Electrolux Custom Setup",
+                "description": "Anslut dina Electrolux-apparater med API-uppgifter från Electrolux utvecklarportal.\n\n**För att få API-uppgifter:**\n1. Besök {url}\n2. Registrera dig och skapa en ansökan\n3. Skaffa din API Key, Access Token och Refresh Token\n\nOm du behöver hjälp, besök integrationsdokumentationen.",
+                "data": {
+                    "api_key": "API-nyckel",
+                    "access_token": "Access Token",
+                    "refresh_token": "Uppdatera token"
+                }
+            },
+            "reauth_validate": {
+                "title": "Autentisera Electrolux Custom igen",
+                "description": "Dina Electrolux API-tokens har gått ut eller är ogiltiga. Uppdatera dem med nya tokens från Electrolux utvecklarportal.\n\nBesök {url} för att generera nya tokens.",
+                "data": {
+                    "api_key": "API-nyckel",
+                    "access_token": "Access Token",
+                    "refresh_token": "Uppdatera token"
+                }
+            },
+            "reconfigure": {
+                "title": "Konfigurera om Electrolux Custom",
+                "description": "Uppdatera dina Electrolux API-uppgifter.\n\nBesök {url} för att generera nya tokens.",
+                "data": {
+                    "api_key": "API-nyckel",
+                    "access_token": "Access Token",
+                    "refresh_token": "Uppdatera token"
+                }
+            }
+        },
+        "error": {
+            "invalid_auth": "Ogiltiga API-uppgifter. Kontrollera din API-nyckel, Access Token och Refresh Token från Electrolux Developer Portal."
+        },
+        "abort": {
+            "single_instance_allowed": "Endast en enda Electrolux-konfiguration är tillåten.",
+            "already_configured": "Den här enheten är redan konfigurerad.",
+            "already_configured_account": "Denna API-nyckel är redan konfigurerad.",
+            "entry_not_found": "Konfigurationsposten kunde inte hittas.",
+            "reconfigure_successful": "Omkonfigurationen lyckades."
+        }
+    },
+    "options": {
+        "step": {
+            "user": {
+                "title": "Electrolux Custom tillval",
+                "description": "Uppdatera dina Electrolux API-uppgifter om de har gått ut.\n\n**Så här genererar du nya autentiseringsuppgifter:**\n1. Besök {url}\n2. Skapa ny API-nyckel, åtkomsttoken och uppdateringstoken\n3. Uppdatera fälten nedan\n\n**Säkerhetsnotering:** Fälten Access Token och Refresh Token lämnas avsiktligt tomma. Generera alltid nya tokens från portalen – återanvänd eller dela aldrig befintliga tokens.",
+                "data": {
+                    "api_key": "API-nyckel",
+                    "access_token": "Access Token",
+                    "refresh_token": "Uppdatera token"
+                }
+            }
+        },
+        "error": {
+            "invalid_auth": "Ogiltiga API-uppgifter. Kontrollera din API-nyckel, Access Token och Refresh Token."
+        }
+    },
+    "issues": {
+        "invalid_refresh_token": {
+            "title": "Electrolux Custom autentiseringsproblem",
+            "fix_flow": {
+                "step": {
+                    "confirm_repair": {
+                        "title": "Uppdatera Electrolux Custom API-uppgifter",
+                        "description": "Dina Electrolux API-tokens har gått ut och automatisk uppdatering misslyckades. Vänligen ange nya referenser från Electrolux utvecklarportal för att återställa funktionaliteten.\n\n**Så här genererar du nya autentiseringsuppgifter:**\n1. Besök {url}\n2. Skapa ny API-nyckel, åtkomsttoken och uppdateringstoken\n3. Ange dem nedan",
+                        "data": {
+                            "api_key": "API-nyckel",
+                            "access_token": "Access Token",
+                            "refresh_token": "Uppdatera token"
+                        }
+                    }
+                },
+                "error": {
+                    "invalid_auth": "Ogiltiga API-uppgifter. Kontrollera din API-nyckel, Access Token och Refresh Token.",
+                    "invalid_format": "Ogiltigt autentiseringsformat. Se till att alla fält är korrekt ifyllda.",
+                    "entry_not_found": "Konfigurationsposten hittades inte."
+                },
+                "abort": {
+                    "entry_not_found": "Konfigurationsposten kunde inte hittas."
+                }
+            }
+        }
+    },
+    "exceptions": {
+        "appliance_disconnected": {
+            "message": "Apparaten är frånkopplad eller inte tillgänglig. Kontrollera apparatens nätverksanslutning."
+        },
+        "appliance_offline": {
+            "message": "Apparaten är offline (nuvarande tillstånd: {state}). Kontrollera att apparaten är inkopplad, har nätverksanslutning och är ansluten till molntjänster."
+        },
+        "appliance_state_incomplete": {
+            "message": "Kan inte ändra inställning: apparatens tillstånd är ofullständigt. Vänta tills apparaten initieras."
+        },
+        "command_not_accepted": {
+            "message": "Kommandot accepteras inte av apparaten. Kontrollera att apparaten stöder denna operation."
+        },
+        "command_rate_limited": {
+            "message": "För många kommandon skickade. Vänta ett ögonblick och försök igen."
+        },
+        "control_disabled_by_mode": {
+            "message": "{attr} kan inte justeras i det aktuella läget."
+        },
+        "control_locked": {
+            "message": "{attr} är låst vid {value} för program {program}."
+        },
+        "fanspeed_disabled": {
+            "message": "Fläkthastigheten kan inte justeras i läget {mode}. Byt först till manuellt läge för att styra fläkthastigheten."
+        },
+        "food_probe_locked_by_program": {
+            "message": "Matsondens temperatur är låst till {value}°C för program {program}."
+        },
+        "food_probe_not_inserted": {
+            "message": "Matsonden måste sättas in för att ställa in måltemperaturen."
+        },
+        "food_probe_not_supported_by_program": {
+            "message": "Matsondens temperatur stöds inte av programmet {program}."
+        },
+        "invalid_option": {
+            "message": "Ogiltigt alternativ valt."
+        },
+        "invalid_preset_mode": {
+            "message": "Ogiltigt förinställt läge {mode}. Tillgängliga lägen: {modes}."
+        },
+        "not_supported_by_program": {
+            "message": "Kan inte ändra {attr}: stöds inte av nuvarande program {program}."
+        },
+        "remote_control_disabled": {
+            "message": "Fjärrkontrollen är inaktiverad för denna apparat. Aktivera det på apparatens kontrollpanel."
+        },
+        "service_temporarily_unavailable": {
+            "message": "Electrolux tjänst är tillfälligt otillgänglig, försök igen."
+        },
+        "set_temperature_while_off": {
+            "message": "Det går inte att ställa in {attr} när apparaten är avstängd. Slå på apparaten först."
+        },
+        "type_mismatch": {
+            "message": "Integreringsfel: datatyp matchar inte för {attr}. Förväntat booleskt."
+        },
+        "value_above_maximum": {
+            "message": "Värdet {value} är över maxvärdet {max_val} för {attr}."
+        },
+        "value_below_minimum": {
+            "message": "Värdet {value} är under det lägsta {min_val} för {attr}."
+        }
+    },
+    "services": {
+        "start_zone_cleaning": {
+            "name": "Starta zonrengöring",
+            "description": "Starta en zonbaserad rengöringssession på en PUREi9 robotdammsugare. Zon-UUID och den beständiga kartan-UUID finns i integrationsdiagnostiken (mapData/mapMatch/zones och persistentMapsCreated/mapId).",
+            "fields": {
+                "persistent_map_id": {
+                    "name": "Ihållande kart-ID",
+                    "description": "UUID för den beständiga kartan som ska användas (från diagnostik: persistentMapsCreated/mapId).",
+                    "example": "afb13c1b-b557-4a11-84a6-5bfaef90304e"
+                },
+                "zones": {
+                    "name": "Zoner",
+                    "description": "Lista över zoner att rengöra. Varje post behöver zone_id (UUID från mapData/mapMatch/zones[].uuid) och valfritt power_mode (1=tyst, 2=smart, 3=power, standard 1).",
+                    "example": "9082f714-bdba-4f3a-892f-46b2ff2e07de"
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "tankbreserve": {
+                "name": "Tank B reserv"
+            },
+            "tankareserve": {
+                "name": "Tank A reserv"
+            },
+            "cloud_api": {
+                "name": "API"
+            },
+            "sse_stream": {
+                "name": "Live Stream"
+            },
+            "connectivitystate": {
+                "name": "Anslutningstillstånd"
+            },
+            "doorstate": {
+                "name": "Dörrtillstånd"
+            },
+            "dish_alarm_rinse_aid_low": {
+                "name": "Sköljmedel"
+            },
+            "dish_alarm_salt_missing": {
+                "name": "Salt saknas"
+            },
+            "foodprobeinsertionstate": {
+                "name": "Matsond"
+            },
+            "foodprobesupported": {
+                "name": "Matprobstöd"
+            },
+            "watertrayinsertionstate": {
+                "name": "Vattenbricka"
+            },
+            "watertankempty": {
+                "name": "Vattentanken tom"
+            },
+            "cleaningreminder": {
+                "name": "Rengöring påminnelse"
+            },
+            "drawerstatus": {
+                "name": "Låda"
+            },
+            "humancentriclighteventstate": {
+                "name": "Människocentrerat ljus"
+            },
+            "hoodautoswitchoffevent": {
+                "name": "Automatisk avstängning"
+            },
+            "appliancestate": {
+                "name": "Frys tillstånd"
+            },
+            "fanstate": {
+                "name": "Extra kavitetsfläkttillstånd"
+            },
+            "autosense": {
+                "name": "Autosense"
+            },
+            "maint1_occured": {
+                "name": "Underhåll krävs"
+            },
+            "maint2_occured": {
+                "name": "Underhållspunkt 2 inträffade"
+            },
+            "maint3_occured": {
+                "name": "Underhållspunkt 3 inträffade"
+            },
+            "maint4_occured": {
+                "name": "Underhållspunkt 4 inträffade"
+            },
+            "maint5_occured": {
+                "name": "Underhållspunkt 5 inträffade"
+            },
+            "maint6_occured": {
+                "name": "Underhållspunkt 6 inträffade"
+            },
+            "maint7_occured": {
+                "name": "Underhållspunkt 7 inträffade"
+            },
+            "maint8_occured": {
+                "name": "Underhållspunkt 8 inträffade"
+            },
+            "maint9_occured": {
+                "name": "Underhållspunkt 9 inträffade"
+            },
+            "maint10_occured": {
+                "name": "Underhållspost 10 inträffade"
+            },
+            "occured": {
+                "name": "Underhåll {index} inträffade"
+            },
+            "ecomode": {
+                "name": "Eco-läge"
+            },
+            "hmepn_acairfilterclean": {
+                "name": "Rengöring av luftfiltret krävs"
+            },
+            "hmepn_acalerts": {
+                "name": "Ac-varningar stöds"
+            },
+            "hepafilterinsertedstate": {
+                "name": "Hepa-filter isatt"
+            },
+            "dooropen": {
+                "name": "Dörren öppen"
+            },
+            "watertraylevellow": {
+                "name": "Vattenbrickans nivå låg"
+            },
+            "autodustcollection": {
+                "name": "Automatisk dammuppsamling"
+            },
+            "automoparmextension": {
+                "name": "Automatisk mopparmsförlängning"
+            },
+            "automopdry": {
+                "name": "Automopptorka"
+            },
+            "automopwash": {
+                "name": "Automatisk mopptvätt"
+            },
+            "autodetergentusage": {
+                "name": "Användning av automatiskt tvättmedel"
+            },
+            "mopinstalled": {
+                "name": "Mopp installerad"
+            },
+            "incharger": {
+                "name": "I laddare"
+            },
+            "returntowash": {
+                "name": "Återgå till tvätt"
+            },
+            "roomselected": {
+                "name": "Rum valt"
+            },
+            "carpetboost": {
+                "name": "Mattboost"
+            },
+            "carpetavoid": {
+                "name": "Undvik matta"
+            },
+            "carpetdisplay": {
+                "name": "Mattdisplay"
+            },
+            "obstacleavoidance": {
+                "name": "Undvikande av hinder"
+            },
+            "dndenabled": {
+                "name": "Stör ej aktiverat"
+            },
+            "dnddisableairdry": {
+                "name": "Dnd inaktivera lufttorkning"
+            },
+            "isdndpausingairdry": {
+                "name": "Dnd pausa lufttorka"
+            },
+            "multifloormap": {
+                "name": "Flervåningskarta"
+            },
+            "multifloormapautoswitch": {
+                "name": "Flervåningskarta automatisk switch"
+            },
+            "robotposereliable": {
+                "name": "Robotpose pålitlig"
+            },
+            "ovwater_tank_empty": {
+                "name": "Status för vattentank"
+            },
+            "ovcleaning_ended": {
+                "name": "Rengöringsstatus"
+            },
+            "ovfood_probe_end_of_cooking": {
+                "name": "Probe End of Cooking"
+            },
+            "reverseplus": {
+                "name": "Reverse plus"
+            },
+            "refresh": {
+                "name": "Refresh program"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intensiv tvätt"
+            },
+            "ewx1493a_drymode": {
+                "name": "Torrt läge"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Lätt järn"
+            },
+            "ewx1493a_steammode": {
+                "name": "Steam mode"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Wet Mode"
+            },
+            "adlocalfinetuning": {
+                "name": "Auto dos lokal finjustering"
+            },
+            "defaultsoftplus": {
+                "name": "Standard mjuk plus"
+            }
+        },
+        "button": {
+            "command": {
+                "name": "Nätverkskommando"
+            },
+            "startupcommand": {
+                "name": "Starta kommandot"
+            },
+            "manualsync": {
+                "name": "Manuell synkronisering"
+            },
+            "executecommand": {
+                "name": "Driva"
+            },
+            "executecommand_on": {
+                "name": "Sätt på"
+            },
+            "executecommand_off": {
+                "name": "Slå av"
+            },
+            "executecommand_start": {
+                "name": "Starta"
+            },
+            "executecommand_pause": {
+                "name": "Paus"
+            },
+            "executecommand_resume": {
+                "name": "Fortsätt"
+            },
+            "executecommand_stopreset": {
+                "name": "Stoppa återställning"
+            },
+            "waterfilterstatereset": {
+                "name": "Återställ vattenfiltret"
+            },
+            "airfilterstatereset": {
+                "name": "Återställ luftfiltret"
+            },
+            "saveappfavorite": {
+                "name": "Spara favorit"
+            },
+            "shortcutproglistcmd": {
+                "name": "Genväg programlista kommando"
+            },
+            "filterreset": {
+                "name": "Filteråterställning"
+            },
+            "hepafilterreset": {
+                "name": "Hepa-filter återställs"
+            },
+            "findme": {
+                "name": "Hitta mig"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Clear cykel personalisering"
+            }
+        },
+        "fan": {
+            "fan": {
+                "name": "Luftrenare"
+            }
+        },
+        "number": {
+            "starttime": {
+                "name": "Starttid"
+            },
+            "targetduration": {
+                "name": "Mållängd"
+            },
+            "targetfoodprobetemperaturec": {
+                "name": "Måltemperatur på matsonden c"
+            },
+            "targetfoodprobetemperaturef": {
+                "name": "Måltemperatur för matsonden f"
+            },
+            "targettemperaturec": {
+                "name": "Måltemperatur c"
+            },
+            "targettemperaturef": {
+                "name": "Måltemperatur f"
+            },
+            "remindertime": {
+                "name": "Övre ugnspåminnelsetid"
+            },
+            "appliancelocaltimeoffset": {
+                "name": "Lokal tidsförskjutning för apparaten"
+            },
+            "lightintensity": {
+                "name": "Ljusintensitet"
+            },
+            "lightcolortemperature": {
+                "name": "Ljus färgtemperatur"
+            },
+            "stoptime": {
+                "name": "Stopptid"
+            },
+            "adtankadetstandarddose": {
+                "name": "Tanka en standarddos för rengöringsmedel"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Tank b diskmedel standarddos"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Tank b avhärdare standarddos"
+            },
+            "adfinetunedetlevel": {
+                "name": "Finjustera tvättmedelsnivån"
+            },
+            "adfinetunesoftlevel": {
+                "name": "Finjustera mjukmedelsnivån"
+            },
+            "extrarinsenumber": {
+                "name": "Extra sköljningar"
+            },
+            "maint1_id": {
+                "name": "Underhållsartikel 1 id"
+            },
+            "maint2_id": {
+                "name": "Underhållsartikel 2 id"
+            },
+            "maint2_threshold": {
+                "name": "Underhållspunkt 2 tröskel"
+            },
+            "maint3_id": {
+                "name": "Underhållsartikel 3 id"
+            },
+            "maint3_threshold": {
+                "name": "Underhållspunkt 3 tröskel"
+            },
+            "maint4_id": {
+                "name": "Underhållsartikel 4 id"
+            },
+            "maint4_threshold": {
+                "name": "Underhållspunkt 4 tröskel"
+            },
+            "maint5_id": {
+                "name": "Underhållsartikel 5 id"
+            },
+            "maint5_threshold": {
+                "name": "Underhållspunkt 5 tröskel"
+            },
+            "maint6_id": {
+                "name": "Underhållsartikel 6 id"
+            },
+            "maint6_threshold": {
+                "name": "Underhållspunkt 6 tröskel"
+            },
+            "maint7_id": {
+                "name": "Underhållsartikel 7 id"
+            },
+            "maint7_threshold": {
+                "name": "Underhållspunkt 7 tröskel"
+            },
+            "maint8_id": {
+                "name": "Underhållsartikel 8 id"
+            },
+            "maint8_threshold": {
+                "name": "Underhållspunkt 8 tröskel"
+            },
+            "maint9_id": {
+                "name": "Underhållsartikel 9 id"
+            },
+            "maint9_threshold": {
+                "name": "Underhållspunkt 9 tröskel"
+            },
+            "maint10_id": {
+                "name": "Underhållsartikel 10 id"
+            },
+            "maint10_threshold": {
+                "name": "Underhållspunkt 10 tröskel"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Tydlig cykelanpassning"
+            },
+            "memoryid": {
+                "name": "Minnesplats"
+            },
+            "dryingtime": {
+                "name": "Tidsinställd torkning (aktiv)"
+            },
+            "timetonotify": {
+                "name": "Dags att meddela"
+            },
+            "anticreasevalue": {
+                "name": "Anti-veck (aktiv)"
+            },
+            "rinseaidlevel": {
+                "name": "Sköljmedelsnivå"
+            },
+            "targethumidity": {
+                "name": "Målfuktighet"
+            },
+            "targettemperature": {
+                "name": "Måltemperatur"
+            },
+            "fanspeed": {
+                "name": "Fläkthastighet"
+            },
+            "humiditytarget": {
+                "name": "Målfuktighet"
+            },
+            "powermode": {
+                "name": "Läge"
+            },
+            "targetmicrowavepower": {
+                "name": "Mål för mikrovågseffekt"
+            }
+        },
+        "select": {
+            "adtankasel": {
+                "name": "Automatisk doseringstank A"
+            },
+            "adtankbsel": {
+                "name": "Automatisk doseringstank B"
+            },
+            "drynessvalue": {
+                "name": "Torrhet nivå"
+            },
+            "steamvalue": {
+                "name": "Ångnivå"
+            },
+            "humiditytarget": {
+                "name": "Fuktighetsmål"
+            },
+            "watersoftenermode": {
+                "name": "avhärdningsfilter"
+            },
+            "waterhardness": {
+                "name": "Vattenhårdhet"
+            },
+            "language": {
+                "name": "Språk"
+            },
+            "endofcyclesound": {
+                "name": "Ljud vid cykelns slut"
+            },
+            "defaultextrarinse": {
+                "name": "Standard extra sköljning"
+            },
+            "adtankbconfiguration": {
+                "name": "Tank B-konfiguration"
+            },
+            "adtankaconfiguration": {
+                "name": "Tank A-konfiguration"
+            },
+            "displaylight": {
+                "name": "Displayljus"
+            },
+            "targettemperaturec": {
+                "name": "Extra kavitetstemperatur"
+            },
+            "mode": {
+                "name": "Läge"
+            },
+            "fanspeedsetting": {
+                "name": "Fläkthastighet"
+            },
+            "hoodfiltergreaseindication": {
+                "name": "Fettfilterindikering"
+            },
+            "command": {
+                "name": "Dwyw: kommandot"
+            },
+            "analogspinspeed": {
+                "name": "Spin speed"
+            },
+            "analogtemperature": {
+                "name": "Temperatur"
+            },
+            "extrarinsenumber": {
+                "name": "Extra sköljningar"
+            },
+            "programuid": {
+                "name": "Program UID"
+            },
+            "timemanagerlevel": {
+                "name": "Time Manager"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Cycle personization spin speed"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Cycle personlighetstemperatur"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Cycle personization extra sköljningar"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "Cycle personalization program uid"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Cycle personization time manager"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Dwyw data till torktumlare program UID"
+            },
+            "cleaningcommand": {
+                "name": "Städkommando"
+            },
+            "rvcmode": {
+                "name": "Läge",
+                "state": {
+                    "quiet": "Tyst",
+                    "smart": "Smart",
+                    "power": "Power",
+                    "eco": "Eco"
+                }
+            }
+        },
+        "sensor": {
+            "fcpn_wmalert": {
+                "name": "Washer alert funktion"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Tvättare underhåll funktion"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Anti-crease förlängning"
+            },
+            "starttime": {
+                "name": "Försenad start"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Avsluta i funktion"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Memory position funktion"
+            },
+            "categorymycare": {
+                "name": "Min vårdkategori"
+            },
+            "categorymyhome": {
+                "name": "Min hemkategori"
+            },
+            "categorymysport": {
+                "name": "Min sportkategori"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Standardprogram inte överskrivbart"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Program för kontrollpanel"
+            },
+            "pntdanticreaseextension": {
+                "name": "Anti-crease förlängning"
+            },
+            "displaylight": {
+                "name": "Displaylampa"
+            },
+            "alerts": {
+                "name": "Varningar"
+            },
+            "appliancestate": {
+                "name": "Apparatens tillstånd"
+            },
+            "temperaturerepresentation": {
+                "name": "Temperaturrepresentation"
+            },
+            "linkqualityindicator": {
+                "name": "Kvalitetsindikator för nätverksgränssnitt"
+            },
+            "niuswupdatecurrentdescription": {
+                "name": "Niu sw uppdateringsbeskrivning"
+            },
+            "otastate": {
+                "name": "Nätverksgränssnitt ota tillstånd"
+            },
+            "swancandrevision": {
+                "name": "Sw anc och revision"
+            },
+            "swversion": {
+                "name": "Nätverksgränssnitt sw version"
+            },
+            "endofcyclesound": {
+                "name": "Ljud i slutet av cykeln"
+            },
+            "programuid": {
+                "name": "Program uid"
+            },
+            "appliancetype": {
+                "name": "Typ av apparat"
+            },
+            "capabilityhash": {
+                "name": "Förmåga hash"
+            },
+            "cpv": {
+                "name": "Cpv"
+            },
+            "remotecontrol": {
+                "name": "Fjärrkontroll"
+            },
+            "totalcyclecounter": {
+                "name": "Total cykelräknare"
+            },
+            "appliancetotalworkingtime": {
+                "name": "Apparatens totala arbetstid"
+            },
+            "timetoend": {
+                "name": "Dags att ta slut"
+            },
+            "displayfoodprobetemperature": {
+                "name": "Visa mattermometerns temperatur"
+            },
+            "displayfoodprobetemperaturec": {
+                "name": "Visa mattermometerns temperatur c"
+            },
+            "displayfoodprobetemperaturef": {
+                "name": "Visa mattermometerns temperatur f"
+            },
+            "displaytemperature": {
+                "name": "Visningstemperatur"
+            },
+            "displaytemperaturec": {
+                "name": "Visningstemperatur c"
+            },
+            "displaytemperaturef": {
+                "name": "Visningstemperatur f"
+            },
+            "processphase": {
+                "name": "Processfas"
+            },
+            "program": {
+                "name": "Programmera"
+            },
+            "runningtime": {
+                "name": "Körtid"
+            },
+            "fastheatupfeature": {
+                "name": "Övre ugns snabbuppvärmningsfunktion"
+            },
+            "preheatcomplete": {
+                "name": "Förvärmningen av övre ugnen är klar"
+            },
+            "targetdurationendaction": {
+                "name": "Övre ugnsmåltid slutverkan"
+            },
+            "targetfoodprobetemperatureendaction": {
+                "name": "Övre ugnsmål matsondstemperatur slutåtgärd"
+            },
+            "watertanklevel": {
+                "name": "Övre ugnsvattentanknivå"
+            },
+            "waterhardness": {
+                "name": "Vattenhårdhet"
+            },
+            "descalingreminderstate": {
+                "name": "Påminnelse om avkalkning"
+            },
+            "clockstyle": {
+                "name": "Klock stil"
+            },
+            "language": {
+                "name": "Språk"
+            },
+            "localtimeautomaticmode": {
+                "name": "Lokal tid automatiskt läge"
+            },
+            "autolocaltimeoffset": {
+                "name": "Automatisk lokal tidsförskjutning"
+            },
+            "favoriteorder": {
+                "name": "Favoritordning"
+            },
+            "number": {
+                "name": "Favoritbeställningar"
+            },
+            "favoriteselect": {
+                "name": "Favoritval"
+            },
+            "favoritestatus": {
+                "name": "Favoritstatus"
+            },
+            "activemessageindex": {
+                "name": "Aktivt meddelandeindex"
+            },
+            "appliancemode": {
+                "name": "Apparatläge"
+            },
+            "hobtohoodfanspeed": {
+                "name": "Huvfläkthastighet"
+            },
+            "hobtohoodstate": {
+                "name": "Huvan tillstånd"
+            },
+            "hoodfanlevel": {
+                "name": "Fläktnivå"
+            },
+            "hoodcharcfiltertimer": {
+                "name": "Timer för kolfilter"
+            },
+            "hoodgreasefiltertimer": {
+                "name": "Fettfilter timer"
+            },
+            "tvocfiltertime": {
+                "name": "Tvoc-filtertid"
+            },
+            "fastmodetimetoend": {
+                "name": "Frys snabbläge tid till slut"
+            },
+            "sensortemperaturec": {
+                "name": "Frystemperatur"
+            },
+            "vacationholidaymode": {
+                "name": "Semester semesterläge"
+            },
+            "sensorhumidity": {
+                "name": "Fuktighet"
+            },
+            "waterfilterstate": {
+                "name": "Vattenfilterstatus"
+            },
+            "waterfilterlifetime": {
+                "name": "Vattenfiltrets livslängd"
+            },
+            "waterfilterflow": {
+                "name": "Vattenfilterflöde"
+            },
+            "airfilterstate": {
+                "name": "Luftfilterstatus"
+            },
+            "airfilterlifetime": {
+                "name": "Luftfiltrets livslängd"
+            },
+            "coolingvalvestate": {
+                "name": "Kylventilens tillstånd"
+            },
+            "defrostroutinestate": {
+                "name": "Rutintillstånd för avfrostning"
+            },
+            "compressorstate": {
+                "name": "Kompressortillstånd"
+            },
+            "compressorspeed": {
+                "name": "Kompressorhastighet"
+            },
+            "coefficient": {
+                "name": "Kompressorhastighetskoefficient"
+            },
+            "exponent": {
+                "name": "Kompressorhastighetsexponent"
+            },
+            "clonetargettemperaturemode": {
+                "name": "Extra hålighetsklonläge"
+            },
+            "temperatureadjustingstate": {
+                "name": "Extra kavitetsjustering"
+            },
+            "defrosttemperaturec": {
+                "name": "Ismaskinens avfrostningstemperatur"
+            },
+            "evaporatorfanstate": {
+                "name": "Ismaskins fläktstatus"
+            },
+            "icedispenserstate": {
+                "name": "Isdispensertillstånd"
+            },
+            "icetraywaterfillsetting": {
+                "name": "Fyllningsinställning för isbricka"
+            },
+            "airfilterlifetimebuythreshold": {
+                "name": "Köptröskel för luftfilter"
+            },
+            "airfilterlifetimechangethreshold": {
+                "name": "Tröskel för luftfilterbyte"
+            },
+            "waterfilterflowbuythreshold": {
+                "name": "Vattenfilter köptröskel (flöde)"
+            },
+            "waterfilterflowchangethreshold": {
+                "name": "Vattenfilterbyteströskel (flöde)"
+            },
+            "waterfilterlifetimebuythreshold": {
+                "name": "Vattenfilter köptröskel (tid)"
+            },
+            "waterfilterlifetimechangethreshold": {
+                "name": "Vattenfilterbyteströskel (tid)"
+            },
+            "appliancemainboardswversion": {
+                "name": "Programvaruversion för huvudkortet"
+            },
+            "defaultextrarinse": {
+                "name": "Standard extra sköljning"
+            },
+            "cyclephase": {
+                "name": "Cykelfas"
+            },
+            "cyclesubphase": {
+                "name": "Cykel underfas"
+            },
+            "measuredloadweight": {
+                "name": "Uppmätt lastvikt"
+            },
+            "doorlock": {
+                "name": "Dörrlås"
+            },
+            "totalwashcyclescount": {
+                "name": "Totala tvättcykler"
+            },
+            "totalwashingtime": {
+                "name": "Total tvätttid"
+            },
+            "fcoptisenseloadweight": {
+                "name": "Lastvikt"
+            },
+            "washingnominalloadweight": {
+                "name": "Tvättlastvikt"
+            },
+            "adtankaconfiguration": {
+                "name": "Tanka en konfiguration"
+            },
+            "adtankbconfiguration": {
+                "name": "Tank b-konfiguration"
+            },
+            "steamvalue": {
+                "name": "Ångnivå"
+            },
+            "timemanagerlevel": {
+                "name": "Tidsansvarig"
+            },
+            "adtankasel": {
+                "name": "Automatisk dostank a"
+            },
+            "adtankbsel": {
+                "name": "Automatisk dostank b"
+            },
+            "analogspinspeed": {
+                "name": "Spinnhastighet"
+            },
+            "analogtemperature": {
+                "name": "Temperatur"
+            },
+            "watersoftenermode": {
+                "name": "Vattenavhärdare läge"
+            },
+            "maint1_threshold": {
+                "name": "Underhållströskel"
+            },
+            "detergentextradosage": {
+                "name": "Tvättmedel extra dos"
+            },
+            "optisenseresult": {
+                "name": "Lastvikt"
+            },
+            "softenerextradosage": {
+                "name": "Sköljmedel extra dos"
+            },
+            "tankadetloadfornominalweight": {
+                "name": "Tank en det last för nominell vikt"
+            },
+            "tankareserve": {
+                "name": "Tanka en reserv"
+            },
+            "tankbdetloadfornominalweight": {
+                "name": "Tank b det last för nominell vikt"
+            },
+            "tankbreserve": {
+                "name": "Tank b reserv"
+            },
+            "waterusage": {
+                "name": "Vattenanvändning"
+            },
+            "adtankadetloaded": {
+                "name": "Tanka ett tvättmedel laddat"
+            },
+            "adtankbdetloaded": {
+                "name": "Tank b tvättmedel fylld"
+            },
+            "adtankbsoftloaded": {
+                "name": "Tank b avhärdare laddat"
+            },
+            "ecolevel": {
+                "name": "Ekonivå"
+            },
+            "applianceuiswversion": {
+                "name": "Appliance ui sw version"
+            },
+            "remotenotificationpending": {
+                "name": "Fjärravisering väntar"
+            },
+            "minfinishintime": {
+                "name": "Minsta finish i tid"
+            },
+            "ewx1493a_wmeconomy": {
+                "name": "Ekonomiläge"
+            },
+            "adfinetunedetlevel": {
+                "name": "Automatisk finjustering av tvättmedel"
+            },
+            "adfinetunesoftlevel": {
+                "name": "Automatisk finjustering av mjukgörare"
+            },
+            "extrarinsenumber": {
+                "name": "Extra sköljning"
+            },
+            "threshold": {
+                "name": "Underhåll {index} tröskel"
+            },
+            "timezonedatabasename": {
+                "name": "Tidszondatabas"
+            },
+            "totalsteamcyclecounter": {
+                "name": "Total ångcykelräknare"
+            },
+            "prewashphase": {
+                "name": "Förtvättfas"
+            },
+            "dryingnominalloadweight": {
+                "name": "Nominell lastvikt"
+            },
+            "humiditytarget": {
+                "name": "Fuktighetsmål (aktivt)"
+            },
+            "tankalevel": {
+                "name": "Tanka en nivå"
+            },
+            "tankblevel": {
+                "name": "Tank b nivå"
+            },
+            "totaldrycyclescount": {
+                "name": "Totala torrcykler"
+            },
+            "totaldryingtime": {
+                "name": "Total torktid"
+            },
+            "totalwashdrycyclescount": {
+                "name": "Totala tvätt+torkcykler"
+            },
+            "programsorder": {
+                "name": "Programordning"
+            },
+            "carelevel": {
+                "name": "Vårdnivå"
+            },
+            "drynessvalue": {
+                "name": "Torrhetsnivå (aktiv)"
+            },
+            "wmloadweight": {
+                "name": "Dwyw: tvättlastvikt"
+            },
+            "wmloadmoisture": {
+                "name": "Dwyw: tvätta last fukt"
+            },
+            "tdcloudtte": {
+                "name": "Dwyw: beräknad torktid"
+            },
+            "tdecpoverload": {
+                "name": "Dwyw: ladda överbelastningsflagga"
+            },
+            "wmloaderror": {
+                "name": "Dwyw: tvättladdningsfel"
+            },
+            "wmsn": {
+                "name": "Dwyw: parad bricka seriell"
+            },
+            "command": {
+                "name": "Dwyw: kommando"
+            },
+            "displayonfloor": {
+                "name": "Utställning på golvet"
+            },
+            "energyscore": {
+                "name": "Energipoäng"
+            },
+            "waterscore": {
+                "name": "Vattenpoäng"
+            },
+            "ecoscore": {
+                "name": "Eco-poäng"
+            },
+            "miscellaneousstate": {
+                "name": "Diverse tillstånd"
+            },
+            "ambienttemperaturec": {
+                "name": "Omgivningstemperatur c"
+            },
+            "ambienttemperaturef": {
+                "name": "Omgivningstemperatur f"
+            },
+            "fanmode": {
+                "name": "Fläktläge"
+            },
+            "swingmode": {
+                "name": "Svängläge"
+            },
+            "ambienthumidity": {
+                "name": "Luftfuktighet i omgivningen"
+            },
+            "filterstatus": {
+                "name": "Filterstatus"
+            },
+            "powerconsumption": {
+                "name": "Energiförbrukning"
+            },
+            "energyconsumption": {
+                "name": "Energiförbrukning"
+            },
+            "fanspeedstate": {
+                "name": "Fläkthastighetstillstånd"
+            },
+            "filterstate": {
+                "name": "Filtertillstånd"
+            },
+            "hepafilterlifetime": {
+                "name": "Hepa filter livslängd"
+            },
+            "appliancecategory": {
+                "name": "Apparatkategori"
+            },
+            "vmno_niu": {
+                "name": "Niu version"
+            },
+            "vmno_mcu": {
+                "name": "Mcu version"
+            },
+            "schedulersession": {
+                "name": "Schemaläggare session"
+            },
+            "schedulermode": {
+                "name": "Schemaläggarläge"
+            },
+            "totalruntime": {
+                "name": "Total körtid"
+            },
+            "compressorcoolingruntime": {
+                "name": "Kompressorns kylningstid"
+            },
+            "compressorheatingruntime": {
+                "name": "Kompressorns uppvärmningstid"
+            },
+            "mainunittemp": {
+                "name": "Huvudenhet temp"
+            },
+            "loge": {
+                "name": "Logga e"
+            },
+            "logw": {
+                "name": "Logga w"
+            },
+            "demandresponseau": {
+                "name": "Begär svar au"
+            },
+            "pm25": {
+                "name": "Pm2,5"
+            },
+            "pm10": {
+                "name": "Pm10"
+            },
+            "modestate": {
+                "name": "Lägesläge"
+            },
+            "filterruntime": {
+                "name": "Filter körtid"
+            },
+            "hepafilterstate": {
+                "name": "Hepa-filtertillstånd"
+            },
+            "airqualitylevel": {
+                "name": "Luftkvalitetsnivå"
+            },
+            "temperature": {
+                "name": "Omgivningstemperatur"
+            },
+            "mode": {
+                "name": "Läge"
+            },
+            "temp": {
+                "name": "Temperatur"
+            },
+            "humidity": {
+                "name": "Fuktighet"
+            },
+            "pm1": {
+                "name": "Pm1"
+            },
+            "pm2_5": {
+                "name": "Pm2,5"
+            },
+            "tvoc": {
+                "name": "Tvoc"
+            },
+            "eco2": {
+                "name": "Eco2"
+            },
+            "filtertype": {
+                "name": "Filtertyp"
+            },
+            "filterlife": {
+                "name": "Filterlivslängd"
+            },
+            "workmode": {
+                "name": "Arbetsläge"
+            },
+            "aqilight": {
+                "name": "Aqi ljus"
+            },
+            "louverswing": {
+                "name": "Gallergunga"
+            },
+            "quietfan": {
+                "name": "Tyst fläkt"
+            },
+            "humidificationfilter_resetdate": {
+                "name": "Återställningsdatum för befuktningsfilter"
+            },
+            "filterlife_1": {
+                "name": "Filterlivslängd"
+            },
+            "filterlife_2": {
+                "name": "Filterlivslängd 2"
+            },
+            "filtertype_1": {
+                "name": "Filtertyp"
+            },
+            "filtertype_2": {
+                "name": "Filtertyp 2"
+            },
+            "filteruid_1": {
+                "name": "Filtrera 1 nfc-tagg uid"
+            },
+            "filteruid_2": {
+                "name": "Filter 2 nfc tag uid"
+            },
+            "pm2_5_approximate": {
+                "name": "Pm2,5 (ungefärligt)"
+            },
+            "uvruntime": {
+                "name": "Uv körtid"
+            },
+            "schedulingstate": {
+                "name": "Schemaläggningstillstånd"
+            },
+            "errimpellerstuck": {
+                "name": "Fel: pumphjulet har fastnat"
+            },
+            "errpmnotresp": {
+                "name": "Fel: pm-sensorn svarar inte"
+            },
+            "errcommsensordisplaybrd": {
+                "name": "Fel: displaykortkommunikation"
+            },
+            "errcommsensoruibrd": {
+                "name": "Fel: ui-kortkommunikation"
+            },
+            "signalstrength": {
+                "name": "Signalstyrka"
+            },
+            "rssi": {
+                "name": "Rssi"
+            },
+            "filterrfid": {
+                "name": "Filtrera rfid"
+            },
+            "errgasnotresp": {
+                "name": "Fel: gassensorn svarar inte"
+            },
+            "errnfctagnotpres_1": {
+                "name": "Fel: filter 1 nfc-tagg finns inte"
+            },
+            "errnfctagnotpres_2": {
+                "name": "Fel: filter 2 nfc-taggen finns inte"
+            },
+            "errnfctagpresnotvalid_1": {
+                "name": "Fel: filter 1 nfc-tagg ogiltig"
+            },
+            "errnfctagpresnotvalid_2": {
+                "name": "Fel: filter 2 nfc-tagg ogiltig"
+            },
+            "errnfctransceiver_1": {
+                "name": "Fel: filter 1 nfc transceiver"
+            },
+            "errnfctransceiver_2": {
+                "name": "Fel: filter 2 nfc transceiver"
+            },
+            "errtemprhnotresp": {
+                "name": "Fel: temperatur/fuktighetssensorn svarar inte"
+            },
+            "errwatertrayremoved": {
+                "name": "Fel: vattenbrickan har tagits bort"
+            },
+            "waterbucketlevel": {
+                "name": "Vattenhinknivå"
+            },
+            "batterystatus": {
+                "name": "Batteri"
+            },
+            "robotstatus": {
+                "name": "Robotstatus",
+                "state": {
+                    "cleaning": "Städar",
+                    "paused_cleaning": "Pausad",
+                    "spot_cleaning": "Punktstädning",
+                    "paused_spot_cleaning": "Punktstädning pausad",
+                    "returning": "Återvänder till laddarbasen",
+                    "paused_returning": "Återvändning pausad",
+                    "returning_for_pitstop": "Återvänder för att ladda",
+                    "paused_returning_for_pitstop": "Återvändning för laddning pausad",
+                    "charging": "Laddar",
+                    "sleeping": "Redo att städa",
+                    "error": "Fel",
+                    "pitstop": "Laddar för att fortsätta städa",
+                    "manual_steering": "Manuell styrning",
+                    "firmware_upgrade": "Uppgraderar programvaran"
+                }
+            },
+            "cleaningcommand": {
+                "name": "Rengöringskommando"
+            },
+            "dustbinstatus": {
+                "name": "Dammbehållare",
+                "state": {
+                    "connected": "Isatt",
+                    "not_connected": "Ej isatt",
+                    "full": "Full",
+                    "empty": "Tömd"
+                }
+            },
+            "mainbrushsqm": {
+                "name": "Rullborste, städad yta"
+            },
+            "sidebrushsqm": {
+                "name": "Sidoborste, städad yta"
+            },
+            "filtersqm": {
+                "name": "Partikelfilter, städad yta"
+            },
+            "state": {
+                "name": "Rengöringstillstånd"
+            },
+            "chargingstatus": {
+                "name": "Laddningsstatus"
+            },
+            "vacuummode": {
+                "name": "Vakuumläge"
+            },
+            "cleaningtype": {
+                "name": "Rengöringstyp"
+            },
+            "cleaningmode": {
+                "name": "Rengöringsläge"
+            },
+            "waterpumprate": {
+                "name": "Vattenpumpens hastighet"
+            },
+            "waterstationaction": {
+                "name": "Vattenstationsåtgärd"
+            },
+            "moproute": {
+                "name": "Moppväg"
+            },
+            "notificationevent": {
+                "name": "Aviseringshändelse"
+            },
+            "dirtcleanmode": {
+                "name": "Smutsrengöringsläge"
+            },
+            "faultcode": {
+                "name": "Felkod"
+            },
+            "filterusage": {
+                "name": "Filteranvändning"
+            },
+            "cleansize": {
+                "name": "Ren storlek"
+            },
+            "cleantime": {
+                "name": "Ren tid"
+            },
+            "dustbagusage": {
+                "name": "Användning av dammpåse"
+            },
+            "dustboxusage": {
+                "name": "Användning av dammbox"
+            },
+            "emptyingtime": {
+                "name": "Tömningstid"
+            },
+            "mainbrushusage": {
+                "name": "Användning av huvudborsten"
+            },
+            "sidebrushusage": {
+                "name": "Användning av sidoborste"
+            },
+            "mopusage": {
+                "name": "Moppanvändning"
+            },
+            "moparmextensionfreq": {
+                "name": "Mopparmsförlängningsfrekvens"
+            },
+            "mopdrytime": {
+                "name": "Mopptorktid"
+            },
+            "mopwashfreqarea": {
+                "name": "Mopp tvätt frekvens område"
+            },
+            "mopwashfreqtime": {
+                "name": "Mopp tvätt frekvens tid"
+            },
+            "mopwashfreqtype": {
+                "name": "Mopp tvätt frekvens typ"
+            },
+            "numberofcleaningrepetitions": {
+                "name": "Rengöringsupprepningar"
+            },
+            "voicevolume": {
+                "name": "Röstvolym"
+            },
+            "upgradeprogress": {
+                "name": "Uppgraderingsförlopp"
+            },
+            "stationupgradestatus": {
+                "name": "Stationsuppgraderingsstatus"
+            },
+            "upgradestate": {
+                "name": "Uppgraderingstillstånd"
+            },
+            "selectedroomid": {
+                "name": "Valt rums-id"
+            },
+            "maxusagedustbox": {
+                "name": "Max användning av dammbox"
+            },
+            "maxusagestationbag": {
+                "name": "Max användning av stationsväska"
+            },
+            "dndstarttime": {
+                "name": "Dnd starttid"
+            },
+            "dndendtime": {
+                "name": "Dnd sluttid"
+            },
+            "datamodelversion": {
+                "name": "Datamodellversion"
+            },
+            "basestationversion": {
+                "name": "Basstationsversion"
+            },
+            "deviceid": {
+                "name": "Enhets-id"
+            },
+            "timezonedaylightrule": {
+                "name": "Tidszonens dagsljusregel"
+            },
+            "timezonestandardname": {
+                "name": "Tidszonens standardnamn"
+            },
+            "bintank": {
+                "name": "Bin tank"
+            },
+            "setvoicevolume": {
+                "name": "Röstvolymnivå"
+            },
+            "mapid": {
+                "name": "Beständig kart-id"
+            },
+            "sessionid": {
+                "name": "Rengöringssessions-id"
+            },
+            "completion": {
+                "name": "Städning slutförd"
+            },
+            "areacovered": {
+                "name": "Område täckt"
+            },
+            "zones": {
+                "name": "Antal zoner på kartan"
+            },
+            "zonestatus": {
+                "name": "Rengöringszonens status"
+            },
+            "ovwater_tank_empty": {
+                "name": "Status för vattentank"
+            },
+            "foodprobeinsertionstate": {
+                "name": "Matsond"
+            },
+            "ovcleaning_ended": {
+                "name": "Rengöringsstatus"
+            },
+            "ovfood_probe_end_of_cooking": {
+                "name": "Probe End of Cooking"
+            },
+            "connectivitystate": {
+                "name": "Anslutningstillstånd"
+            },
+            "executionstate": {
+                "name": "Avrättningsstat"
+            },
+            "docktype": {
+                "name": "Dockningstyp"
+            },
+            "filtercleanthreshold": {
+                "name": "Tröskelvärde för filterreng"
+            },
+            "hepafilterbuythreshold": {
+                "name": "HEPA-filter köp tröskel"
+            },
+            "hepafilterchangethreshold": {
+                "name": "Tröskelvärde för HEPA-filterbyte"
+            },
+            "niustatus": {
+                "name": "Niu-status"
+            },
+            "soundpackfile": {
+                "name": "Ljudpaketfil"
+            },
+            "xposition": {
+                "name": "X-läge"
+            },
+            "yposition": {
+                "name": "Y-läge"
+            },
+            "xsize": {
+                "name": "X-storlek"
+            },
+            "ysize": {
+                "name": "Y-storlek"
+            },
+            "hobcoil": {
+                "name": "Spole"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "EU Dwyw steg 2 funktion"
+            },
+            "adtankadetstandarddose": {
+                "name": "Tanka en tvättmedelsstandarddos"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Tank b tvättmedel standard dos"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Tank b mjukare standarddos"
+            },
+            "mainbrushremaining": {
+                "name": "Rullborste"
+            },
+            "sidebrushremaining": {
+                "name": "Sidoborste"
+            },
+            "filterremaining": {
+                "name": "Partikelfilter"
+            },
+            "lastcleaningstart": {
+                "name": "Senaste städning, start"
+            },
+            "lastcleaningend": {
+                "name": "Senaste städning, slut"
+            },
+            "lastcleaningduration": {
+                "name": "Senaste städning, varaktighet"
+            },
+            "lastcleaningarea": {
+                "name": "Senaste städning, städat"
+            },
+            "lastcleaningrecharges": {
+                "name": "Senaste städning, laddningar"
+            }
+        },
+        "switch": {
+            "remotenotificationpending": {
+                "name": "Fjärranmälan väntar"
+            },
+            "uilockmode": {
+                "name": "Barnlås invändigt"
+            },
+            "cavitylight": {
+                "name": "Kavitetsljus"
+            },
+            "childlock": {
+                "name": "Barnlås"
+            },
+            "soundvolume": {
+                "name": "Ljudvolym"
+            },
+            "keysoundtone": {
+                "name": "Nyckelljud"
+            },
+            "windownotification": {
+                "name": "Fönstermeddelande"
+            },
+            "hoodfiltercharcenable": {
+                "name": "Aktivera kolfilter"
+            },
+            "fastmode": {
+                "name": "Frys snabbt läge"
+            },
+            "sabbathmode": {
+                "name": "Sabbatsläge"
+            },
+            "ecomode": {
+                "name": "Eco-läge"
+            },
+            "ui2lockmode": {
+                "name": "Ui 2lock-läge"
+            },
+            "ewx1493a_prewashphase": {
+                "name": "Förtvätt"
+            },
+            "ewx1493a_anticreasenosteam": {
+                "name": "Skrynkskydd (ingen ånga)"
+            },
+            "ewx1493a_anticreasewsteam": {
+                "name": "Anti-veck med ånga"
+            },
+            "ewx1493a_nightcycle": {
+                "name": "Nattcykel"
+            },
+            "ewx1493a_wmeconomy": {
+                "name": "Ekonomiläge"
+            },
+            "ewx1493a_rinsehold": {
+                "name": "Sköljhåll"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intensiv tvätt"
+            },
+            "ewx1493a_tcsensor": {
+                "name": "Temperaturgivare"
+            },
+            "ewx1493a_stain": {
+                "name": "Fläckbehandling"
+            },
+            "ewx1493a_drymode": {
+                "name": "Torrläge"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Lätt strykning"
+            },
+            "ewx1493a_pod": {
+                "name": "Pod"
+            },
+            "ewx1493a_steammode": {
+                "name": "Ångläge"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultramix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Vått läge"
+            },
+            "networkinterfacealwayson": {
+                "name": "Nätverket är alltid på"
+            },
+            "adlocalfinetuning": {
+                "name": "Autodos lokal finjustering"
+            },
+            "anticreasenosteam": {
+                "name": "Skrynkskydd ingen ånga"
+            },
+            "anticreasewsteam": {
+                "name": "Anti-veck med ånga"
+            },
+            "ultramix": {
+                "name": "Ultramix"
+            },
+            "prewashphase": {
+                "name": "Förtvätt"
+            },
+            "stain": {
+                "name": "Fläckverkan"
+            },
+            "nightcycle": {
+                "name": "Nattcykel"
+            },
+            "wmeconomy": {
+                "name": "Ekonomiläge"
+            },
+            "rinsehold": {
+                "name": "Sköljhåll"
+            },
+            "tcsensor": {
+                "name": "Temperaturgivare"
+            },
+            "soak": {
+                "name": "Blöta"
+            },
+            "softener": {
+                "name": "Mjukgörare"
+            },
+            "defaultsoftplus": {
+                "name": "Standard mjukt plus"
+            },
+            "intensive": {
+                "name": "Intensiv"
+            },
+            "reverseplus": {
+                "name": "Omvänd plus"
+            },
+            "tdeconomy_eco": {
+                "name": "Eko-läge"
+            },
+            "tdeconomy_night": {
+                "name": "Nattläge"
+            },
+            "tdeconomy_quick": {
+                "name": "Snabbläge"
+            },
+            "refresh": {
+                "name": "Uppdatera programmet"
+            },
+            "keytone": {
+                "name": "Nyckelton"
+            },
+            "preselectlast": {
+                "name": "Förval sist"
+            },
+            "extrapoweroption": {
+                "name": "Extra kraft"
+            },
+            "extrasilentoption": {
+                "name": "Extra tyst"
+            },
+            "glasscareoption": {
+                "name": "Glasvård"
+            },
+            "sprayzoneoption": {
+                "name": "Sprayzon"
+            },
+            "autodooropener": {
+                "name": "Automatisk dörröppnare"
+            },
+            "sanitizeoption": {
+                "name": "Sanera"
+            },
+            "onerackoption": {
+                "name": "Ett ställ"
+            },
+            "zonecleanoption": {
+                "name": "Zon ren"
+            },
+            "xtradryoption": {
+                "name": "Extra torr"
+            },
+            "cleanairmode": {
+                "name": "Ren luft läge"
+            },
+            "sleepmode": {
+                "name": "Viloläge"
+            },
+            "batchschedulermode": {
+                "name": "Batchschemaläggningsläge"
+            },
+            "verticalswing": {
+                "name": "Vertikal gunga"
+            },
+            "turbofunction": {
+                "name": "Turbo funktion"
+            },
+            "energysavingmode": {
+                "name": "Energisparläge"
+            },
+            "autocleantrigger": {
+                "name": "Auto clean trigger"
+            },
+            "flappositionavoiduser": {
+                "name": "Flikposition undvik användaren"
+            },
+            "horizontalswing": {
+                "name": "Horisontell gunga"
+            },
+            "humidification": {
+                "name": "Befuktning"
+            },
+            "uilight": {
+                "name": "Ui ljus"
+            },
+            "safetylock": {
+                "name": "Säkerhetslås"
+            },
+            "ionizer": {
+                "name": "jonisator"
+            },
+            "uvstate": {
+                "name": "Uv-ljus"
+            },
+            "mute": {
+                "name": "Tyst läge"
+            },
+            "hoodfiltercharcindication": {
+                "name": "Indikation för kolfilter"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Karta"
+            }
+        }
+    }
+}

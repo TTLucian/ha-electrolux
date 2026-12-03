@@ -31,7 +31,7 @@ jobs:
         id: get_version
         run: |
           # Robust extraction of the version value
-          VERSION=$(jq -r '.version' custom_components/electrolux/manifest.json)
+          VERSION=$(jq -r '.version' custom_components/electrolux_custom/manifest.json)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Version found: $VERSION"
 

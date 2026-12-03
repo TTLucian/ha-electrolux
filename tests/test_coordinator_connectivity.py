@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.electrolux.models import Appliances
-from custom_components.electrolux.util import NetworkError
+from custom_components.electrolux_custom.models import Appliances
+from custom_components.electrolux_custom.util import NetworkError
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ def mock_api_client():
 @pytest.fixture
 def coordinator(mock_hass, mock_api_client, mock_config_entry):
     """Create test coordinator."""
-    from custom_components.electrolux.coordinator import ElectroluxCoordinator
+    from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 
     # Mock the DataUpdateCoordinator.__init__ to avoid HA setup issues
     with patch(
@@ -97,7 +97,7 @@ class TestCoordinatorConnectivity:
     async def test_appliance_offline_marks_unavailable_without_reauth(self, coordinator, mock_api_client):
         """Test that appliance offline errors mark entities unavailable without triggering reauth."""
         # Setup mock appliance data
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "test_appliance_123"
         appliance = Appliance(
@@ -133,7 +133,7 @@ class TestCoordinatorConnectivity:
     async def test_sse_stream_recovery_attempts_reconnection(self, coordinator, mock_api_client, mock_hass):
         """Test that SSE stream disconnection triggers reconnection attempts."""
         # Setup mock appliance data
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "test_appliance_123"
         appliance = Appliance(
@@ -178,7 +178,7 @@ class TestCoordinatorConnectivity:
     async def test_successful_appliance_poll_updates_state(self, coordinator, mock_api_client):
         """Test that successful appliance polling updates the appliance state."""
         # Setup mock appliance data
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "test_appliance_123"
         appliance = Appliance(
@@ -241,7 +241,7 @@ class TestSSERecovery:
     async def test_sse_recovery_loop_with_reconnect(self, coordinator, mock_api_client):
         """Test that SSE recovery loop can be started and cancelled properly."""
         # Setup mock appliance data
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "test_appliance_123"
         appliance = Appliance(
@@ -323,7 +323,7 @@ class TestMultiApplianceMatrix:
     @pytest.mark.asyncio
     async def test_oven_state_processing(self, coordinator, mock_api_client):
         """Test that oven appliance state is processed correctly."""
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "oven_123"
         appliance = Appliance(
@@ -350,7 +350,7 @@ class TestMultiApplianceMatrix:
     @pytest.mark.asyncio
     async def test_washer_state_processing(self, coordinator, mock_api_client):
         """Test that washer appliance state is processed correctly."""
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "washer_123"
         appliance = Appliance(
@@ -377,7 +377,7 @@ class TestMultiApplianceMatrix:
     @pytest.mark.asyncio
     async def test_ac_state_processing(self, coordinator, mock_api_client):
         """Test that AC appliance state is processed correctly."""
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "ac_123"
         appliance = Appliance(
@@ -404,7 +404,7 @@ class TestMultiApplianceMatrix:
     @pytest.mark.asyncio
     async def test_malformed_data_temperature_as_string(self, coordinator, mock_api_client):
         """Test handling of malformed data where temperature is sent as string instead of number."""
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "oven_123"
         appliance = Appliance(
@@ -443,7 +443,7 @@ class TestMultiApplianceMatrix:
     @pytest.mark.asyncio
     async def test_malformed_data_connectivity_state_invalid(self, coordinator, mock_api_client):
         """Test handling of malformed data where connectivityState has invalid value."""
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "washer_123"
         appliance = Appliance(
@@ -479,7 +479,7 @@ class TestMultiApplianceMatrix:
     @pytest.mark.asyncio
     async def test_malformed_data_missing_required_fields(self, coordinator, mock_api_client):
         """Test handling of malformed data with missing required fields."""
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         appliance_id = "ac_123"
         appliance = Appliance(
@@ -670,7 +670,7 @@ class TestMultiApplianceMatrix:
 
         coordinator.hass.async_create_task = _fake_create_task
 
-        with patch("custom_components.electrolux.coordinator.SSE_DISCONNECT_GRACE_PERIOD", 0.01):
+        with patch("custom_components.electrolux_custom.coordinator.SSE_DISCONNECT_GRACE_PERIOD", 0.01):
             coordinator.record_sse_disconnect(reason="Connection refused", is_cancellation=False)
             assert coordinator._sse_disconnect_debounce_task is not None
 
@@ -696,7 +696,7 @@ class TestMultiApplianceMatrix:
 
         coordinator.hass.async_create_task = _fake_create_task
 
-        with patch("custom_components.electrolux.coordinator.SSE_DISCONNECT_GRACE_PERIOD", 0.01):
+        with patch("custom_components.electrolux_custom.coordinator.SSE_DISCONNECT_GRACE_PERIOD", 0.01):
             coordinator.record_sse_disconnect(reason="Drop 1", is_cancellation=False)
             assert coordinator.consecutive_sse_drops == 1
 

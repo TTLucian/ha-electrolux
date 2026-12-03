@@ -8,9 +8,9 @@ Covers:
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
 
-from custom_components.electrolux.api import ElectroluxLibraryEntity
-from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
-from custom_components.electrolux.const import SENSOR, SWITCH
+from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
+from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+from custom_components.electrolux_custom.const import SENSOR, SWITCH
 
 # Threshold capability names observed on the Telica portable AC (issue #199)
 THRESHOLD_CAPS = [

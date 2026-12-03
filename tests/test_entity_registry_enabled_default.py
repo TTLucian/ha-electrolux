@@ -13,9 +13,9 @@ from unittest.mock import MagicMock
 
 from homeassistant.const import Platform
 
-from custom_components.electrolux.catalogs.catalog_ov import CATALOG_OV
-from custom_components.electrolux.const import NUMBER
-from custom_components.electrolux.number import ElectroluxNumber
+from custom_components.electrolux_custom.catalogs.catalog_ov import CATALOG_OV
+from custom_components.electrolux_custom.const import NUMBER
+from custom_components.electrolux_custom.number import ElectroluxNumber
 
 
 def make_number(entity_attr="targetMicrowavePower", capabilities=None, catalog_entry=None):

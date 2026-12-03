@@ -4,8 +4,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.electrolux.const import NUMBER
-from custom_components.electrolux.number import ElectroluxNumber
+from custom_components.electrolux_custom.const import NUMBER
+from custom_components.electrolux_custom.number import ElectroluxNumber
 
 
 def _entity(entity_attr):

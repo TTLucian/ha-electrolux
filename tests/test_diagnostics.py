@@ -6,13 +6,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.electrolux.const import (
+from custom_components.electrolux_custom.const import (
     CONF_ACCESS_TOKEN,
     CONF_API_KEY,
     CONF_REFRESH_TOKEN,
     DOMAIN,
 )
-from custom_components.electrolux.diagnostics import (
+from custom_components.electrolux_custom.diagnostics import (
     REDACT_ALL,
     REDACT_CONFIG,
     REDACT_KEYS,
@@ -285,11 +285,11 @@ class TestAsyncGetConfigEntryDiagnostics:
 
         with (
             patch(
-                "custom_components.electrolux.diagnostics.dr.async_get",
+                "custom_components.electrolux_custom.diagnostics.dr.async_get",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.diagnostics.dr.async_entries_for_config_entry",
+                "custom_components.electrolux_custom.diagnostics.dr.async_entries_for_config_entry",
                 return_value=[],
             ),
         ):
@@ -309,11 +309,11 @@ class TestAsyncGetConfigEntryDiagnostics:
 
         with (
             patch(
-                "custom_components.electrolux.diagnostics.dr.async_get",
+                "custom_components.electrolux_custom.diagnostics.dr.async_get",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.diagnostics.dr.async_entries_for_config_entry",
+                "custom_components.electrolux_custom.diagnostics.dr.async_entries_for_config_entry",
                 return_value=[],
             ),
         ):
@@ -341,14 +341,14 @@ class TestAsyncGetDeviceDiagnostics:
 
         with (
             patch(
-                "custom_components.electrolux.diagnostics.er.async_get",
+                "custom_components.electrolux_custom.diagnostics.er.async_get",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.diagnostics.er.async_entries_for_device",
+                "custom_components.electrolux_custom.diagnostics.er.async_entries_for_device",
                 return_value=[],
             ),
-            patch("custom_components.electrolux.diagnostics.attr.asdict", return_value={}),
+            patch("custom_components.electrolux_custom.diagnostics.attr.asdict", return_value={}),
         ):
             result = await async_get_device_diagnostics(hass, entry, mock_device)
 
@@ -376,14 +376,14 @@ class TestAsyncGetDeviceDiagnostics:
 
         with (
             patch(
-                "custom_components.electrolux.diagnostics.er.async_get",
+                "custom_components.electrolux_custom.diagnostics.er.async_get",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.diagnostics.er.async_entries_for_device",
+                "custom_components.electrolux_custom.diagnostics.er.async_entries_for_device",
                 return_value=[],
             ),
-            patch("custom_components.electrolux.diagnostics.attr.asdict", return_value={}),
+            patch("custom_components.electrolux_custom.diagnostics.attr.asdict", return_value={}),
         ):
             result = await async_get_device_diagnostics(hass, entry, mock_device)
 
@@ -409,15 +409,15 @@ class TestAsyncDeviceAsDict:
 
         with (
             patch(
-                "custom_components.electrolux.diagnostics.er.async_get",
+                "custom_components.electrolux_custom.diagnostics.er.async_get",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.diagnostics.er.async_entries_for_device",
+                "custom_components.electrolux_custom.diagnostics.er.async_entries_for_device",
                 return_value=[],
             ),
             patch(
-                "custom_components.electrolux.diagnostics.attr.asdict",
+                "custom_components.electrolux_custom.diagnostics.attr.asdict",
                 return_value={"id": "dev_x", "name": "My Oven", "serialNumber": "SN1"},
             ),
         ):
@@ -447,15 +447,15 @@ class TestAsyncDeviceAsDict:
 
         with (
             patch(
-                "custom_components.electrolux.diagnostics.er.async_get",
+                "custom_components.electrolux_custom.diagnostics.er.async_get",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.diagnostics.er.async_entries_for_device",
+                "custom_components.electrolux_custom.diagnostics.er.async_entries_for_device",
                 return_value=[mock_entity_entry],
             ),
             patch(
-                "custom_components.electrolux.diagnostics.attr.asdict",
+                "custom_components.electrolux_custom.diagnostics.attr.asdict",
                 side_effect=[
                     {"id": "dev_y"},  # device asdict call
                     {"entity_id": "sensor.temp"},  # entity asdict call
@@ -483,15 +483,15 @@ class TestAsyncDeviceAsDict:
 
         with (
             patch(
-                "custom_components.electrolux.diagnostics.er.async_get",
+                "custom_components.electrolux_custom.diagnostics.er.async_get",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.diagnostics.er.async_entries_for_device",
+                "custom_components.electrolux_custom.diagnostics.er.async_entries_for_device",
                 return_value=[mock_entity_entry],
             ),
             patch(
-                "custom_components.electrolux.diagnostics.attr.asdict",
+                "custom_components.electrolux_custom.diagnostics.attr.asdict",
                 side_effect=[{"id": "dev_z"}, {"entity_id": "sensor.missing"}],
             ),
         ):

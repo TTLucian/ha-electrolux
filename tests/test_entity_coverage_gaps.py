@@ -36,12 +36,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 from homeassistant.const import EntityCategory, Platform
 
-from custom_components.electrolux.const import (
+from custom_components.electrolux_custom.const import (
     FOOD_PROBE_STATE_NOT_INSERTED,
     NUMBER,
 )
-from custom_components.electrolux.number import ElectroluxNumber
-from custom_components.electrolux.sensor import ElectroluxSensor
+from custom_components.electrolux_custom.number import ElectroluxNumber
+from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
 # ---------------------------------------------------------------------------
 # Helpers (mirrors test_entity_core.py helpers)
@@ -114,7 +114,7 @@ class TestAsyncSetupEntryGaps:
     @pytest.mark.asyncio
     async def test_empty_object_id_triggers_fallback(self):
         """When all brand/name/source/attr are empty, fallback_parts uses pnc_id."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = "entity"
@@ -143,7 +143,7 @@ class TestAsyncSetupEntryGaps:
         add_entities = MagicMock()
 
         with patch(
-            "custom_components.electrolux.entity.er.async_get",
+            "custom_components.electrolux_custom.entity.er.async_get",
             return_value=mock_registry,
         ):
             await async_setup_entry(MagicMock(), entry, add_entities)
@@ -159,7 +159,7 @@ class TestAsyncSetupEntryGaps:
     @pytest.mark.asyncio
     async def test_empty_object_id_with_attr_fallback(self):
         """When brand/name are empty but attr is set, fallback includes pnc_id + attr."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = "entity"
@@ -187,7 +187,7 @@ class TestAsyncSetupEntryGaps:
         add_entities = MagicMock()
 
         with patch(
-            "custom_components.electrolux.entity.er.async_get",
+            "custom_components.electrolux_custom.entity.er.async_get",
             return_value=mock_registry,
         ):
             await async_setup_entry(MagicMock(), entry, add_entities)
@@ -197,7 +197,7 @@ class TestAsyncSetupEntryGaps:
     @pytest.mark.asyncio
     async def test_inner_registry_exception_swallowed_entity_still_added(self):
         """When registry.async_get_or_create raises, entity still added (inner except)."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = "entity"
@@ -226,7 +226,7 @@ class TestAsyncSetupEntryGaps:
         mock_registry.async_get_or_create.side_effect = Exception("DB locked")
 
         with patch(
-            "custom_components.electrolux.entity.er.async_get",
+            "custom_components.electrolux_custom.entity.er.async_get",
             return_value=mock_registry,
         ):
             await async_setup_entry(MagicMock(), entry, add_entities)
@@ -1766,7 +1766,7 @@ class TestLine105FallbackWithAttr:
     @pytest.mark.asyncio
     async def test_empty_object_id_with_truthy_attr_reaches_fallback_append(self):
         """Line 105: When slugify returns '' and attr is truthy, fallback_parts.append fires."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = "entity"
@@ -1795,11 +1795,11 @@ class TestLine105FallbackWithAttr:
         # First slugify call returns "" (triggers fallback), second returns actual slug
         with (
             patch(
-                "custom_components.electrolux.entity.slugify",
+                "custom_components.electrolux_custom.entity.slugify",
                 side_effect=["", "device_abc_targettemperaturec"],
             ),
             patch(
-                "custom_components.electrolux.entity.er.async_get",
+                "custom_components.electrolux_custom.entity.er.async_get",
                 return_value=mock_registry,
             ),
         ):

@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.const import IMAGE
-from custom_components.electrolux.image import ElectroluxMapImage, async_setup_entry
+from custom_components.electrolux_custom.const import IMAGE
+from custom_components.electrolux_custom.image import ElectroluxMapImage, async_setup_entry
 
 MAPS: list[dict[str, Any]] = [
     {
@@ -95,8 +95,8 @@ class TestMapImage:
     async def test_added_to_hass_schedules_refresh(self):
         entity = _make_image()
         with (
-            patch("custom_components.electrolux.image.async_track_time_interval") as track,
-            patch("custom_components.electrolux.entity.ElectroluxEntity.async_added_to_hass", new=AsyncMock()),
+            patch("custom_components.electrolux_custom.image.async_track_time_interval") as track,
+            patch("custom_components.electrolux_custom.entity.ElectroluxEntity.async_added_to_hass", new=AsyncMock()),
         ):
             entity.async_on_remove = MagicMock()  # type: ignore[method-assign]
             await entity.async_added_to_hass()

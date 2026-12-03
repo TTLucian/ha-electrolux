@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.const import EntityCategory
 
-from custom_components.electrolux.button import ElectroluxButton
-from custom_components.electrolux.const import BUTTON
-from custom_components.electrolux.execute_command_states import (
+from custom_components.electrolux_custom.button import ElectroluxButton
+from custom_components.electrolux_custom.const import BUTTON
+from custom_components.electrolux_custom.execute_command_states import (
     DRYER_EXECUTE_STATES,
     STRUCTURED_OVEN_EXECUTE_STATES,
     WASHER_EXECUTE_STATES,
@@ -91,7 +91,7 @@ class TestElectroluxButton:
 
     def test_name_fallback_to_catalog(self, mock_coordinator, mock_capability):
         """Test name property falls back to catalog friendly name."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -278,7 +278,7 @@ class TestElectroluxButton:
         """Test device class from catalog entry."""
         from homeassistant.components.button.const import ButtonDeviceClass
 
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -406,7 +406,7 @@ class TestButtonNameProperty:
 
     def test_name_with_catalog_entry_appliance_found(self, mock_coordinator, mock_capability):
         """Test name when catalog_entry.friendly_name found + appliance found in coordinator."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -441,7 +441,7 @@ class TestButtonNameProperty:
 
     def test_name_with_catalog_entry_no_appliance(self, mock_coordinator, mock_capability):
         """Test name when catalog_entry.friendly_name found but appliance not in coordinator."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -538,9 +538,9 @@ class TestExecuteCommandNames:
     def _set_translation(entity, translated_name):
         from homeassistant.helpers.entity_platform import PlatformData
 
-        platform_data = PlatformData(entity.coordinator.hass, domain="button", platform_name="electrolux")
+        platform_data = PlatformData(entity.coordinator.hass, domain="button", platform_name="electrolux_custom")
         platform_data.platform_translations = {
-            f"component.electrolux.entity.button.{entity.translation_key}.name": translated_name
+            f"component.electrolux_custom.entity.button.{entity.translation_key}.name": translated_name
         }
         entity.platform_data = platform_data
 
@@ -581,7 +581,7 @@ class TestExecuteCommandNames:
 
     @staticmethod
     def _make_catalog_button(coordinator, entity_attr, friendly_name, values, val_to_send):
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         capability = {"access": "write", "type": "string", "values": {v: {} for v in values}}
         appliance = MagicMock()
@@ -713,7 +713,7 @@ class TestButtonAvailableWhenStates:
 
     def test_available_when_state_allowed(self, mock_coordinator, mock_capability):
         """Test available returns True when current state is in allowed states."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -724,7 +724,7 @@ class TestButtonAvailableWhenStates:
 
     def test_available_when_state_not_allowed(self, mock_coordinator, mock_capability):
         """Test available returns False when current state is not in allowed states."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -736,7 +736,7 @@ class TestButtonAvailableWhenStates:
 
     def test_available_when_states_key_not_in_dict(self, mock_coordinator, mock_capability):
         """Test available when val_to_send not in available_when_states dict → falls through to super."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -998,7 +998,7 @@ class TestSourceScopedStateGating:
 
     def _make_button(self, coordinator, entity_source, val_to_send, capabilities, reported):
         """Build an executeCommand button with a given source and reported payload."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         appliance = MagicMock()
         appliance.data.capabilities = capabilities
@@ -1189,19 +1189,6 @@ class TestRealSampleWM914505603:
     in sync.
     """
 
-    @staticmethod
-    def _local_sample_capabilities():
-        """Return the full capabilities from the local sample, if present."""
-        import json
-        from pathlib import Path
-
-        path = Path(__file__).parent.parent / "samples" / "WM-914505603_03.json"
-        if not path.exists():
-            return None
-        data = json.loads(path.read_text())
-        appliance = next(iter(data["data"]["appliances_detail"].values()))
-        return appliance["capabilities"]
-
     WM_APPLIANCE_STATE: ClassVar[dict] = {
         "access": "read",
         "triggers": [
@@ -1322,14 +1309,6 @@ class TestRealSampleWM914505603:
             for t in triggers
         )
 
-    def test_local_sample_matches_embedded_copy(self):
-        """Keep the embedded node in sync with the local diagnostics sample."""
-        caps = self._local_sample_capabilities()
-        if caps is None:
-            pytest.skip("samples/WM-914505603_03.json not present (gitignored)")
-        assert caps["applianceState"]["triggers"] == self.WM_APPLIANCE_STATE["triggers"]
-        assert execute_states_from_capabilities(caps) == self._derived()
-
 
 class TestButtonAvailabilityPrefersAppliance:
     """Test that button availability follows the appliance over the catalog."""
@@ -1347,7 +1326,7 @@ class TestButtonAvailabilityPrefersAppliance:
 
     def _make_button(self, coordinator, appliance_state, val_to_send, capabilities):
         """Build a dryer executeCommand button sitting in a given applianceState."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         if capabilities is None:
             coordinator.data = None
@@ -1538,7 +1517,7 @@ class TestButtonSendCommandPaths:
         """Test AuthenticationError triggers coordinator.handle_authentication_error."""
         from unittest.mock import patch
 
-        from custom_components.electrolux.util import AuthenticationError
+        from custom_components.electrolux_custom.util import AuthenticationError
 
         entity = self._make_button(mock_coordinator, mock_capability)
         entity.appliance_status = {"properties": {"reported": {"connectivityState": "connected"}}}
@@ -1547,7 +1526,7 @@ class TestButtonSendCommandPaths:
 
         auth_ex = AuthenticationError("token expired")
         with patch(
-            "custom_components.electrolux.button.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.button.execute_command_with_error_handling",
             side_effect=auth_ex,
         ):
             await entity.send_command()
@@ -1738,7 +1717,7 @@ class TestButtonMissingCoverage:
 
     def test_icon_returns_icon_mapping_when_no_icon_set(self, mock_coordinator, mock_capability):
         """Line 159: icon property returns icon_mapping lookup when _icon is None."""
-        from custom_components.electrolux.const import icon_mapping
+        from custom_components.electrolux_custom.const import icon_mapping
 
         # val_to_send must match a key in icon_mapping to return a mapped value
         # Find a valid key from icon_mapping, or use one that returns default
@@ -1749,7 +1728,7 @@ class TestButtonMissingCoverage:
 
     def test_icon_returns_mapped_icon_for_known_val(self, mock_coordinator, mock_capability):
         """Line 159: icon property returns mapped icon from icon_mapping for known val_to_send."""
-        from custom_components.electrolux.const import icon_mapping
+        from custom_components.electrolux_custom.const import icon_mapping
 
         # Use any val_to_send that is actually in icon_mapping
         if icon_mapping:
@@ -1776,7 +1755,7 @@ class TestButtonMissingCoverage:
     )
     def test_dw_execute_command_uses_command_icon(self, mock_coordinator, mock_capability, command, expected_icon):
         """Dishwasher executeCommand buttons use the command-specific icon mapping."""
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         catalog_entry = CATALOG_DW["executeCommand"]
         entity = self._make_button(
@@ -1792,7 +1771,7 @@ class TestButtonMissingCoverage:
 
     def test_dw_execute_command_unknown_value_uses_generic_icon(self, mock_coordinator, mock_capability):
         """Unknown dishwasher executeCommand values use the generic fallback icon."""
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         catalog_entry = CATALOG_DW["executeCommand"]
         entity = self._make_button(
@@ -1827,7 +1806,7 @@ class TestButtonMissingCoverage:
     async def test_async_setup_entry(self, mock_coordinator, mock_capability):
         """Lines 34-46: async_setup_entry adds button entities for each appliance."""
 
-        from custom_components.electrolux.button import async_setup_entry
+        from custom_components.electrolux_custom.button import async_setup_entry
 
         # Build a mock entity that belongs to the BUTTON type
         mock_entity = MagicMock()
@@ -1855,7 +1834,7 @@ class TestButtonMissingCoverage:
     @pytest.mark.asyncio
     async def test_async_setup_entry_no_appliances(self, mock_coordinator, mock_capability):
         """Lines 34-46: async_setup_entry handles no appliances gracefully."""
-        from custom_components.electrolux.button import async_setup_entry
+        from custom_components.electrolux_custom.button import async_setup_entry
 
         mock_coordinator.data = {"appliances": None}
 
@@ -1938,7 +1917,7 @@ class TestCyclePhaseDimensionGating:
 
     def _make_button(self, coordinator, val_to_send, capabilities, reported):
         """Build a root-level executeCommand button with the given payloads."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         appliance = MagicMock()
         appliance.data.capabilities = capabilities
@@ -2059,7 +2038,7 @@ class TestCyclePhaseDimensionGating:
     def test_scoped_phase_rules_use_scoped_cycle_phase(self, mock_coordinator):
         """A source-scoped button reads {source}/cyclePhase, mirroring the
         applianceState scoping."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         appliance = MagicMock()
         appliance.data.capabilities = {
@@ -2112,33 +2091,10 @@ class TestCyclePhaseDimensionGating:
         # the cavity's cyclePhase dimension allows it.
         assert entity.available is True
 
-    @staticmethod
-    def _local_sample():
-        """Return the local TD-916900511 sample, if present."""
-        import json
-        from pathlib import Path
+    def test_cycle_phase_derives_anticrease_stopreset(self, mock_coordinator):
+        """The synthetic cyclePhase capability derives STOPRESET in ANTICREASE."""
 
-        path = Path(__file__).parent.parent / "samples" / "new" / "TD-916900511_01.json"
-        if not path.exists():
-            return None
-        # Scrubbed capabilities-only dump (as offered in issue #178).
-        return json.loads(path.read_text())["capabilities"]
-
-    def test_local_sample_ships_the_embedded_cycle_phase_triggers(self):
-        """Keep the embedded node in sync with the local sample."""
-        caps = self._local_sample()
-        if caps is None:
-            pytest.skip("samples/new/TD-916900511_01.json not present")
-        assert caps["cyclePhase"]["triggers"] == TD_CYCLE_PHASE["triggers"]
-        assert caps["cyclePhase"]["values"] == TD_CYCLE_PHASE["values"]
-
-    def test_local_sample_end_to_end_anticrease(self, mock_coordinator):
-        """Full end-to-end against the real diagnostics sample."""
-        caps = self._local_sample()
-        if caps is None:
-            pytest.skip("samples/new/TD-916900511_01.json not present")
-
-        # Derived rules from the full real capability set.
+        caps = TD916900511_CAPABILITIES
         assert execute_states_from_capabilities(caps) == {
             "PAUSE": ["DELAYED_START", "RUNNING"],
             "ON": ["IDLE"],

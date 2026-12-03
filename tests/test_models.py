@@ -5,8 +5,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.electrolux.api import ElectroluxLibraryEntity
-from custom_components.electrolux.models import (
+from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
+from custom_components.electrolux_custom.models import (
     Appliance,
     ApplianceData,
     Appliances,
@@ -513,7 +513,7 @@ class TestInitializeConstantValues:
 
     def test_sets_missing_key_from_catalog(self):
         """Constant catalog entry injected when key not in reported_state."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {"someConstant": ElectroluxDevice(capability_info={"access": "constant", "default": 42})}
@@ -522,7 +522,7 @@ class TestInitializeConstantValues:
 
     def test_does_not_overwrite_existing_key(self):
         """Existing value must not be replaced by catalog default."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app.reported_state["someConstant"] = 99
@@ -532,7 +532,7 @@ class TestInitializeConstantValues:
 
     def test_skips_non_constant_access(self):
         """Catalog items with access != 'constant' are not injected."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {"rwKey": ElectroluxDevice(capability_info={"access": "readwrite", "default": 10})}
@@ -541,7 +541,7 @@ class TestInitializeConstantValues:
 
     def test_skips_constant_without_default(self):
         """Constant entry with no 'default' key is skipped."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {"constNoDefault": ElectroluxDevice(capability_info={"access": "constant"})}
@@ -550,7 +550,7 @@ class TestInitializeConstantValues:
 
     def test_early_return_when_no_reported_state(self):
         """Early return when reported_state is empty/falsy (lines 155-156)."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full(state={})
         app._catalog_cache = {"c": ElectroluxDevice(capability_info={"access": "constant", "default": 1})}
@@ -613,7 +613,7 @@ class TestUpdateReportedDataConstantsAndExceptions:
 
     def test_full_update_preserves_constant_value_not_in_new_data(self):
         """Lines 300-316: constant values absent from new data are restored."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {"constKey": ElectroluxDevice(capability_info={"access": "constant", "default": 55})}
@@ -625,7 +625,7 @@ class TestUpdateReportedDataConstantsAndExceptions:
 
     def test_full_update_allows_explicit_constant_override(self):
         """Constant key present in new data should be updated, not restored."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {"constKey": ElectroluxDevice(capability_info={"access": "constant", "default": 55})}
@@ -644,7 +644,7 @@ class TestUpdateReportedDataConstantsAndExceptions:
         app._catalog_cache = {}
         app.entities = []
 
-        with caplog.at_level(logging.ERROR, logger="custom_components.electrolux"):
+        with caplog.at_level(logging.ERROR, logger="custom_components.electrolux_custom"):
             app.update_reported_data({"property": "x", "value": 1})
         # Must not raise; error is logged
         assert "Data validation error" in caplog.text
@@ -659,7 +659,7 @@ class TestUpdateReportedDataConstantsAndExceptions:
         mock_entity.update.side_effect = RuntimeError("unexpected!")
         app.entities = [mock_entity]
 
-        with caplog.at_level(logging.ERROR, logger="custom_components.electrolux"):
+        with caplog.at_level(logging.ERROR, logger="custom_components.electrolux_custom"):
             app.update_reported_data({"applianceState": "OFF"})
         # Must not raise
 
@@ -673,7 +673,7 @@ class TestGetEntity:
     """Cover get_entity() — lines 338-536."""
 
     def _app_with_data(self, capabilities: dict):
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 
         app = _make_app_full()
         app.data = ElectroluxLibraryEntity(
@@ -695,7 +695,7 @@ class TestGetEntity:
 
     def test_returns_sensor_for_read_string(self):
         """Read string capability → SENSOR entity returned (applianceState is a sensor)."""
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = self._app_with_data({"applianceState": {"access": "read", "type": "string"}})
         entities = app.get_entity("applianceState")
@@ -725,7 +725,7 @@ class TestGetEntity:
 
     def test_returns_binary_sensor_for_read_string_with_catalog_override(self):
         """connectivityState catalog overrides entity type to BinarySensor."""
-        from custom_components.electrolux.binary_sensor import ElectroluxBinarySensor
+        from custom_components.electrolux_custom.binary_sensor import ElectroluxBinarySensor
 
         app = self._app_with_data({"connectivityState": {"access": "read", "type": "string"}})
         entities = app.get_entity("connectivityState")
@@ -741,7 +741,7 @@ class TestGetEntity:
 
     def test_returns_button_entities_for_write_with_values(self):
         """write + values → one BUTTON entity per command value."""
-        from custom_components.electrolux.button import ElectroluxButton
+        from custom_components.electrolux_custom.button import ElectroluxButton
 
         app = self._app_with_data(
             {
@@ -759,7 +759,7 @@ class TestGetEntity:
 
     def test_returns_select_for_readwrite_string_with_values(self):
         """readwrite + string + values (not ON/OFF) → SELECT entity."""
-        from custom_components.electrolux.select import ElectroluxSelect
+        from custom_components.electrolux_custom.select import ElectroluxSelect
 
         app = self._app_with_data(
             {
@@ -777,7 +777,7 @@ class TestGetEntity:
 
     def test_returns_switch_for_on_off_values(self):
         """readwrite + string + ON/OFF values → SWITCH."""
-        from custom_components.electrolux.switch import ElectroluxSwitch
+        from custom_components.electrolux_custom.switch import ElectroluxSwitch
 
         app = self._app_with_data(
             {
@@ -795,7 +795,7 @@ class TestGetEntity:
 
     def test_returns_binary_sensor_for_boolean_read(self):
         """read + boolean → BINARY_SENSOR."""
-        from custom_components.electrolux.binary_sensor import ElectroluxBinarySensor
+        from custom_components.electrolux_custom.binary_sensor import ElectroluxBinarySensor
 
         app = self._app_with_data({"doorOpen": {"access": "read", "type": "boolean"}})
         entities = app.get_entity("doorOpen")
@@ -805,7 +805,7 @@ class TestGetEntity:
 
     def test_returns_number_for_temperature_readwrite(self):
         """readwrite + temperature → NUMBER."""
-        from custom_components.electrolux.number import ElectroluxNumber
+        from custom_components.electrolux_custom.number import ElectroluxNumber
 
         app = self._app_with_data(
             {
@@ -855,7 +855,7 @@ class TestCatalogOnlyStringSelect:
     """
 
     def _wm_app_with_data(self, reported_extra: dict, capabilities: dict | None = None):
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 
         state = {
             "properties": {
@@ -879,8 +879,8 @@ class TestCatalogOnlyStringSelect:
 
     def test_water_hardness_reported_only_creates_read_only_sensor(self):
         """waterHardness reported but not advertised → read-only sensor, not a writable select."""
-        from custom_components.electrolux.select import ElectroluxSelect
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.select import ElectroluxSelect
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = self._wm_app_with_data({"waterHardness": "STEP_4"})
         entities = app.get_entity("waterHardness")
@@ -891,7 +891,7 @@ class TestCatalogOnlyStringSelect:
 
     def test_water_hardness_advertised_creates_select(self):
         """waterHardness advertised in capabilities → SELECT entity."""
-        from custom_components.electrolux.select import ElectroluxSelect
+        from custom_components.electrolux_custom.select import ElectroluxSelect
 
         capabilities = {
             "waterHardness": {"access": "readwrite", "type": "string", "values": {"STEP_4": {}, "HARD": {}}}
@@ -904,8 +904,8 @@ class TestCatalogOnlyStringSelect:
 
     def test_water_softener_mode_reported_only_creates_read_only_sensor(self):
         """waterSoftenerMode reported but not advertised → read-only sensor, not a writable select."""
-        from custom_components.electrolux.select import ElectroluxSelect
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.select import ElectroluxSelect
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = self._wm_app_with_data({"waterSoftenerMode": "WASH_ONLY"})
         entities = app.get_entity("waterSoftenerMode")
@@ -916,7 +916,7 @@ class TestCatalogOnlyStringSelect:
 
     def test_water_softener_mode_advertised_creates_select(self):
         """waterSoftenerMode advertised in capabilities → SELECT entity."""
-        from custom_components.electrolux.select import ElectroluxSelect
+        from custom_components.electrolux_custom.select import ElectroluxSelect
 
         capabilities = {
             "waterSoftenerMode": {"access": "readwrite", "type": "string", "values": {"WASH_ONLY": {}, "ALWAYS": {}}}
@@ -929,7 +929,7 @@ class TestCatalogOnlyStringSelect:
 
     def test_on_off_pair_catalog_only_creates_single_switch(self):
         """Catalog-only string + readwrite with an ON/OFF-only value set → one SWITCH."""
-        from custom_components.electrolux.switch import ElectroluxSwitch
+        from custom_components.electrolux_custom.switch import ElectroluxSwitch
 
         app = self._wm_app_with_data({"networkInterfaceAlwaysOn": "ON"})
         entities = app.get_entity("networkInterfaceAlwaysOn")
@@ -946,7 +946,7 @@ class TestCatalogOnlyStringSelect:
 
     def test_setup_creates_water_hardness_entity_for_issue_192_appliance(self):
         """End-to-end: setup() on the issue #192 capability profile exposes waterHardness."""
-        from custom_components.electrolux.select import ElectroluxSelect
+        from custom_components.electrolux_custom.select import ElectroluxSelect
 
         app = self._wm_app_with_data(
             {
@@ -972,7 +972,7 @@ class TestApplianceSetup:
     """Cover setup() — lines 540-718."""
 
     def _make_data(self, capabilities: dict, reported: dict | None = None):
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 
         if reported is None:
             reported = {
@@ -992,7 +992,7 @@ class TestApplianceSetup:
         """Lines 547-550: setup() returns gracefully when capabilities is None."""
         import logging
 
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 
         app = _make_app_full()
         data = ElectroluxLibraryEntity(
@@ -1091,7 +1091,7 @@ class TestApplianceSetup:
         assert speed_entities[0].entity_attr == "Fanspeed"
         assert speed_entities[0].capability == data.get_capability("Fanspeed")
 
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         speed_state_entities = [entity for entity in app.entities if entity.entity_attr == "FanspeedState"]
         assert len(speed_state_entities) == 1
@@ -1119,7 +1119,7 @@ class TestApplianceSetup:
 
     def test_setup_static_attributes_added_when_in_reported(self):
         """Static attributes present in reported state are added as entities."""
-        from custom_components.electrolux.models import STATIC_ATTRIBUTES
+        from custom_components.electrolux_custom.models import STATIC_ATTRIBUTES
 
         app = _make_app_full()
         # Find a static attribute that is also in catalog
@@ -1161,7 +1161,7 @@ class TestApplianceSetup:
 
     def test_setup_skips_dangerous_entities(self):
         """DANGEROUS_ENTITIES_BLACKLIST entries are not turned into entities."""
-        from custom_components.electrolux.models import DANGEROUS_ENTITIES_BLACKLIST
+        from custom_components.electrolux_custom.models import DANGEROUS_ENTITIES_BLACKLIST
 
         app = _make_app_full()
         # Pick the first dangerous pattern and construct a key matching it
@@ -1209,7 +1209,7 @@ class TestApplianceSetup:
 
     def test_setup_capabilities_none_and_no_state_does_not_crash(self):
         """Edge case: capabilities None with empty state."""
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 
         app = _make_app_full(
             state={
@@ -1232,7 +1232,7 @@ class TestApplianceSetup:
 
     def test_setup_creates_reported_only_display_light_sensor_for_dw(self):
         """DW displayLight should fall back to a read-only sensor when capability is missing."""
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = _make_app_full(
             state={
@@ -1254,7 +1254,7 @@ class TestApplianceSetup:
 
     def test_setup_creates_reported_only_preselectlast_binary_sensor_for_dw(self):
         """DW preSelectLast should fall back to a read-only binary sensor when capability is missing."""
-        from custom_components.electrolux.binary_sensor import ElectroluxBinarySensor
+        from custom_components.electrolux_custom.binary_sensor import ElectroluxBinarySensor
 
         app = _make_app_full(
             state={
@@ -1300,8 +1300,8 @@ class TestApplianceSetup:
 
         from homeassistant.components.sensor import SensorDeviceClass
 
-        from custom_components.electrolux.binary_sensor import ElectroluxBinarySensor
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.binary_sensor import ElectroluxBinarySensor
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = _make_app_full(
             state={"properties": {"reported": copy.deepcopy(self._TD_UNADVERTISED_REPORTED)}},
@@ -1325,8 +1325,8 @@ class TestApplianceSetup:
         """A TD model that advertises the keys keeps the select and switch entities."""
         import copy
 
-        from custom_components.electrolux.select import ElectroluxSelect
-        from custom_components.electrolux.switch import ElectroluxSwitch
+        from custom_components.electrolux_custom.select import ElectroluxSelect
+        from custom_components.electrolux_custom.switch import ElectroluxSwitch
 
         app = _make_app_full(
             state={"properties": {"reported": copy.deepcopy(self._TD_UNADVERTISED_REPORTED)}},
@@ -1374,8 +1374,8 @@ class TestApplianceSetup:
 
         from homeassistant.components.sensor import SensorDeviceClass
 
-        from custom_components.electrolux.binary_sensor import ElectroluxBinarySensor
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.binary_sensor import ElectroluxBinarySensor
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = _make_app_full(
             state={"properties": {"reported": copy.deepcopy(self._WM_UNADVERTISED_REPORTED)}},
@@ -1406,8 +1406,8 @@ class TestApplianceSetup:
         """A washer that reports startTime without advertising it gets a sensor, not a number."""
         import copy
 
-        from custom_components.electrolux.number import ElectroluxNumber
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.number import ElectroluxNumber
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         reported = {**copy.deepcopy(self._WM_UNADVERTISED_REPORTED), "startTime": -1}
         app = _make_app_full(state={"properties": {"reported": reported}}, model="914505412")
@@ -1420,7 +1420,7 @@ class TestApplianceSetup:
         """A washer that advertises startTime keeps the writable number."""
         import copy
 
-        from custom_components.electrolux.number import ElectroluxNumber
+        from custom_components.electrolux_custom.number import ElectroluxNumber
 
         reported = {**copy.deepcopy(self._WM_UNADVERTISED_REPORTED), "startTime": -1}
         app = _make_app_full(state={"properties": {"reported": reported}}, model="914505412")
@@ -1432,8 +1432,8 @@ class TestApplianceSetup:
         """A WM model that advertises the keys keeps the select and switch entities."""
         import copy
 
-        from custom_components.electrolux.select import ElectroluxSelect
-        from custom_components.electrolux.switch import ElectroluxSwitch
+        from custom_components.electrolux_custom.select import ElectroluxSelect
+        from custom_components.electrolux_custom.switch import ElectroluxSwitch
 
         app = _make_app_full(
             state={"properties": {"reported": copy.deepcopy(self._WM_UNADVERTISED_REPORTED)}},
@@ -1454,7 +1454,7 @@ class TestApplianceSetup:
 
     def test_setup_creates_reported_only_display_light_sensor_for_wm(self):
         """WM displayLight should fall back to a read-only sensor when capability is missing."""
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = _make_app_full(
             state={
@@ -1476,7 +1476,7 @@ class TestApplianceSetup:
 
     def test_setup_creates_reported_only_purea9_rssi_sensor(self):
         """PUREA9 RSSI should be exposed from reported state even when absent from capabilities."""
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = _make_app_full(
             state={
@@ -1508,7 +1508,7 @@ class TestGetEntityExtended:
 
     def _with_cap(self, cap_name, cap_def):
         """Return an ElectroluxLibraryEntity with a single capability."""
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 
         return ElectroluxLibraryEntity(
             name="Test",
@@ -1520,7 +1520,7 @@ class TestGetEntityExtended:
 
     def _app_custom(self, catalog_entries):
         """App with injected _catalog_cache and empty capabilities data."""
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 
         app = _make_app_full()
         app._catalog_cache = catalog_entries
@@ -1544,7 +1544,7 @@ class TestGetEntityExtended:
 
     def test_entity_source_from_catalog_sets_category(self):
         """Line 354: catalog 'entity_source' key overrides category."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = self._app_custom(
             {
@@ -1562,7 +1562,7 @@ class TestGetEntityExtended:
 
     def test_catalog_only_climate_type(self):
         """Line 362: catalog-only entity with type='climate' → CLIMATE entity."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = self._app_custom(
             {"climateCtrl": ElectroluxDevice(capability_info={"access": "readwrite", "type": "climate"})}
@@ -1572,7 +1572,7 @@ class TestGetEntityExtended:
 
     def test_catalog_api_merge_with_step_key(self):
         """Line 392: 'step' in API capability pops step from catalog copy."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {
@@ -1596,7 +1596,7 @@ class TestGetEntityExtended:
         """Line 405: entity_attr 'startTime' → unit forced to UnitOfTime.SECONDS."""
         from homeassistant.const import UnitOfTime
 
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {"startTime": ElectroluxDevice(capability_info={"access": "read", "type": "int"})}
@@ -1610,8 +1610,8 @@ class TestGetEntityExtended:
         """Line 411: catalog ButtonDeviceClass → entity_type forced to BUTTON."""
         from homeassistant.components.button.const import ButtonDeviceClass
 
-        from custom_components.electrolux.button import ElectroluxButton
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.button import ElectroluxButton
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {
@@ -1636,8 +1636,8 @@ class TestGetEntityExtended:
         """Line 415: catalog SensorDeviceClass → entity_type forced to SENSOR."""
         from homeassistant.components.sensor import SensorDeviceClass
 
-        from custom_components.electrolux.model import ElectroluxDevice
-        from custom_components.electrolux.sensor import ElectroluxSensor
+        from custom_components.electrolux_custom.model import ElectroluxDevice
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
         app = _make_app_full()
         app._catalog_cache = {
@@ -1656,8 +1656,8 @@ class TestGetEntityExtended:
         """Line 421: catalog entity_platform=FAN → entity_type becomes FAN."""
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.fan import ElectroluxFan
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.fan import ElectroluxFan
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {
@@ -1683,8 +1683,8 @@ class TestGetEntityExtended:
         """Catalog entity_platform=BINARY_SENSOR → entity_type becomes BINARY_SENSOR."""
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.binary_sensor import ElectroluxBinarySensor
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.binary_sensor import ElectroluxBinarySensor
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {
@@ -1714,7 +1714,7 @@ class TestGetEntityExtended:
 
     def test_entity_value_named_sets_entity_name_to_command(self):
         """Line 503: entity_value_named=True → each button entity named after command."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {
@@ -1737,7 +1737,7 @@ class TestGetEntityExtended:
 
     def test_entity_icons_value_map_applied(self):
         """Line 508: entity_icons_value_map → per-command icon set on entity."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         app._catalog_cache = {
@@ -1764,8 +1764,8 @@ class TestSetupAdditionalCoverage:
 
     def test_static_attribute_undefined_path(self):
         """Lines 568-571: static_attribute returns [] from get_entity → debug log + continue."""
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         app = _make_app_full()
         # "applianceState" is a STATIC_ATTRIBUTE; empty capability_info → entity_type undetermined
@@ -1791,7 +1791,7 @@ class TestSetupAdditionalCoverage:
         """
         import logging
 
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 
         app = _make_app_full()
         # connectivityState is in STATIC_ATTRIBUTES AND in catalog AND in capabilities.
@@ -1808,7 +1808,7 @@ class TestSetupAdditionalCoverage:
             appliance_info={},
             capabilities=caps,
         )
-        with caplog.at_level(logging.DEBUG, logger="custom_components.electrolux"):
+        with caplog.at_level(logging.DEBUG, logger="custom_components.electrolux_custom"):
             app.setup(data)
         # No duplicate expected: the fix prevents the static loop from creating a
         # redundant entity when the catalog/capabilities loops already handle it.
@@ -1820,9 +1820,9 @@ class TestSetupAdditionalCoverage:
         The Appliance's OWN reported_state (not the data entity's) must contain the
         static attribute key for attr_in_reported to be True.
         """
-        import custom_components.electrolux.models as models_mod
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
-        from custom_components.electrolux.model import ElectroluxDevice
+        import custom_components.electrolux_custom.models as models_mod
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         original_static = models_mod.STATIC_ATTRIBUTES
         try:
@@ -1837,7 +1837,7 @@ class TestSetupAdditionalCoverage:
                     }
                 }
             }
-            from custom_components.electrolux.models import Appliance
+            from custom_components.electrolux_custom.models import Appliance
 
             app = Appliance(
                 coordinator=_make_coordinator(),
@@ -1879,7 +1879,7 @@ class TestSetupAdditionalCoverage:
 
     def test_get_entity_unknown_platform_raises_value_error(self):
         """L469-470: entity_type not in entity_classes → raises ValueError."""
-        import custom_components.electrolux.models as models_mod
+        import custom_components.electrolux_custom.models as models_mod
 
         original_platforms = models_mod.PLATFORMS
         try:
@@ -1917,8 +1917,8 @@ class TestSetupAdditionalCoverage:
         API caps — base key IS in reported state → attr_in_reported=True."""
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         # Appliance state includes "Workmode" in reported (fan base key)
         app_state = {
@@ -1929,7 +1929,7 @@ class TestSetupAdditionalCoverage:
                 }
             }
         }
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         app = Appliance(
             coordinator=_make_coordinator(),
@@ -1971,8 +1971,8 @@ class TestSetupAdditionalCoverage:
         reported state → attr_in_reported set to True via the L651 override."""
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.api import ElectroluxLibraryEntity
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         # Appliance state does NOT have "Workmode" in reported state
         app_state = {
@@ -1983,7 +1983,7 @@ class TestSetupAdditionalCoverage:
                 }
             }
         }
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         app = Appliance(
             coordinator=_make_coordinator(),

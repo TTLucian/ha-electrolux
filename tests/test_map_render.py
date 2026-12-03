@@ -5,7 +5,7 @@ from __future__ import annotations
 import xml.dom.minidom
 from typing import Any
 
-from custom_components.electrolux.map_render import render_maps_svg
+from custom_components.electrolux_custom.map_render import render_maps_svg
 
 
 def _rect(x0: float, y0: float, x1: float, y1: float) -> list[dict[str, float]]:

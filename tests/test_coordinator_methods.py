@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.electrolux.coordinator import (
+from custom_components.electrolux_custom.coordinator import (
     APPLIANCE_ID_ALT_KEY,
     APPLIANCE_ID_KEY,
     DEFERRED_TASK_LIMIT,
@@ -177,7 +177,7 @@ class TestIsIncrementalUpdate:
 
 class TestShouldDeferUpdate:
     def test_returns_true_when_time_entity_at_threshold(self, coordinator):
-        from custom_components.electrolux.const import TIME_ENTITIES_TO_UPDATE
+        from custom_components.electrolux_custom.const import TIME_ENTITIES_TO_UPDATE
 
         if not TIME_ENTITIES_TO_UPDATE:
             pytest.skip("No TIME_ENTITIES_TO_UPDATE defined")
@@ -185,7 +185,7 @@ class TestShouldDeferUpdate:
         assert coordinator._should_defer_update({key: 1}) is True
 
     def test_returns_false_when_time_entity_zero(self, coordinator):
-        from custom_components.electrolux.const import TIME_ENTITIES_TO_UPDATE
+        from custom_components.electrolux_custom.const import TIME_ENTITIES_TO_UPDATE
 
         if not TIME_ENTITIES_TO_UPDATE:
             pytest.skip("No TIME_ENTITIES_TO_UPDATE defined")
@@ -194,7 +194,7 @@ class TestShouldDeferUpdate:
         assert coordinator._should_defer_update({key: 0}) is False
 
     def test_returns_false_when_value_above_threshold(self, coordinator):
-        from custom_components.electrolux.const import TIME_ENTITIES_TO_UPDATE
+        from custom_components.electrolux_custom.const import TIME_ENTITIES_TO_UPDATE
 
         if not TIME_ENTITIES_TO_UPDATE:
             pytest.skip("No TIME_ENTITIES_TO_UPDATE defined")
@@ -205,7 +205,7 @@ class TestShouldDeferUpdate:
         assert coordinator._should_defer_update({"randomProperty": 1}) is False
 
     def test_returns_false_for_none_value(self, coordinator):
-        from custom_components.electrolux.const import TIME_ENTITIES_TO_UPDATE
+        from custom_components.electrolux_custom.const import TIME_ENTITIES_TO_UPDATE
 
         if not TIME_ENTITIES_TO_UPDATE:
             pytest.skip("No TIME_ENTITIES_TO_UPDATE defined")
@@ -469,7 +469,7 @@ class TestIncomingData:
 
 class TestCheckDeferredUpdate:
     def test_calls_schedule_when_threshold_met(self, coordinator):
-        from custom_components.electrolux.const import TIME_ENTITIES_TO_UPDATE
+        from custom_components.electrolux_custom.const import TIME_ENTITIES_TO_UPDATE
 
         if not TIME_ENTITIES_TO_UPDATE:
             pytest.skip("No TIME_ENTITIES_TO_UPDATE defined")
@@ -479,7 +479,7 @@ class TestCheckDeferredUpdate:
             mock_sched.assert_called_once_with("app1")
 
     def test_does_not_call_schedule_when_threshold_not_met(self, coordinator):
-        from custom_components.electrolux.const import TIME_ENTITIES_TO_UPDATE
+        from custom_components.electrolux_custom.const import TIME_ENTITIES_TO_UPDATE
 
         if not TIME_ENTITIES_TO_UPDATE:
             pytest.skip("No TIME_ENTITIES_TO_UPDATE defined")
@@ -683,7 +683,7 @@ class TestProcessIncrementalUpdate:
             "userId": secret_user_id,
         }
 
-        with caplog.at_level(logging.DEBUG, logger="custom_components.electrolux"):
+        with caplog.at_level(logging.DEBUG, logger="custom_components.electrolux_custom"):
             coordinator._process_incremental_update(data, aps)
 
         duplicate_logs = [r.getMessage() for r in caplog.records if "duplicate" in r.getMessage()]
@@ -1436,7 +1436,7 @@ class TestCleanupApplianceTasksException:
 
 class TestProcessBulkUpdateDeferred:
     def test_schedules_deferred_update_when_threshold_met(self, coordinator):
-        from custom_components.electrolux.const import TIME_ENTITIES_TO_UPDATE
+        from custom_components.electrolux_custom.const import TIME_ENTITIES_TO_UPDATE
 
         if not TIME_ENTITIES_TO_UPDATE:
             pytest.skip("No TIME_ENTITIES_TO_UPDATE defined")
@@ -1454,7 +1454,7 @@ class TestProcessBulkUpdateDeferred:
             mock_sched.assert_called_once_with("app1")
 
     def test_no_deferred_when_threshold_not_met(self, coordinator):
-        from custom_components.electrolux.const import TIME_ENTITIES_TO_UPDATE
+        from custom_components.electrolux_custom.const import TIME_ENTITIES_TO_UPDATE
 
         if not TIME_ENTITIES_TO_UPDATE:
             pytest.skip("No TIME_ENTITIES_TO_UPDATE defined")
@@ -1555,7 +1555,7 @@ class TestAsyncUpdateDataEdgeCases:
     async def test_returns_empty_when_data_is_none(self, coordinator):
         """When coordinator.data is None, returns empty appliances dict."""
         coordinator.data = None
-        from custom_components.electrolux.models import Appliances
+        from custom_components.electrolux_custom.models import Appliances
 
         result = await coordinator._async_update_data()
 
@@ -1628,7 +1628,7 @@ class TestStreamSetupProgressiveBackoff:
         assert coordinator._consecutive_sse_restarts == 1
         assert coordinator._sse_backoff_seconds(1) == 30.0
         assert coordinator._sse_retry_task is not None
-        assert created_tasks[-1][1] == "electrolux-sse-stream-retry"
+        assert created_tasks[-1][1] == "electrolux_custom-sse-stream-retry"
 
         # Attempt 2: Connection reset
         coordinator.handle_sse_stream_failure(Exception("Cannot connect to host"))

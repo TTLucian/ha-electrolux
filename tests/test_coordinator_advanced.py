@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.coordinator import ElectroluxCoordinator
+from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 
 pytestmark = pytest.mark.asyncio
 

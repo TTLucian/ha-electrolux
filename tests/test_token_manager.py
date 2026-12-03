@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from custom_components.electrolux.util import ElectroluxTokenManager
+from custom_components.electrolux_custom.util import ElectroluxTokenManager
 
 
 class TestElectroluxTokenManager401:
@@ -36,11 +36,11 @@ class TestElectroluxTokenManager401:
         mock_exception = Exception("401 Unauthorized")
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 return_value=mock_jwt_payload,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_exception,
             ),
         ):
@@ -78,11 +78,11 @@ class TestElectroluxTokenManager401:
         mock_exception = Exception("400 Bad Request: invalid grant")
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 return_value=mock_jwt_payload,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_exception,
             ),
         ):
@@ -133,11 +133,11 @@ class TestElectroluxTokenManager401:
 
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 side_effect=mock_jwt_decode,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 return_value=mock_response,
             ),
         ):
@@ -196,15 +196,15 @@ class TestElectroluxTokenManager401:
 
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 side_effect=mock_jwt_decode,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_request,
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 return_value=1000000000,
             ),
         ):
@@ -265,11 +265,11 @@ class TestElectroluxTokenManager401:
 
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 side_effect=mock_jwt_decode,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_request,
             ),
         ):
@@ -303,11 +303,11 @@ class TestElectroluxTokenManager401:
 
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 return_value=mock_valid_jwt,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_request,
             ),
         ):
@@ -343,15 +343,15 @@ class TestElectroluxTokenManager401:
         # during initialization
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 return_value=mock_expiring_jwt,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_request,
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 return_value=fixed_time,
             ),
         ):
@@ -415,15 +415,15 @@ class TestElectroluxTokenManager401:
 
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 side_effect=mock_jwt_decode,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 return_value=mock_response,
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 return_value=fixed_time,
             ),
         ):
@@ -446,7 +446,7 @@ class TestElectroluxTokenManager401:
 
         # JWT decode raises exception for malformed token
         with patch(
-            "custom_components.electrolux.token_manager.jwt.decode",
+            "custom_components.electrolux_custom.token_manager.jwt.decode",
             side_effect=Exception("Invalid JWT"),
         ):
             # is_token_valid should return False for malformed token
@@ -464,7 +464,7 @@ class TestElectroluxTokenManager401:
         )
 
         with patch(
-            "custom_components.electrolux.token_manager.jwt.decode",
+            "custom_components.electrolux_custom.token_manager.jwt.decode",
             return_value=mock_jwt_no_exp,
         ):
             # Token should be considered invalid without exp claim
@@ -491,11 +491,11 @@ class TestElectroluxTokenManager401:
 
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 return_value=mock_expired_jwt,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_exception,
             ),
         ):
@@ -533,19 +533,19 @@ class TestElectroluxTokenManager401:
 
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 return_value=mock_expired_jwt,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_request,
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 side_effect=mock_time,
             ),
             patch(
-                "custom_components.electrolux.token_manager.random.uniform",
+                "custom_components.electrolux_custom.token_manager.random.uniform",
                 return_value=1.0,
             ),
         ):
@@ -634,19 +634,19 @@ class TestElectroluxTokenManager401:
 
         with (
             patch(
-                "custom_components.electrolux.token_manager.jwt.decode",
+                "custom_components.electrolux_custom.token_manager.jwt.decode",
                 return_value=mock_expired_jwt,
             ),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=mock_request,
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 side_effect=mock_time,
             ),
             patch(
-                "custom_components.electrolux.token_manager.random.uniform",
+                "custom_components.electrolux_custom.token_manager.random.uniform",
                 return_value=1.0,
             ),
         ):
@@ -692,17 +692,17 @@ class TestElectroluxTokenManager401:
         with (
             patch.object(token_manager, "is_token_valid", return_value=False),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=Exception(
                     "ClientResponseError: 429, message='', url='https://api.developer.electrolux.one/api/v1/token/refresh'"
                 ),
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 return_value=fixed_time,
             ),
             patch(
-                "custom_components.electrolux.token_manager.random.uniform",
+                "custom_components.electrolux_custom.token_manager.random.uniform",
                 return_value=1.0,
             ),
         ):
@@ -728,11 +728,11 @@ class TestElectroluxTokenManager401:
         with (
             patch.object(token_manager, "is_token_valid", return_value=False),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=Exception("503 Service Temporarily Unavailable"),
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 return_value=fixed_time,
             ),
         ):
@@ -757,11 +757,11 @@ class TestElectroluxTokenManager401:
         with (
             patch.object(token_manager, "is_token_valid", return_value=False),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=Exception("401 Unauthorized: invalid_grant"),
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 return_value=fixed_time,
             ),
         ):
@@ -798,11 +798,11 @@ class TestElectroluxTokenManager401:
         with (
             patch.object(token_manager, "is_token_valid", return_value=False),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=Exception(error_string),
             ),
             patch(
-                "custom_components.electrolux.token_manager.time.time",
+                "custom_components.electrolux_custom.token_manager.time.time",
                 return_value=fixed_time,
             ),
         ):
@@ -820,7 +820,7 @@ class TestTokenManagerMissingCoverage:
 
     def test_is_token_valid_returns_false_when_no_auth_data(self):
         """Lines 70-73 — is_token_valid returns False when _auth_data is None."""
-        from custom_components.electrolux.token_manager import ElectroluxTokenManager
+        from custom_components.electrolux_custom.token_manager import ElectroluxTokenManager
 
         tm = ElectroluxTokenManager(
             access_token="tok",
@@ -834,7 +834,7 @@ class TestTokenManagerMissingCoverage:
         """Lines 70-73 — is_token_valid returns False when access_token is falsy."""
         from unittest.mock import MagicMock
 
-        from custom_components.electrolux.token_manager import ElectroluxTokenManager
+        from custom_components.electrolux_custom.token_manager import ElectroluxTokenManager
 
         tm = ElectroluxTokenManager(
             access_token="tok",
@@ -854,7 +854,7 @@ class TestTokenManagerMissingCoverage:
 
         import jwt as pyjwt
 
-        from custom_components.electrolux.token_manager import ElectroluxTokenManager
+        from custom_components.electrolux_custom.token_manager import ElectroluxTokenManager
 
         tm = ElectroluxTokenManager(
             access_token="tok",
@@ -862,7 +862,7 @@ class TestTokenManagerMissingCoverage:
             api_key="key",
         )
         with patch(
-            "custom_components.electrolux.token_manager.jwt.decode",
+            "custom_components.electrolux_custom.token_manager.jwt.decode",
             side_effect=pyjwt.ExpiredSignatureError("token expired"),
         ):
             result = tm.is_token_valid()
@@ -876,7 +876,7 @@ class TestTokenManagerMissingCoverage:
         import time as time_module
         from unittest.mock import patch
 
-        from custom_components.electrolux.token_manager import ElectroluxTokenManager
+        from custom_components.electrolux_custom.token_manager import ElectroluxTokenManager
 
         tm = ElectroluxTokenManager(
             access_token="tok",
@@ -901,7 +901,7 @@ class TestTokenManagerMissingCoverage:
 
         from homeassistant.exceptions import ConfigEntryAuthFailed
 
-        from custom_components.electrolux.token_manager import ElectroluxTokenManager
+        from custom_components.electrolux_custom.token_manager import ElectroluxTokenManager
 
         tm = ElectroluxTokenManager(
             access_token="tok",
@@ -925,7 +925,7 @@ class TestTokenManagerMissingCoverage:
         """Line 286 — logs warning when permanent auth error but no callback registered."""
         from unittest.mock import patch
 
-        from custom_components.electrolux.token_manager import ElectroluxTokenManager
+        from custom_components.electrolux_custom.token_manager import ElectroluxTokenManager
 
         tm = ElectroluxTokenManager(
             access_token="tok",
@@ -937,7 +937,7 @@ class TestTokenManagerMissingCoverage:
         with (
             patch.object(tm, "is_token_valid", return_value=False),
             patch(
-                "custom_components.electrolux.token_manager.request",
+                "custom_components.electrolux_custom.token_manager.request",
                 side_effect=Exception("401 Unauthorized"),
             ),
         ):
@@ -952,7 +952,7 @@ class TestTokenManagerMissingCoverage:
 @pytest.mark.asyncio
 async def test_refresh_token_returns_false_when_permanent_auth_failure():
     """L159-163: _permanent_auth_failure=True → refresh_token logs and returns False."""
-    from custom_components.electrolux.token_manager import ElectroluxTokenManager
+    from custom_components.electrolux_custom.token_manager import ElectroluxTokenManager
 
     tm = ElectroluxTokenManager(
         access_token="tok",

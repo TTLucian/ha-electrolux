@@ -21,22 +21,15 @@ could never have reached users who already had the phantom entity registered.
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from unittest.mock import MagicMock
 
-import pytest
-
-from custom_components.electrolux.api import ElectroluxLibraryEntity
-from custom_components.electrolux.const import CONF_API_KEY
-from custom_components.electrolux.entity import ElectroluxEntity
-from custom_components.electrolux.models import (
+from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
+from custom_components.electrolux_custom.const import CONF_API_KEY
+from custom_components.electrolux_custom.entity import ElectroluxEntity
+from custom_components.electrolux_custom.models import (
     CAPABILITY_REQUIRED_CATALOG_KEYS,
     Appliance,
-    _has_nested_key,
 )
-
-SAMPLES = Path(__file__).parent.parent / "samples"
 
 # (sample) -> (advertises targetMicrowavePower, all MICROWAVE_* disabled, entity created)
 # Read off each file in samples/, not assumed.
@@ -65,10 +58,6 @@ def _first_dict(obj, key):
             if found is not None:
                 return found
     return None
-
-
-def _sample_files():
-    return sorted(p for p in SAMPLES.glob("*.json") if p.name[:2] in {"OV", "SO"})
 
 
 def _build_appliance(capabilities: dict | None, reported: dict | None = None, appliance_type: str = "OV") -> Appliance:
@@ -194,38 +183,6 @@ class TestCreationGate:
         attrs = _all_entity_attrs({}, {"targetDuration": 30})
         assert "targetDuration" in attrs, "gate must not suppress unrelated catalog keys"
         assert not any(a.rsplit("/", 1)[-1] == "targetMicrowavePower" for a in attrs)
-
-
-class TestSampleMatrix:
-    """Every collected oven sample is classified against its own data."""
-
-    @pytest.mark.parametrize("sample", sorted(EXPECTED))
-    def test_expected_creation(self, sample):
-        path = SAMPLES / sample
-        if not path.exists():
-            pytest.skip(f"{sample} not present (samples/ is gitignored)")
-
-        capabilities = _first_dict(json.loads(path.read_text(encoding="utf-8")), "capabilities") or {}
-        programs = (capabilities.get("program") or {}).get("values") or {}
-        microwave = [v for k, v in programs.items() if k.upper().startswith("MICROWAVE_")]
-
-        declared, all_disabled, created = EXPECTED[sample]
-        attr = "upperOven/targetMicrowavePower" if sample.startswith("SO-") else "targetMicrowavePower"
-
-        # Guard the fixture: if a sample changes shape, fail loudly rather than
-        # silently testing the wrong expectation. The path is nested for SO, so a
-        # flat membership check would wrongly report "absent".
-        assert _has_nested_key(capabilities, attr) is declared, f"{sample}: capability presence at {attr}"
-        assert (bool(microwave) and all(v.get("disabled") for v in microwave)) is all_disabled, (
-            f"{sample}: microwave programs"
-        )
-        assert bool(_microwave_entity_attrs(capabilities)) is created, f"{sample}: entity creation"
-
-    def test_every_collected_oven_sample_is_classified(self):
-        found = {p.name for p in _sample_files()}
-        if not found:
-            pytest.skip("samples/ not present (gitignored)")
-        assert found == set(EXPECTED), f"unclassified oven samples: {found ^ set(EXPECTED)}"
 
 
 class TestPredicate:

@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 # Add the repository root directory to the path (parent of scripts directory)
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from custom_components.electrolux.util import ElectroluxApiClient
+from custom_components.electrolux_custom.util import ElectroluxApiClient
 
 
 async def get_appliance_details(client: ElectroluxApiClient, appliance_id: str):

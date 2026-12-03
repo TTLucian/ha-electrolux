@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.const import EntityCategory, Platform
 
-from custom_components.electrolux.text import ElectroluxText
+from custom_components.electrolux_custom.text import ElectroluxText
 
 # Real dishwasher capabilities (verbatim excerpt of samples/DW-911473025_00.json).
 # Program constraint dicts key their entries *namespaced* —
@@ -91,7 +91,7 @@ class TestElectroluxText:
 
     def test_name_fallback_to_catalog(self, mock_coordinator, mock_capability):
         """Test name property no longer uses catalog friendly_name directly."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -149,7 +149,7 @@ class TestElectroluxText:
 
     def test_native_value_with_state_mapping(self, mock_coordinator, mock_capability):
         """Test native_value with state mapping fallback."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -390,7 +390,7 @@ class TestElectroluxText:
 
     def test_mode_from_catalog(self, mock_coordinator, mock_capability):
         """Test mode from catalog entry."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -524,7 +524,7 @@ class TestTextSetValueAdvancedPaths:
         """Test AuthenticationError triggers coordinator.handle_authentication_error then is re-raised."""
         from unittest.mock import patch
 
-        from custom_components.electrolux.util import AuthenticationError
+        from custom_components.electrolux_custom.util import AuthenticationError
 
         entity = self._make_text(mock_coordinator, mock_capability)
         mock_coordinator.handle_authentication_error = AsyncMock()
@@ -532,7 +532,7 @@ class TestTextSetValueAdvancedPaths:
 
         with (
             patch(
-                "custom_components.electrolux.text.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.text.execute_command_with_error_handling",
                 side_effect=auth_ex,
             ),
             pytest.raises(AuthenticationError),

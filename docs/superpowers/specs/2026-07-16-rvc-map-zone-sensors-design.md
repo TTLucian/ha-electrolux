@@ -59,7 +59,7 @@ All entries: `EntityCategory.DIAGNOSTIC`, `entity_registry_enabled_default=False
 
 ## Code changes
 
-### `custom_components/electrolux/catalogs/catalog_rvc.py`
+### `custom_components/electrolux_custom/catalogs/catalog_rvc.py`
 Add the 7 `ElectroluxDevice` entries above. No new imports required:
 `SensorDeviceClass`, `EntityCategory`, and the `BINARY_SENSOR` const are already
 imported. Binary sensor entries follow the existing RVC convention
@@ -67,7 +67,7 @@ imported. Binary sensor entries follow the existing RVC convention
 `catalog_rvc.py:434`), not `BinarySensorDeviceClass`. Use inline `friendly_name`
 (no `strings.json`, matching #120).
 
-### `custom_components/electrolux/sensor.py` — `native_value`
+### `custom_components/electrolux_custom/sensor.py` — `native_value`
 Two blocks, keyed on `self.json_path` (full path, collision-safe — not the generic
 leaf `zones`/`zoneStatus`):
 

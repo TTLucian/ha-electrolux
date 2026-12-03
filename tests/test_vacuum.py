@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.components.vacuum.const import VacuumActivity, VacuumEntityFeature
 
-from custom_components.electrolux.const import VACUUM
-from custom_components.electrolux.vacuum import ElectroluxVacuum
+from custom_components.electrolux_custom.const import VACUUM
+from custom_components.electrolux_custom.vacuum import ElectroluxVacuum
 
 
 def _make_coordinator(battery_min=1, battery_max=6):
@@ -186,7 +186,7 @@ class TestElectroluxVacuumPurei9:
         vacuum = _make_purei9_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_set_fan_speed("3")
@@ -259,7 +259,7 @@ class TestElectroluxVacuumPurei9:
         vacuum = _make_purei9_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_start()
@@ -276,7 +276,7 @@ class TestElectroluxVacuumPurei9:
         vacuum = _make_purei9_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_stop()
@@ -293,7 +293,7 @@ class TestElectroluxVacuumPurei9:
         vacuum = _make_purei9_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_pause()
@@ -310,7 +310,7 @@ class TestElectroluxVacuumPurei9:
         vacuum = _make_purei9_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_return_to_base()
@@ -409,7 +409,7 @@ class TestElectroluxVacuumPurei9Gen1:
         vacuum = _make_purei9_gen1_vacuum(eco_mode=False)
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_set_fan_speed("Eco")
@@ -426,7 +426,7 @@ class TestElectroluxVacuumPurei9Gen1:
         vacuum = _make_purei9_gen1_vacuum(eco_mode=True)
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_set_fan_speed("Power")
@@ -444,7 +444,7 @@ class TestElectroluxVacuumPurei9Gen1:
         vacuum._apply_optimistic_update = MagicMock()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ):
             await vacuum.async_set_fan_speed("Eco")
@@ -460,7 +460,7 @@ class TestElectroluxVacuumPurei9Gen1:
         vacuum._apply_optimistic_update = MagicMock()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ):
             await vacuum.async_set_fan_speed("Power")
@@ -474,7 +474,7 @@ class TestElectroluxVacuumPurei9Gen1:
         vacuum = _make_purei9_gen1_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_set_fan_speed("Standard")
@@ -557,7 +557,7 @@ class TestElectroluxVacuumModern:
         vacuum = _make_modern_vacuum(state="idle")
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_start()
@@ -574,7 +574,7 @@ class TestElectroluxVacuumModern:
         vacuum = _make_modern_vacuum(state="paused")
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_start()
@@ -591,7 +591,7 @@ class TestElectroluxVacuumModern:
         vacuum = _make_modern_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_stop()
@@ -608,7 +608,7 @@ class TestElectroluxVacuumModern:
         vacuum = _make_modern_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_pause()
@@ -625,7 +625,7 @@ class TestElectroluxVacuumModern:
         vacuum = _make_modern_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_return_to_base()
@@ -642,7 +642,7 @@ class TestElectroluxVacuumModern:
         vacuum = _make_modern_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_set_fan_speed("max")
@@ -674,13 +674,13 @@ class TestElectroluxVacuumAsyncSetupEntry:
 
     @pytest.fixture(autouse=True)
     def mock_platform(self):
-        with patch("custom_components.electrolux.vacuum.async_get_current_platform") as mock:
+        with patch("custom_components.electrolux_custom.vacuum.async_get_current_platform") as mock:
             yield mock
 
     @pytest.mark.asyncio
     async def test_async_setup_entry_creates_entities_for_rvc_types(self):
         """async_setup_entry creates vacuum entities for RVC appliance types."""
-        from custom_components.electrolux.vacuum import async_setup_entry
+        from custom_components.electrolux_custom.vacuum import async_setup_entry
 
         hass = MagicMock()
         entry = MagicMock()
@@ -698,7 +698,7 @@ class TestElectroluxVacuumAsyncSetupEntry:
         coordinator.data["appliances"] = appliances
         entry.runtime_data = coordinator
 
-        with patch("custom_components.electrolux.vacuum.ElectroluxVacuum") as mock_vacuum_class:
+        with patch("custom_components.electrolux_custom.vacuum.ElectroluxVacuum") as mock_vacuum_class:
             await async_setup_entry(hass, entry, async_add_entities)
 
         mock_vacuum_class.assert_called_once()
@@ -709,7 +709,7 @@ class TestElectroluxVacuumAsyncSetupEntry:
     @pytest.mark.asyncio
     async def test_async_setup_entry_skips_non_rvc_appliances(self):
         """async_setup_entry skips appliances that are not RVC types."""
-        from custom_components.electrolux.vacuum import async_setup_entry
+        from custom_components.electrolux_custom.vacuum import async_setup_entry
 
         hass = MagicMock()
         entry = MagicMock()
@@ -734,7 +734,7 @@ class TestElectroluxVacuumAsyncSetupEntry:
     @pytest.mark.asyncio
     async def test_async_setup_entry_handles_missing_appliances(self):
         """async_setup_entry handles case where appliances is None."""
-        from custom_components.electrolux.vacuum import async_setup_entry
+        from custom_components.electrolux_custom.vacuum import async_setup_entry
 
         hass = MagicMock()
         entry = MagicMock()
@@ -752,7 +752,7 @@ class TestElectroluxVacuumAsyncSetupEntry:
     @pytest.mark.asyncio
     async def test_async_setup_entry_creates_multiple_rvc_entities(self):
         """async_setup_entry creates entities for multiple RVC appliances."""
-        from custom_components.electrolux.vacuum import async_setup_entry
+        from custom_components.electrolux_custom.vacuum import async_setup_entry
 
         hass = MagicMock()
         entry = MagicMock()
@@ -774,7 +774,7 @@ class TestElectroluxVacuumAsyncSetupEntry:
         coordinator.data["appliances"] = appliances
         entry.runtime_data = coordinator
 
-        with patch("custom_components.electrolux.vacuum.ElectroluxVacuum") as mock_vacuum_class:
+        with patch("custom_components.electrolux_custom.vacuum.ElectroluxVacuum") as mock_vacuum_class:
             await async_setup_entry(hass, entry, async_add_entities)
 
         assert mock_vacuum_class.call_count == 2
@@ -825,7 +825,7 @@ class TestElectroluxVacuumEdgeCases:
         vacuum._apply_optimistic_update = MagicMock()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ):
             await vacuum._send_command("powerMode", 3)
@@ -839,7 +839,7 @@ class TestElectroluxVacuumEdgeCases:
 
         with (
             patch(
-                "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
                 new=AsyncMock(side_effect=RuntimeError("Command failed")),
             ),
             pytest.raises(RuntimeError, match="Command failed"),
@@ -902,7 +902,7 @@ class TestElectroluxVacuumZoneCleaning:
         vacuum.get_appliance.data.get_capability = MagicMock(return_value={"access": "readwrite"})
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_clean_zones(
@@ -950,7 +950,7 @@ class TestElectroluxVacuumZoneCleaning:
         vacuum.get_appliance.data.get_capability = lambda key: capabilities.get(key)
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_clean_zones(
@@ -971,7 +971,7 @@ class TestElectroluxVacuumZoneCleaning:
 
         with (
             patch(
-                "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
                 new=AsyncMock(),
             ) as mock_execute,
             pytest.raises(ServiceValidationError, match="only has Eco"),
@@ -989,7 +989,7 @@ class TestElectroluxVacuumZoneCleaning:
         vacuum.get_appliance.data.get_capability = MagicMock(return_value={"access": "readwrite"})
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_clean_zones(
@@ -1022,7 +1022,7 @@ class TestElectroluxVacuumZoneCleaning:
 
         with (
             patch(
-                "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
                 new=AsyncMock(side_effect=Exception("appliance rejected")),
             ),
             pytest.raises(Exception, match="appliance rejected"),
@@ -1043,13 +1043,13 @@ class TestElectroluxVacuum700series:
 
     def test_700series_is_in_rvc_types(self):
         """700series appliance type is included in _RVC_TYPES."""
-        from custom_components.electrolux.vacuum import _RVC_TYPES
+        from custom_components.electrolux_custom.vacuum import _RVC_TYPES
 
         assert "700series" in _RVC_TYPES
 
     def test_700series_is_not_purei9(self):
         """700series uses the modern API, not the legacy PUREi9 API."""
-        from custom_components.electrolux.vacuum import _PUREI9_TYPES
+        from custom_components.electrolux_custom.vacuum import _PUREI9_TYPES
 
         assert "700series" not in _PUREI9_TYPES
 
@@ -1061,7 +1061,7 @@ class TestElectroluxVacuum700series:
     @pytest.mark.asyncio
     async def test_async_setup_entry_creates_vacuum_for_700series(self):
         """async_setup_entry creates a vacuum entity for 700series appliance type."""
-        from custom_components.electrolux.vacuum import async_setup_entry
+        from custom_components.electrolux_custom.vacuum import async_setup_entry
 
         hass = MagicMock()
         entry = MagicMock()
@@ -1079,8 +1079,8 @@ class TestElectroluxVacuum700series:
         entry.runtime_data = coordinator
 
         with (
-            patch("custom_components.electrolux.vacuum.ElectroluxVacuum") as mock_vacuum_class,
-            patch("custom_components.electrolux.vacuum.async_get_current_platform"),
+            patch("custom_components.electrolux_custom.vacuum.ElectroluxVacuum") as mock_vacuum_class,
+            patch("custom_components.electrolux_custom.vacuum.async_get_current_platform"),
         ):
             await async_setup_entry(hass, entry, async_add_entities)
 
@@ -1232,7 +1232,7 @@ class TestElectroluxVacuumCleanArea:
         vacuum = _make_area_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_clean_segments(["map-ground:zone-kitchen", "map-ground:zone-hall"])
@@ -1258,7 +1258,7 @@ class TestElectroluxVacuumCleanArea:
         del vacuum.reported_state["powerMode"]
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_clean_segments(["map-ground:zone-hall", "map-ground:zone-unknown"])
@@ -1279,7 +1279,7 @@ class TestElectroluxVacuumCleanArea:
         vacuum.reported_state["ecoMode"] = eco_mode
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_clean_segments(["map-ground:zone-kitchen", "map-ground:zone-hall"])
@@ -1313,7 +1313,7 @@ class TestElectroluxVacuumCleanArea:
         vacuum = _make_area_vacuum()
 
         with patch(
-            "custom_components.electrolux.vacuum.execute_command_with_error_handling",
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
             new=AsyncMock(),
         ) as mock_execute:
             await vacuum.async_clean_segments([])

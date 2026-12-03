@@ -10,9 +10,9 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.const import UnitOfTemperature
 
-from custom_components.electrolux.climate import ElectroluxClimate
-from custom_components.electrolux.const import CLIMATE
-from custom_components.electrolux.models import ApplianceState
+from custom_components.electrolux_custom.climate import ElectroluxClimate
+from custom_components.electrolux_custom.const import CLIMATE
+from custom_components.electrolux_custom.models import ApplianceState
 
 
 @pytest.fixture
@@ -808,7 +808,7 @@ class TestElectroluxClimate:
                 new_callable=lambda: property(lambda self: False),
             ),
             patch(
-                "custom_components.electrolux.climate.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.climate.execute_command_with_error_handling",
                 AsyncMock(),
             ) as mock_execute,
         ):
@@ -833,7 +833,7 @@ class TestElectroluxClimate:
                 new_callable=lambda: property(lambda self: True),
             ),
             patch(
-                "custom_components.electrolux.climate.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.climate.execute_command_with_error_handling",
                 AsyncMock(),
             ) as mock_execute,
         ):
@@ -860,7 +860,7 @@ class TestElectroluxClimate:
                 new_callable=lambda: property(lambda self: False),
             ),
             patch(
-                "custom_components.electrolux.climate.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.climate.execute_command_with_error_handling",
                 AsyncMock(side_effect=Exception("Command failed")),
             ),
             pytest.raises(Exception, match="Command failed"),
@@ -976,7 +976,7 @@ class TestElectroluxClimateMissingCoverage:
         """Line 148 — available calls super().available when is_connected() is True."""
         from unittest.mock import PropertyMock, patch
 
-        from custom_components.electrolux.entity import ElectroluxEntity
+        from custom_components.electrolux_custom.entity import ElectroluxEntity
 
         entity = self._make_entity(mock_coordinator)
         with (
@@ -1021,11 +1021,11 @@ class TestElectroluxClimateMissingCoverage:
                 new_callable=lambda: property(lambda self: False),
             ),
             patch(
-                "custom_components.electrolux.climate.format_command_for_appliance",
+                "custom_components.electrolux_custom.climate.format_command_for_appliance",
                 return_value=180.0,
             ),
             patch(
-                "custom_components.electrolux.climate.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.climate.execute_command_with_error_handling",
                 new_callable=AsyncMock,
             ) as mock_exec,
         ):
@@ -1041,7 +1041,7 @@ class TestElectroluxClimateMissingCoverage:
 
 def test_appliance_type_detection(ac_device_data: dict) -> None:
     """Test that appliance_type property correctly reads from applianceInfo."""
-    from custom_components.electrolux.models import Appliance
+    from custom_components.electrolux_custom.models import Appliance
 
     mock_coordinator = MagicMock()
 
@@ -1060,7 +1060,7 @@ def test_appliance_type_detection(ac_device_data: dict) -> None:
 
 def test_appliance_type_detection_oven() -> None:
     """Test that appliance_type property correctly reads for non-AC appliances."""
-    from custom_components.electrolux.models import Appliance
+    from custom_components.electrolux_custom.models import Appliance
 
     mock_coordinator = MagicMock()
 
@@ -1094,7 +1094,7 @@ def test_appliance_type_detection_oven() -> None:
 
 def test_appliance_type_detection_missing() -> None:
     """Test that appliance_type returns None when applianceInfo is missing."""
-    from custom_components.electrolux.models import Appliance
+    from custom_components.electrolux_custom.models import Appliance
 
     mock_coordinator = MagicMock()
 
@@ -1128,7 +1128,7 @@ def test_appliance_type_detection_missing() -> None:
 
 def test_climate_entity_filtering(ac_device_data: dict) -> None:
     """Test that climate entity creation logic filters by appliance_type."""
-    from custom_components.electrolux.models import Appliance
+    from custom_components.electrolux_custom.models import Appliance
 
     mock_coordinator = MagicMock()
 

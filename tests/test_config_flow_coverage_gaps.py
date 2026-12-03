@@ -12,12 +12,12 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from custom_components.electrolux.config_flow import (
+from custom_components.electrolux_custom.config_flow import (
     ElectroluxRepairFlow,
     ElectroluxStatusFlowHandler,
     _validate_credentials_and_capture_rotation,
 )
-from custom_components.electrolux.const import CONF_API_KEY
+from custom_components.electrolux_custom.const import CONF_API_KEY
 
 
 class TestConfigFlowCoverageGaps:
@@ -58,7 +58,7 @@ class TestConfigFlowCoverageGaps:
         flow._errors = {}
 
         with patch(
-            "custom_components.electrolux.config_flow._validate_credentials_and_capture_rotation",
+            "custom_components.electrolux_custom.config_flow._validate_credentials_and_capture_rotation",
             new=AsyncMock(side_effect=Exception("API Error")),
         ):
             result = await flow._test_credentials("key", "token", "refresh")
@@ -83,7 +83,7 @@ class TestConfigFlowCoverageGaps:
             patch.object(flow, "_config_entry", mock_config_entry, create=True),
             patch.object(flow, "_errors", {}, create=True),
             patch(
-                "custom_components.electrolux.config_flow._validate_credentials_and_capture_rotation",
+                "custom_components.electrolux_custom.config_flow._validate_credentials_and_capture_rotation",
                 new=AsyncMock(side_effect=Exception("API Error")),
             ),
         ):
@@ -102,7 +102,7 @@ class TestConfigFlowCoverageGaps:
         flow.hass = Mock()
 
         with patch(
-            "custom_components.electrolux.config_flow._validate_credentials_and_capture_rotation",
+            "custom_components.electrolux_custom.config_flow._validate_credentials_and_capture_rotation",
             new=AsyncMock(side_effect=Exception("API Error")),
         ):
             result = await flow._test_credentials("key", "token", "refresh")

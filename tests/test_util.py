@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.util import (
+from custom_components.electrolux_custom.util import (
     ApplianceOfflineError,
     AuthenticationError,
     CommandError,
@@ -30,11 +30,11 @@ async def test_report_token_refresh_creates_issue(monkeypatch):
         captured["kwargs"] = kwargs
 
     monkeypatch.setattr(
-        "custom_components.electrolux.api_client.issue_registry.async_create_issue",
+        "custom_components.electrolux_custom.api_client.issue_registry.async_create_issue",
         fake_create_issue,
     )
 
-    from custom_components.electrolux.util import DOMAIN
+    from custom_components.electrolux_custom.util import DOMAIN
 
     hass = MagicMock()
     # Mock config_entries to return empty list so issue_id doesn't include entry_id
@@ -62,7 +62,7 @@ async def test_report_token_refresh_no_hass_does_not_create_issue(monkeypatch):
         called["called"] = True
 
     monkeypatch.setattr(
-        "custom_components.electrolux.api_client.issue_registry.async_create_issue",
+        "custom_components.electrolux_custom.api_client.issue_registry.async_create_issue",
         fake_create_issue,
     )
 
@@ -79,7 +79,7 @@ class TestExecuteCommandWithErrorHandling:
     @pytest.mark.asyncio
     async def test_command_success(self):
         """Test successful command execution."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             execute_command_with_error_handling,
         )
 
@@ -101,7 +101,7 @@ class TestExecuteCommandWithErrorHandling:
     @pytest.mark.asyncio
     async def test_command_remote_control_disabled(self):
         """Test command fails with remote control disabled error."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             execute_command_with_error_handling,
         )
 
@@ -121,7 +121,7 @@ class TestExecuteCommandWithErrorHandling:
     @pytest.mark.asyncio
     async def test_command_appliance_disconnected(self):
         """Test command fails with appliance disconnected error."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             execute_command_with_error_handling,
         )
 
@@ -141,7 +141,7 @@ class TestExecuteCommandWithErrorHandling:
     @pytest.mark.asyncio
     async def test_command_authentication_error(self):
         """Test command fails with authentication error."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             AuthenticationError,
             execute_command_with_error_handling,
         )
@@ -471,45 +471,45 @@ class TestTimeConversions:
 
     def test_time_seconds_to_minutes_none(self):
         """Returns None when input is None."""
-        from custom_components.electrolux.util import time_seconds_to_minutes
+        from custom_components.electrolux_custom.util import time_seconds_to_minutes
 
         assert time_seconds_to_minutes(None) is None
 
     def test_time_seconds_to_minutes_sentinel(self):
         """Returns sentinel when input is sentinel."""
-        from custom_components.electrolux.const import TIME_INVALID_SENTINEL
-        from custom_components.electrolux.util import time_seconds_to_minutes
+        from custom_components.electrolux_custom.const import TIME_INVALID_SENTINEL
+        from custom_components.electrolux_custom.util import time_seconds_to_minutes
 
         assert time_seconds_to_minutes(TIME_INVALID_SENTINEL) == TIME_INVALID_SENTINEL
 
     def test_time_seconds_to_minutes_zero(self):
         """Converts 0 seconds to 0 minutes."""
-        from custom_components.electrolux.util import time_seconds_to_minutes
+        from custom_components.electrolux_custom.util import time_seconds_to_minutes
 
         assert time_seconds_to_minutes(0) == 0
 
     def test_time_seconds_to_minutes_typical(self):
         """Converts 3600 seconds to 60 minutes."""
-        from custom_components.electrolux.util import time_seconds_to_minutes
+        from custom_components.electrolux_custom.util import time_seconds_to_minutes
 
         assert time_seconds_to_minutes(3600) == 60
 
     def test_time_minutes_to_seconds_none(self):
         """Returns None when input is None."""
-        from custom_components.electrolux.util import time_minutes_to_seconds
+        from custom_components.electrolux_custom.util import time_minutes_to_seconds
 
         assert time_minutes_to_seconds(None) is None
 
     def test_time_minutes_to_seconds_sentinel(self):
         """Returns sentinel when input is sentinel."""
-        from custom_components.electrolux.const import TIME_INVALID_SENTINEL
-        from custom_components.electrolux.util import time_minutes_to_seconds
+        from custom_components.electrolux_custom.const import TIME_INVALID_SENTINEL
+        from custom_components.electrolux_custom.util import time_minutes_to_seconds
 
         assert time_minutes_to_seconds(TIME_INVALID_SENTINEL) == TIME_INVALID_SENTINEL
 
     def test_time_minutes_to_seconds_typical(self):
         """Converts 60 minutes to 3600 seconds."""
-        from custom_components.electrolux.util import time_minutes_to_seconds
+        from custom_components.electrolux_custom.util import time_minutes_to_seconds
 
         assert time_minutes_to_seconds(60) == 3600
 
@@ -518,28 +518,28 @@ class TestSanitizeNulString:
     """Tests for sanitize_nul_string (SO oTA3 fields, issue #211 diagnostics)."""
 
     def test_strips_trailing_nul(self):
-        from custom_components.electrolux.util import sanitize_nul_string
+        from custom_components.electrolux_custom.util import sanitize_nul_string
 
         assert sanitize_nul_string("S0005120103\x00") == "S0005120103"
 
     def test_all_nul_returns_none(self):
-        from custom_components.electrolux.util import sanitize_nul_string
+        from custom_components.electrolux_custom.util import sanitize_nul_string
 
         assert sanitize_nul_string("\x00\x00\x00\x00") is None
 
     def test_clean_string_untouched(self):
-        from custom_components.electrolux.util import sanitize_nul_string
+        from custom_components.electrolux_custom.util import sanitize_nul_string
 
         assert sanitize_nul_string("SUCCESS") == "SUCCESS"
 
     def test_non_string_passthrough(self):
-        from custom_components.electrolux.util import sanitize_nul_string
+        from custom_components.electrolux_custom.util import sanitize_nul_string
 
         assert sanitize_nul_string(None) is None
         assert sanitize_nul_string(42) == 42
 
     def test_whitespace_only_returns_none(self):
-        from custom_components.electrolux.util import sanitize_nul_string
+        from custom_components.electrolux_custom.util import sanitize_nul_string
 
         assert sanitize_nul_string("  ") is None
 
@@ -549,43 +549,43 @@ class TestTemperatureConversions:
 
     def test_celsius_to_fahrenheit_none(self):
         """Returns None for None input."""
-        from custom_components.electrolux.util import celsius_to_fahrenheit
+        from custom_components.electrolux_custom.util import celsius_to_fahrenheit
 
         assert celsius_to_fahrenheit(None) is None
 
     def test_celsius_to_fahrenheit_zero(self):
         """0°C = 32°F."""
-        from custom_components.electrolux.util import celsius_to_fahrenheit
+        from custom_components.electrolux_custom.util import celsius_to_fahrenheit
 
         assert celsius_to_fahrenheit(0) == 32.0
 
     def test_celsius_to_fahrenheit_hundred(self):
         """100°C = 212°F."""
-        from custom_components.electrolux.util import celsius_to_fahrenheit
+        from custom_components.electrolux_custom.util import celsius_to_fahrenheit
 
         assert celsius_to_fahrenheit(100) == 212.0
 
     def test_celsius_to_fahrenheit_body_temp(self):
         """37°C ≈ 98.6°F."""
-        from custom_components.electrolux.util import celsius_to_fahrenheit
+        from custom_components.electrolux_custom.util import celsius_to_fahrenheit
 
         assert celsius_to_fahrenheit(37) == 98.6
 
     def test_fahrenheit_to_celsius_none(self):
         """Returns None for None input."""
-        from custom_components.electrolux.util import fahrenheit_to_celsius
+        from custom_components.electrolux_custom.util import fahrenheit_to_celsius
 
         assert fahrenheit_to_celsius(None) is None
 
     def test_fahrenheit_to_celsius_freezing(self):
         """32°F = 0°C."""
-        from custom_components.electrolux.util import fahrenheit_to_celsius
+        from custom_components.electrolux_custom.util import fahrenheit_to_celsius
 
         assert fahrenheit_to_celsius(32) == 0.0
 
     def test_fahrenheit_to_celsius_boiling(self):
         """212°F = 100°C."""
-        from custom_components.electrolux.util import fahrenheit_to_celsius
+        from custom_components.electrolux_custom.util import fahrenheit_to_celsius
 
         assert fahrenheit_to_celsius(212) == 100.0
 
@@ -598,7 +598,7 @@ class TestParseErrorDetailForUserMessage:
 
     def _parse(self, detail, capability=None):
         """Call the private function directly (tested via import)."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             _parse_error_detail_for_user_message,
         )
 
@@ -681,26 +681,26 @@ class TestGetCapability:
 
     def test_returns_none_for_missing_key(self):
         """Returns None when key is not present."""
-        from custom_components.electrolux.util import get_capability
+        from custom_components.electrolux_custom.util import get_capability
 
         assert get_capability({}, "missing_key") is None
 
     def test_returns_scalar_value(self):
         """Returns scalar value directly."""
-        from custom_components.electrolux.util import get_capability
+        from custom_components.electrolux_custom.util import get_capability
 
         assert get_capability({"temp": 21.5}, "temp") == 21.5
 
     def test_returns_default_from_dict(self):
         """Returns 'default' value from nested dict capability."""
-        from custom_components.electrolux.util import get_capability
+        from custom_components.electrolux_custom.util import get_capability
 
         cap = {"mode": {"default": "COOL", "values": {"COOL": {}}}}
         assert get_capability(cap, "mode") == "COOL"
 
     def test_returns_none_for_dict_without_default(self):
         """Returns None when capability is a dict but has no 'default' key."""
-        from custom_components.electrolux.util import get_capability
+        from custom_components.electrolux_custom.util import get_capability
 
         cap = {"mode": {"values": {"COOL": {}}}}
         result = get_capability(cap, "mode")
@@ -776,7 +776,7 @@ class TestMapCommandError:
 
     def test_response_json_remote_control_disabled_error_code(self):
         """Method 1: Response JSON with REMOTE_CONTROL_DISABLED → remote control msg."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -786,7 +786,7 @@ class TestMapCommandError:
 
     def test_response_json_appliance_offline_error_code(self):
         """Method 1: Response JSON with APPLIANCE_OFFLINE → disconnected msg."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -796,7 +796,7 @@ class TestMapCommandError:
 
     def test_response_json_rate_limit_exceeded_error_code(self):
         """Method 1: RATE_LIMIT_EXCEEDED error code → rate limit msg."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -806,7 +806,7 @@ class TestMapCommandError:
 
     def test_response_json_command_validation_remote_control_detail(self):
         """Method 1: COMMAND_VALIDATION_ERROR + 'remote control' detail → remote control msg."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -821,7 +821,7 @@ class TestMapCommandError:
 
     def test_response_json_command_validation_with_pattern_detail(self):
         """Method 1: COMMAND_VALIDATION_ERROR + parseable detail → derived message."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -838,7 +838,7 @@ class TestMapCommandError:
 
     def test_response_json_command_validation_generic_detail(self):
         """Method 1: COMMAND_VALIDATION_ERROR + generic non-pattern detail → 'Command not accepted' msg."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -855,7 +855,7 @@ class TestMapCommandError:
         """Method 1: response has .text but no .json() → text branch (elif) executes."""
         import json
 
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -877,7 +877,7 @@ class TestMapCommandError:
         """Method 1: response.text (no json method) is parsed to get error code."""
         import json
 
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -887,7 +887,7 @@ class TestMapCommandError:
 
     def test_exception_with_error_data_attribute(self):
         """Method 1: exception.error_data dict provides error code."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -897,7 +897,7 @@ class TestMapCommandError:
 
     def test_exception_with_details_attribute(self):
         """Method 1: exception.details dict provides error code."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -907,7 +907,7 @@ class TestMapCommandError:
 
     def test_exception_string_with_embedded_json(self):
         """Method 1: JSON extracted from exception string via regex."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -918,7 +918,7 @@ class TestMapCommandError:
 
     def test_status_code_from_response_status_attr(self):
         """Method 1: status_code extracted from exception.response.status."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -940,7 +940,7 @@ class TestMapCommandError:
 
     def test_status_code_from_status_code_attribute(self):
         """Method 1: status_code extracted from exception.status_code when no .status."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -958,7 +958,7 @@ class TestMapCommandError:
 
     def test_type_mismatch_in_exception_string(self):
         """'type mismatch' in exception message → type_mismatch HA error."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -972,7 +972,7 @@ class TestMapCommandError:
 
     def test_http_403_returns_remote_control(self):
         """HTTP 403 → remote control disabled message."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -984,7 +984,7 @@ class TestMapCommandError:
 
     def test_http_429_returns_rate_limit(self):
         """HTTP 429 → too many commands message."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -996,7 +996,7 @@ class TestMapCommandError:
 
     def test_http_503_returns_disconnected(self):
         """HTTP 503 → appliance disconnected message."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1009,7 +1009,7 @@ class TestMapCommandError:
     @pytest.mark.parametrize("status", [500, 502, 504])
     def test_http_5xx_transient_returns_service_temporarily_unavailable(self, status):
         """HTTP 500/502/504 → 'service temporarily unavailable' translation key."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             DOMAIN,
             map_command_error_to_home_assistant_error,
         )
@@ -1032,7 +1032,7 @@ class TestMapCommandError:
     @pytest.mark.parametrize("status", [500, 502, 504])
     def test_http_5xx_transient_logs_at_warning_not_error(self, status):
         """HTTP 500/502/504 → logger.warning, never logger.error (transient fault)."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1052,7 +1052,7 @@ class TestMapCommandError:
 
     def test_http_406_plain_returns_command_not_accepted(self):
         """HTTP 406 without special detail → command not accepted."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1064,7 +1064,7 @@ class TestMapCommandError:
 
     def test_http_406_with_remote_control_detail(self):
         """HTTP 406 + error detail has 'remote control' → remote control msg."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1079,7 +1079,7 @@ class TestMapCommandError:
 
     def test_http_406_with_parseable_detail(self):
         """HTTP 406 + parseable detail pattern → derived message."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1096,7 +1096,7 @@ class TestMapCommandError:
 
     def test_http_406_with_generic_custom_detail(self):
         """HTTP 406 + non-pattern detail → 'Command not accepted: <detail>' msg."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1115,7 +1115,7 @@ class TestMapCommandError:
 
     def test_rate_limit_string_pattern(self):
         """Method 3: 'rate limit' substring → rate limit message."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1125,7 +1125,7 @@ class TestMapCommandError:
 
     def test_throttled_string_pattern(self):
         """Method 3: 'throttled' substring → rate limit message."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1135,7 +1135,7 @@ class TestMapCommandError:
 
     def test_command_validation_string_pattern(self):
         """Method 3: 'command validation' substring → command not accepted."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1145,7 +1145,7 @@ class TestMapCommandError:
 
     def test_not_acceptable_string_pattern(self):
         """Method 3: 'not acceptable' substring → command not accepted."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1155,7 +1155,7 @@ class TestMapCommandError:
 
     def test_generic_default_error(self):
         """No pattern match → generic 'Command failed' error."""
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1169,7 +1169,7 @@ class TestFormatCommandEdgeCases:
 
     def test_boolean_type_with_numeric_converts_via_bool(self):
         """Boolean capability with numeric value → bool() conversion (line 791)."""
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         cap = {"type": "boolean"}
         assert format_command_for_appliance(cap, "attr", 1) is True
@@ -1178,7 +1178,7 @@ class TestFormatCommandEdgeCases:
 
     def test_number_type_with_invalid_string_returns_original(self):
         """ValueError in numeric conversion → original value returned (lines 824-828)."""
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         cap = {"type": "number", "min": 0.0, "max": 100.0}
         result = format_command_for_appliance(cap, "targetTemperatureC", "not_a_number")
@@ -1186,7 +1186,7 @@ class TestFormatCommandEdgeCases:
 
     def test_number_type_step_without_min(self):
         """Number capability with step but no min → step_base=0 (inner step calc)."""
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         cap = {"type": "number", "step": 5.0}
         # 7 → step_base=0, steps=7/5=1.4 → round=1 → 0+5=5.0
@@ -1195,7 +1195,7 @@ class TestFormatCommandEdgeCases:
 
     def test_unknown_type_bool_returns_on_off_strings(self):
         """Capability with unknown type + bool value → 'ON'/'OFF' (lines 869-875)."""
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         cap = {"type": "custom_weird_type"}
         assert format_command_for_appliance(cap, "someAttr", True) == "ON"
@@ -1203,7 +1203,7 @@ class TestFormatCommandEdgeCases:
 
     def test_unknown_type_non_bool_returns_value_as_is(self):
         """Capability with unknown type + non-bool value → value unchanged (line 874)."""
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         cap = {"type": "custom_weird_type"}
         assert format_command_for_appliance(cap, "someAttr", "hello") == "hello"
@@ -1211,7 +1211,7 @@ class TestFormatCommandEdgeCases:
 
     def test_string_type_empty_values_returns_str(self):
         """String type with empty values dict → str(value)."""
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         cap = {"type": "string", "values": {}}
         assert format_command_for_appliance(cap, "attr", 42) == "42"
@@ -1223,7 +1223,7 @@ class TestFormatCommandEdgeCases:
         Regression test: Electrolux API returns HTTP 500 when a float (e.g. 3.0)
         is sent for an int-typed capability like Fanspeed.
         """
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         fanspeed_cap = {"type": "int", "min": 1, "max": 9, "step": 1}
         result = format_command_for_appliance(fanspeed_cap, "Fanspeed", 3)
@@ -1241,7 +1241,7 @@ class TestFormatCommandEdgeCases:
         Even if the attr name doesn't contain 'temperature', the type field alone
         is sufficient to trigger integer conversion.
         """
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         temp_cap = {"type": "temperature", "min": 1.0, "max": 7.0, "step": 1.0}
         result = format_command_for_appliance(temp_cap, "fridgeSetpoint", 4)
@@ -1255,7 +1255,7 @@ class TestFormatCommandEdgeCases:
         guard was unnecessary — no appliance sample has a fractional step, and even if
         it did, sending 2 instead of 2.0 is always safe.
         """
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         # Fractional step=0.5, but value is a whole number → must return int
         cap = {"type": "number", "min": 0.0, "max": 10.0, "step": 0.5}
@@ -1270,7 +1270,7 @@ class TestFormatCommandEdgeCases:
         format_command_for_appliance was converting 120 → 120.0 (float), causing
         HTTP 500. The fix detects integer steps and returns int instead of float.
         """
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         anti_crease_cap = {"type": "number", "min": 30, "max": 120, "step": 30}
         for val in [30, 60, 90, 120, 30.0, 60.0, 90.0, 120.0]:
@@ -1284,7 +1284,7 @@ class TestFormatCommandEdgeCases:
         Only a value that cannot be represented as int (i.e. 24.5 ≠ int(24.5)=24)
         escapes the int-return path. Whole numbers like 24.0 always become 24.
         """
-        from custom_components.electrolux.util import format_command_for_appliance
+        from custom_components.electrolux_custom.util import format_command_for_appliance
 
         temp_cap = {"type": "number", "min": 15.56, "max": 32.22, "step": 0.5}
         result = format_command_for_appliance(temp_cap, "targetTemperatureC", 24.5)
@@ -1300,7 +1300,7 @@ class TestUtilMissingCoverage:
         return MagicMock(spec=logging.Logger)
 
     def _map(self, ex, **kwargs):
-        from custom_components.electrolux.util import (
+        from custom_components.electrolux_custom.util import (
             map_command_error_to_home_assistant_error,
         )
 
@@ -1368,7 +1368,7 @@ class TestUtilMissingCoverage:
         ex = Exception("plain exception no special attrs")
 
         with patch(
-            "custom_components.electrolux.util.re.search",
+            "custom_components.electrolux_custom.util.re.search",
             side_effect=RuntimeError("forced error in re.search"),
         ):
             result = self._map(ex)
@@ -1407,7 +1407,7 @@ class TestUtilMissingCoverage:
         ex.error_data = {"error": "COMMAND_VALIDATION_ERROR", "detail": "some detail"}
 
         with patch(
-            "custom_components.electrolux.util._parse_error_detail_for_user_message",
+            "custom_components.electrolux_custom.util._parse_error_detail_for_user_message",
             side_effect=RuntimeError("forced parse error"),
         ):
             result = self._map(ex)
@@ -1432,7 +1432,7 @@ class TestUtilMissingCoverage:
         ex.error_data = {"detail": "some appliance-specific rejection"}
 
         with patch(
-            "custom_components.electrolux.util._parse_error_detail_for_user_message",
+            "custom_components.electrolux_custom.util._parse_error_detail_for_user_message",
             side_effect=RuntimeError("forced parse error"),
         ):
             result = self._map(ex)

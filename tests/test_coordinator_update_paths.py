@@ -9,7 +9,7 @@ import pytest
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.electrolux.coordinator import ElectroluxCoordinator
+from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 
 # ---------------------------------------------------------------------------
 # Fixtures (duplicated from test_coordinator_methods.py for isolation)
@@ -951,7 +951,7 @@ class TestStateRefreshSupersede:
         coordinator.api.get_appliance_state = AsyncMock(return_value={"properties": {"reported": {}}})
         coordinator.async_set_updated_data = MagicMock()
 
-        with patch("custom_components.electrolux.coordinator.STATE_CHANGE_REFRESH_DELAY", 0.05):
+        with patch("custom_components.electrolux_custom.coordinator.STATE_CHANGE_REFRESH_DELAY", 0.05):
             # 1. "Paused" SSE schedules task A
             coordinator._schedule_state_refresh("dw1")
             await asyncio.sleep(0.01)
@@ -981,7 +981,7 @@ class TestStateRefreshSupersede:
         coordinator.api.get_appliance_state = AsyncMock(return_value={"properties": {"reported": {}}})
         coordinator.async_set_updated_data = MagicMock()
 
-        with patch("custom_components.electrolux.coordinator.STATE_CHANGE_REFRESH_DELAY", 0.05):
+        with patch("custom_components.electrolux_custom.coordinator.STATE_CHANGE_REFRESH_DELAY", 0.05):
             coordinator._schedule_state_refresh("dw1")  # Paused
             await asyncio.sleep(0.01)
             coordinator._schedule_state_refresh("dw1")  # unlock -> cancels the first
@@ -1003,7 +1003,7 @@ class TestStateRefreshSupersede:
         coordinator.api.get_appliance_state = AsyncMock(return_value={"properties": {"reported": {}}})
         coordinator.async_set_updated_data = MagicMock()
 
-        with patch("custom_components.electrolux.coordinator.STATE_CHANGE_REFRESH_DELAY", 0.01):
+        with patch("custom_components.electrolux_custom.coordinator.STATE_CHANGE_REFRESH_DELAY", 0.01):
             coordinator._schedule_state_refresh("dw1")
             await asyncio.sleep(0.2)
 

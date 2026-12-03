@@ -1,17 +1,39 @@
 """Test the Electrolux integration setup."""
 
 import asyncio
+import importlib.util
+import json
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, valid_domain
 
-from custom_components.electrolux.const import DOMAIN, PLATFORMS
+from custom_components.electrolux_custom.const import DOMAIN, PLATFORMS
 
 
 def test_domain():
-    """Test that the domain is correct."""
-    assert DOMAIN == "electrolux"
+    """Test that the domain is valid and matches the manifest."""
+    manifest_path = Path(__file__).parent.parent / "custom_components" / "electrolux_custom" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    assert DOMAIN == "electrolux_custom"
+    assert manifest["domain"] == DOMAIN
+    assert valid_domain(DOMAIN)
+    assert not valid_domain("electrolux-custom")
+
+
+def test_domain_does_not_conflict_with_official_electrolux() -> None:
+    """The HA 2026.12 core integration and this custom integration are distinct."""
+    official_spec = importlib.util.find_spec("homeassistant.components.electrolux")
+    if official_spec is None or official_spec.origin is None:
+        pytest.skip("Official Electrolux integration is unavailable before HA 2026.12")
+
+    official_manifest_path = Path(official_spec.origin).with_name("manifest.json")
+    official_manifest = json.loads(official_manifest_path.read_text(encoding="utf-8"))
+
+    assert official_manifest["domain"] == "electrolux"
+    assert DOMAIN != official_manifest["domain"]
 
 
 def test_platforms_defined():
@@ -41,7 +63,7 @@ class TestValidateConfig:
         """Test that validation fails with missing API key."""
         from homeassistant.exceptions import ConfigEntryError
 
-        from custom_components.electrolux import _validate_config
+        from custom_components.electrolux_custom import _validate_config
 
         mock_entry = MagicMock()
         mock_entry.data = {}
@@ -51,7 +73,7 @@ class TestValidateConfig:
 
     def test_validate_config_with_api_key(self):
         """Test that validation passes with API key."""
-        from custom_components.electrolux import _validate_config
+        from custom_components.electrolux_custom import _validate_config
 
         mock_entry = MagicMock()
         mock_entry.data = {"api_key": "test_key"}
@@ -65,7 +87,7 @@ class TestMaskToken:
 
     def test_mask_token_normal(self):
         """Test masking of normal length token."""
-        from custom_components.electrolux import _mask_token
+        from custom_components.electrolux_custom import _mask_token
 
         token = "abcdefgh12345678"
         masked = _mask_token(token)
@@ -75,7 +97,7 @@ class TestMaskToken:
 
     def test_mask_token_short(self):
         """Test masking of short token."""
-        from custom_components.electrolux import _mask_token
+        from custom_components.electrolux_custom import _mask_token
 
         token = "short"
         masked = _mask_token(token)
@@ -83,7 +105,7 @@ class TestMaskToken:
 
     def test_mask_token_none(self):
         """Test masking of None token."""
-        from custom_components.electrolux import _mask_token
+        from custom_components.electrolux_custom import _mask_token
 
         masked = _mask_token(None)
         assert masked == "***"
@@ -95,7 +117,7 @@ class TestAsyncSetup:
     @pytest.mark.asyncio
     async def test_async_setup_returns_true(self):
         """Test that async_setup returns True (YAML not supported)."""
-        from custom_components.electrolux import async_setup
+        from custom_components.electrolux_custom import async_setup
 
         mock_hass = MagicMock(spec=HomeAssistant)
         result = await async_setup(mock_hass, {})
@@ -156,7 +178,7 @@ class TestAsyncSetupEntry:
         """Successful full setup returns True."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -171,11 +193,11 @@ class TestAsyncSetupEntry:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
         ):
@@ -194,7 +216,7 @@ class TestAsyncSetupEntry:
 
         from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -206,11 +228,11 @@ class TestAsyncSetupEntry:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
             pytest.raises(ConfigEntryNotReady),
@@ -224,7 +246,7 @@ class TestAsyncSetupEntry:
 
         from homeassistant.exceptions import ConfigEntryNotReady
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -236,11 +258,11 @@ class TestAsyncSetupEntry:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
             pytest.raises(ConfigEntryNotReady),
@@ -252,7 +274,7 @@ class TestAsyncSetupEntry:
         """Missing api_key raises ConfigEntryError before any network calls."""
         from homeassistant.exceptions import ConfigEntryError
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -273,7 +295,7 @@ class TestAsyncUnloadEntry:
         """async_unload_entry closes coordinator and unloads platforms."""
         from unittest.mock import AsyncMock
 
-        from custom_components.electrolux import async_unload_entry
+        from custom_components.electrolux_custom import async_unload_entry
 
         mock_hass = MagicMock()
         mock_hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
@@ -297,7 +319,7 @@ class TestAsyncUnloadEntry:
         """async_unload_entry cancels the SSE and timeToEnd watchdog tasks via close_websocket."""
         from unittest.mock import AsyncMock
 
-        from custom_components.electrolux import async_unload_entry
+        from custom_components.electrolux_custom import async_unload_entry
 
         mock_hass = MagicMock()
         mock_hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
@@ -341,7 +363,7 @@ class TestNoUpdateListener:
         Reauth/reconfigure use async_update_reload_and_abort, which HA reports
         as an error from 2026.12 when the entry has update listeners.
         """
-        import custom_components.electrolux as integration
+        import custom_components.electrolux_custom as integration
 
         assert not hasattr(integration, "update_listener")
 
@@ -356,7 +378,7 @@ class TestAsyncSetupEntryAdditional:
         import time
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -378,11 +400,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
         ):
@@ -397,7 +419,7 @@ class TestAsyncSetupEntryAdditional:
 
         from homeassistant.exceptions import ConfigEntryNotReady
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -409,11 +431,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
             pytest.raises(ConfigEntryNotReady),
@@ -426,7 +448,7 @@ class TestAsyncSetupEntryAdditional:
         import asyncio
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -443,11 +465,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
         ):
@@ -462,7 +484,7 @@ class TestAsyncSetupEntryAdditional:
 
         from homeassistant.exceptions import ConfigEntryNotReady
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -474,11 +496,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
             pytest.raises(ConfigEntryNotReady),
@@ -492,7 +514,7 @@ class TestAsyncSetupEntryAdditional:
 
         from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -504,11 +526,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
         ):
@@ -526,7 +548,7 @@ class TestAsyncSetupEntryAdditional:
         """Lines 236-247: cleanup_tasks() cancels listen_task and renew_task."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -545,11 +567,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
         ):
@@ -592,7 +614,7 @@ class TestAsyncSetupEntryAdditional:
         """
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -610,11 +632,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
         ):
@@ -634,7 +656,7 @@ class TestAsyncSetupEntryAdditional:
 
         from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -650,11 +672,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
         ):
@@ -678,7 +700,7 @@ class TestAsyncSetupEntryAdditional:
 
         from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -694,11 +716,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
         ):
@@ -719,7 +741,7 @@ class TestAsyncSetupEntryAdditional:
         """Lines 249-251: when async_create_task raises, exception re-raises."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.electrolux import async_setup_entry
+        from custom_components.electrolux_custom import async_setup_entry
 
         mock_hass = MagicMock()
         mock_hass.data = {}
@@ -738,11 +760,11 @@ class TestAsyncSetupEntryAdditional:
 
         with (
             patch(
-                "custom_components.electrolux.get_electrolux_session",
+                "custom_components.electrolux_custom.get_electrolux_session",
                 return_value=MagicMock(),
             ),
             patch(
-                "custom_components.electrolux.ElectroluxCoordinator",
+                "custom_components.electrolux_custom.ElectroluxCoordinator",
                 return_value=mock_coordinator,
             ),
             pytest.raises(RuntimeError, match="task creation failed"),
@@ -758,18 +780,18 @@ class TestAsyncReloadEntry:
         """Lines 334-336: async_reload_entry calls unload then setup."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.electrolux import async_reload_entry
+        from custom_components.electrolux_custom import async_reload_entry
 
         mock_hass = MagicMock()
         mock_entry = _make_mock_entry()
 
         with (
             patch(
-                "custom_components.electrolux.async_unload_entry",
+                "custom_components.electrolux_custom.async_unload_entry",
                 new_callable=AsyncMock,
             ) as mock_unload,
             patch(
-                "custom_components.electrolux.async_setup_entry",
+                "custom_components.electrolux_custom.async_setup_entry",
                 new_callable=AsyncMock,
             ) as mock_setup,
         ):

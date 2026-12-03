@@ -7,9 +7,9 @@ from homeassistant.components.number import NumberDeviceClass
 from homeassistant.const import EntityCategory, UnitOfTemperature
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.const import NUMBER, SELECT
-from custom_components.electrolux.number import ElectroluxNumber
-from custom_components.electrolux.select import ElectroluxSelect
+from custom_components.electrolux_custom.const import NUMBER, SELECT
+from custom_components.electrolux_custom.number import ElectroluxNumber
+from custom_components.electrolux_custom.select import ElectroluxSelect
 
 
 class TestEntityAvailabilityRules:

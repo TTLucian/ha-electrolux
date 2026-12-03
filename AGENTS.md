@@ -3,7 +3,7 @@
 ## Repository
 
 - Upstream: ``TTLucian/ha-electrolux``
-- Component path: ``custom_components/electrolux/`` (underscore, not the dashed form)
+- Component path: ``custom_components/electrolux_custom/`` (underscore, not the dashed form)
 
 ## Branching
 

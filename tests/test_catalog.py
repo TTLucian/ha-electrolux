@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from homeassistant.components.sensor import SensorDeviceClass
 
-from custom_components.electrolux.model import ElectroluxDevice
+from custom_components.electrolux_custom.model import ElectroluxDevice
 
 
 class TestCatalogCore:
@@ -21,7 +21,7 @@ class TestCatalogCore:
 
     def test_catalog_base_loads(self):
         """Catalog base loads without error and returns a non-empty dict."""
-        from custom_components.electrolux.catalog_core import CATALOG_BASE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BASE
 
         catalog = CATALOG_BASE()
         assert isinstance(catalog, dict)
@@ -29,7 +29,7 @@ class TestCatalogCore:
 
     def test_catalog_base_has_expected_keys(self):
         """Catalog base contains common entities present on all appliances."""
-        from custom_components.electrolux.catalog_core import CATALOG_BASE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BASE
 
         catalog = CATALOG_BASE()
         assert "applianceState" in catalog
@@ -40,7 +40,7 @@ class TestCatalogCore:
 
     def test_catalog_base_values_are_electrolux_devices(self):
         """All catalog base values are ElectroluxDevice instances."""
-        from custom_components.electrolux.catalog_core import CATALOG_BASE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BASE
 
         catalog = CATALOG_BASE()
         for key, value in catalog.items():
@@ -50,7 +50,7 @@ class TestCatalogCore:
 
     def test_catalog_by_type_loads(self):
         """Appliance-type-specific catalogs load correctly."""
-        from custom_components.electrolux.catalog_core import CATALOG_BY_TYPE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BY_TYPE
 
         catalog = CATALOG_BY_TYPE()
         assert isinstance(catalog, dict)
@@ -59,14 +59,14 @@ class TestCatalogCore:
 
     def test_catalog_model_loads(self):
         """Model-specific catalog function loads correctly."""
-        from custom_components.electrolux.catalog_core import CATALOG_MODEL
+        from custom_components.electrolux_custom.catalog_core import CATALOG_MODEL
 
         catalog = CATALOG_MODEL()
         assert isinstance(catalog, dict)
 
     def test_catalog_base_cached(self):
         """Catalog base returns the same dict on repeated calls (lru_cache)."""
-        from custom_components.electrolux.catalog_core import CATALOG_BASE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BASE
 
         c1 = CATALOG_BASE()
         c2 = CATALOG_BASE()
@@ -78,27 +78,27 @@ class TestCatalogOven:
 
     def test_catalog_oven_loads(self):
         """Oven catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_ov import CATALOG_OV
+        from custom_components.electrolux_custom.catalogs.catalog_ov import CATALOG_OV
 
         assert isinstance(CATALOG_OV, dict)
         assert len(CATALOG_OV) > 0
 
     def test_oven_entities_are_electrolux_devices(self):
         """All oven catalog values are ElectroluxDevice instances."""
-        from custom_components.electrolux.catalogs.catalog_ov import CATALOG_OV
+        from custom_components.electrolux_custom.catalogs.catalog_ov import CATALOG_OV
 
         for key, value in CATALOG_OV.items():
             assert isinstance(value, ElectroluxDevice), f"Oven catalog entry '{key}' is {type(value)}"
 
     def test_oven_has_temperature_entities(self):
         """Oven catalog has temperature entities."""
-        from custom_components.electrolux.catalogs.catalog_ov import CATALOG_OV
+        from custom_components.electrolux_custom.catalogs.catalog_ov import CATALOG_OV
 
         assert "targetTemperatureC" in CATALOG_OV or "displayTemperatureC" in CATALOG_OV
 
     def test_oven_has_execute_command(self):
         """Oven catalog has executeCommand entity."""
-        from custom_components.electrolux.catalogs.catalog_ov import CATALOG_OV
+        from custom_components.electrolux_custom.catalogs.catalog_ov import CATALOG_OV
 
         assert "executeCommand" in CATALOG_OV
 
@@ -108,14 +108,14 @@ class TestCatalogWasher:
 
     def test_catalog_washer_loads(self):
         """Washer catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_wm import CATALOG_WM
+        from custom_components.electrolux_custom.catalogs.catalog_wm import CATALOG_WM
 
         assert isinstance(CATALOG_WM, dict)
         assert len(CATALOG_WM) > 0
 
     def test_washer_entities_are_electrolux_devices(self):
         """All washer catalog values are ElectroluxDevice instances."""
-        from custom_components.electrolux.catalogs.catalog_wm import CATALOG_WM
+        from custom_components.electrolux_custom.catalogs.catalog_wm import CATALOG_WM
 
         for key, value in CATALOG_WM.items():
             assert isinstance(value, ElectroluxDevice), f"Washer catalog entry '{key}' is {type(value)}"
@@ -126,7 +126,7 @@ class TestCatalogWasherDryer:
 
     def test_catalog_washer_dryer_loads(self):
         """Washer-dryer catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_wd import (
+        from custom_components.electrolux_custom.catalogs.catalog_wd import (
             CATALOG_WD,
         )
 
@@ -139,7 +139,7 @@ class TestCatalogDryer:
 
     def test_catalog_dryer_loads(self):
         """Dryer catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_td import CATALOG_TD
+        from custom_components.electrolux_custom.catalogs.catalog_td import CATALOG_TD
 
         assert isinstance(CATALOG_TD, dict)
         assert len(CATALOG_TD) > 0
@@ -153,8 +153,8 @@ class TestCatalogDryer:
         """
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalog_core import CATALOG_BASE
-        from custom_components.electrolux.catalogs.catalog_td import CATALOG_TD
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BASE
+        from custom_components.electrolux_custom.catalogs.catalog_td import CATALOG_TD
 
         assert CATALOG_BASE()["endOfCycleSound"].entity_category == EntityCategory.CONFIG
         assert CATALOG_TD["endOfCycleSound"].entity_category == EntityCategory.CONFIG
@@ -165,7 +165,7 @@ class TestCatalogRefrigerator:
 
     def test_catalog_refrigerator_loads(self):
         """Refrigerator catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_cr import (
+        from custom_components.electrolux_custom.catalogs.catalog_cr import (
             CATALOG_CR,
         )
 
@@ -174,7 +174,7 @@ class TestCatalogRefrigerator:
 
     def test_refrigerator_has_temperature_entities(self):
         """Refrigerator catalog has temperature tracking entities."""
-        from custom_components.electrolux.catalogs.catalog_cr import (
+        from custom_components.electrolux_custom.catalogs.catalog_cr import (
             CATALOG_CR,
         )
 
@@ -183,7 +183,7 @@ class TestCatalogRefrigerator:
 
     def test_refrigerator_has_common_cr_entities(self):
         """Refrigerator catalog has useful common entities."""
-        from custom_components.electrolux.catalogs.catalog_cr import (
+        from custom_components.electrolux_custom.catalogs.catalog_cr import (
             CATALOG_CR,
         )
 
@@ -194,7 +194,7 @@ class TestCatalogRefrigerator:
         """CR catalog exposes the external child lock as a binary sensor."""
         from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 
-        from custom_components.electrolux.catalogs.catalog_cr import (
+        from custom_components.electrolux_custom.catalogs.catalog_cr import (
             CATALOG_CR,
         )
 
@@ -209,7 +209,7 @@ class TestCatalogPurifier:
 
     def test_catalog_purifier_loads(self):
         """Purifier catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_ap import CATALOG_AP
+        from custom_components.electrolux_custom.catalogs.catalog_ap import CATALOG_AP
 
         assert isinstance(CATALOG_AP, dict)
         assert len(CATALOG_AP) > 0
@@ -217,7 +217,7 @@ class TestCatalogPurifier:
     def test_purifier_has_fan_entity(self):
         """Purifier catalog has a fan platform entity in catalog_core."""
         # The fan entity is in core as Workmode/fan which references purifier catalog
-        from custom_components.electrolux.catalog_core import CATALOG_BY_TYPE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BY_TYPE
 
         catalog = CATALOG_BY_TYPE()
         # Muju maps to purifier catalog
@@ -229,7 +229,7 @@ class TestCatalogDehumidifier:
 
     def test_catalog_dehumidifier_loads(self):
         """Dehumidifier catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_dh import CATALOG_DH
+        from custom_components.electrolux_custom.catalogs.catalog_dh import CATALOG_DH
 
         assert isinstance(CATALOG_DH, dict)
         assert len(CATALOG_DH) > 0
@@ -240,7 +240,7 @@ class TestCatalogDehumidifier:
         from homeassistant.components.switch.const import SwitchDeviceClass
         from homeassistant.const import EntityCategory, Platform, UnitOfTime
 
-        from custom_components.electrolux.catalogs.catalog_dh import CATALOG_DH
+        from custom_components.electrolux_custom.catalogs.catalog_dh import CATALOG_DH
 
         assert CATALOG_DH["cleanAirMode"].device_class == SwitchDeviceClass.SWITCH
         assert CATALOG_DH["cleanAirMode"].friendly_name == "Clean Air Mode"
@@ -291,14 +291,14 @@ class TestCatalogRobotVacuum:
 
     def test_catalog_robot_vacuum_loads(self):
         """Robot vacuum catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
         assert isinstance(CATALOG_RVC, dict)
         assert len(CATALOG_RVC) > 0
 
     def test_cybele_appliance_type_maps_to_rvc_catalog(self):
         """Cybele appliance type should use the robot vacuum catalog."""
-        from custom_components.electrolux.catalog_core import CATALOG_BY_TYPE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BY_TYPE
 
         catalog = CATALOG_BY_TYPE()
         assert "Cybele" in catalog
@@ -310,7 +310,7 @@ class TestCatalogRobotVacuum:
 
     def test_vacuum_mode_supports_cybele_values(self):
         """Robot vacuum catalog supports Cybele vacuumMode values."""
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
         values = CATALOG_RVC["vacuumMode"].capability_info["values"]
         assert "max" in values
@@ -318,7 +318,7 @@ class TestCatalogRobotVacuum:
 
     def test_dustbin_status_is_exposed_as_sensor(self):
         """Robot vacuum catalog exposes dustbinStatus as a sensor enum."""
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
         dustbin = CATALOG_RVC["dustbinStatus"]
         assert dustbin.capability_info["type"] == "string"
@@ -327,7 +327,7 @@ class TestCatalogRobotVacuum:
 
     def test_purei9_power_mode_uses_numeric_range(self):
         """PUREi9 powerMode matches the integer capability reported by samples."""
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
         power_mode = CATALOG_RVC["powerMode"].capability_info
         assert power_mode["type"] == "int"
@@ -341,8 +341,8 @@ class TestCatalogRobotVacuum:
         """
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         scalar_keys = [
             "persistentMapsCreated/mapId",
@@ -360,8 +360,8 @@ class TestCatalogRobotVacuum:
 
     def test_rvc_robot_pose_reliable_is_binary_sensor(self):
         """robotPoseReliable is a binary sensor via entity_platform (#130)."""
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
-        from custom_components.electrolux.const import BINARY_SENSOR
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.const import BINARY_SENSOR
 
         entry = CATALOG_RVC["mapData/robotPoseReliable"]
         assert entry.entity_platform == BINARY_SENSOR
@@ -374,8 +374,8 @@ class TestCatalogRobotVacuum:
         """
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         for key in ("mapData/mapMatch/zones", "cleaningSession/zoneStatus"):
             assert key in CATALOG_RVC, f"missing {key}"
@@ -388,8 +388,8 @@ class TestCatalogRobotVacuum:
         """Gordias 700series diagnostic sensors are in the catalog (#159)."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         expected_keys = {
             "dockType": ("mdi:ev-station", SensorDeviceClass.ENUM),
@@ -408,7 +408,7 @@ class TestCatalogRobotVacuum:
 
     def test_700series_maps_to_rvc_catalog(self):
         """700series appliance type should use the robot vacuum catalog."""
-        from custom_components.electrolux.catalog_core import CATALOG_BY_TYPE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BY_TYPE
 
         catalog = CATALOG_BY_TYPE()
         assert "700series" in catalog
@@ -421,7 +421,7 @@ class TestCatalogDishwasher:
 
     def test_catalog_dishwasher_loads(self):
         """Dishwasher catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         assert isinstance(CATALOG_DW, dict)
         assert len(CATALOG_DW) > 0
@@ -430,7 +430,7 @@ class TestCatalogDishwasher:
         """The live dishwasher alert codes are represented as binary sensors."""
         from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         for code in ("DISH_ALARM_RINSE_AID_LOW", "DISH_ALARM_SALT_MISSING"):
             entry = CATALOG_DW[f"alerts/{code}"]
@@ -450,7 +450,7 @@ class TestCatalogDishwasher:
             is True
         )
         """Dishwasher catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         assert isinstance(CATALOG_DW, dict)
         assert len(CATALOG_DW) > 0
@@ -460,7 +460,7 @@ class TestCatalogDishwasher:
         from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         # Keys must match the reported-state paths the appliance actually sends
         # (applianceCareAndMaintenance0/1/occured and /1/threshold), not the
@@ -472,7 +472,7 @@ class TestCatalogDishwasher:
 
     def test_rinse_aid_level_does_not_hardcode_model_specific_limits(self):
         """Rinse aid level should use appliance capability limits, not stale catalog values."""
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         capability_info = CATALOG_DW["rinseAidLevel"].capability_info
 
@@ -485,7 +485,7 @@ class TestCatalogDishwasher:
         """Dishwasher ecoMode is read-only in samples, so it should not be modeled as a switch."""
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         entry = CATALOG_DW["miscellaneousState/ecoMode"]
 
@@ -499,7 +499,7 @@ class TestCatalogDishwasher:
         from homeassistant.components.number import NumberDeviceClass
         from homeassistant.const import UnitOfTime
 
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         entry = CATALOG_DW["startTime"]
         assert entry.device_class == NumberDeviceClass.DURATION
@@ -512,7 +512,7 @@ class TestCatalogDishwasher:
         from homeassistant.components.switch.const import SwitchDeviceClass
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalog_core import CATALOG_BASE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BASE
 
         entry = CATALOG_BASE()["networkInterfaceAlwaysOn"]
         assert entry.device_class == SwitchDeviceClass.SWITCH
@@ -522,13 +522,13 @@ class TestCatalogDishwasher:
         """Manual synchronization is an integration maintenance action."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalog_core import CATALOG_BASE
+        from custom_components.electrolux_custom.catalog_core import CATALOG_BASE
 
         assert CATALOG_BASE()["manualSync"].entity_category == EntityCategory.DIAGNOSTIC
 
     def test_dishwasher_scores_expose_the_documented_bounded_scale(self):
         """Scores use a visible 0–7 suffix without a physical measurement class."""
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         for key in (
             "userSelections/energyScore",
@@ -548,7 +548,7 @@ class TestCatalogDishwasher:
         """DW reported-only UI state fields should fall back to read-only entities."""
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         assert CATALOG_DW["displayLight"].reported_only_entity_platform == Platform.SENSOR
         assert CATALOG_DW["displayOnFloor"].reported_only_entity_platform == Platform.SENSOR
@@ -556,7 +556,7 @@ class TestCatalogDishwasher:
 
     def test_purea9_has_rssi_and_filter_rfid_diagnostics(self):
         """PUREA9 should expose RSSI and FilterRFID as diagnostics."""
-        from custom_components.electrolux.catalogs.catalog_ap import CATALOG_AP
+        from custom_components.electrolux_custom.catalogs.catalog_ap import CATALOG_AP
 
         assert "RSSI" in CATALOG_AP
         assert "FilterRFID" in CATALOG_AP
@@ -567,7 +567,7 @@ class TestCatalogAirConditioner:
 
     def test_catalog_air_conditioner_loads(self):
         """Air conditioner catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_ac import (
+        from custom_components.electrolux_custom.catalogs.catalog_ac import (
             CATALOG_AC,
         )
 
@@ -576,7 +576,7 @@ class TestCatalogAirConditioner:
 
     def test_air_conditioner_has_mode(self):
         """Air conditioner catalog has mode control entity."""
-        from custom_components.electrolux.catalogs.catalog_ac import (
+        from custom_components.electrolux_custom.catalogs.catalog_ac import (
             CATALOG_AC,
         )
 
@@ -586,7 +586,7 @@ class TestCatalogAirConditioner:
         """startTime/stopTime use seconds (max=86400, step=1800), not minutes."""
         from homeassistant.const import UnitOfTime
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         for key in ("startTime", "stopTime"):
             entry = CATALOG_AC[key]
@@ -597,7 +597,7 @@ class TestCatalogAirConditioner:
 
     def test_fan_speed_setting_includes_quiet(self):
         """fanSpeedSetting accepts QUIET (Bogong device supports it)."""
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         values = CATALOG_AC["fanSpeedSetting"].capability_info["values"]
         for v in ("AUTO", "QUIET", "LOW", "MIDDLE", "HIGH"):
@@ -605,7 +605,7 @@ class TestCatalogAirConditioner:
 
     def test_fan_speed_state_includes_quiet(self):
         """fanSpeedState reports QUIET (Bogong device reports it)."""
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         values = CATALOG_AC["fanSpeedState"].capability_info["values"]
         for v in ("QUIET", "LOW", "MIDDLE", "HIGH"):
@@ -615,7 +615,7 @@ class TestCatalogAirConditioner:
         """filterReset/hepaFilterReset pin BUTTON explicitly, not via inference."""
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         for key in ("filterReset", "hepaFilterReset"):
             assert CATALOG_AC[key].entity_platform == Platform.BUTTON
@@ -624,7 +624,7 @@ class TestCatalogAirConditioner:
         """New switch entities exist with correct device_class and icon."""
         from homeassistant.components.switch.const import SwitchDeviceClass
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         expected = {
             "turboFunction": "mdi:fan-plus",
@@ -642,7 +642,7 @@ class TestCatalogAirConditioner:
 
     def test_temperature_representation_select(self):
         """temperatureRepresentation select with CELSIUS/FAHRENHEIT."""
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         entry = CATALOG_AC["temperatureRepresentation"]
         values = entry.capability_info["values"]
@@ -654,7 +654,7 @@ class TestCatalogAirConditioner:
         """VmNo_NIU diagnostic string sensor disabled by default."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         entry = CATALOG_AC["VmNo_NIU"]
         assert entry.entity_category == EntityCategory.DIAGNOSTIC
@@ -665,7 +665,7 @@ class TestCatalogAirConditioner:
         """VmNo_MCU diagnostic string sensor disabled by default."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         entry = CATALOG_AC["VmNo_MCU"]
         assert entry.entity_category == EntityCategory.DIAGNOSTIC
@@ -676,7 +676,7 @@ class TestCatalogAirConditioner:
         """schedulerSession and schedulerMode binary sensors with ON/OFF values."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         for key in ("schedulerSession", "schedulerMode"):
             entry = CATALOG_AC[key]
@@ -688,7 +688,7 @@ class TestCatalogAirConditioner:
 
     def test_compressor_state_reported(self):
         """compressorState binary sensor has on/off values."""
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         entry = CATALOG_AC["compressorState"]
         values = entry.capability_info["values"]
@@ -702,7 +702,7 @@ class TestCatalogAirConditioner:
         from homeassistant.components.sensor import SensorDeviceClass
         from homeassistant.const import EntityCategory, UnitOfTime
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         runtime_keys = {
             "totalRuntime": "mdi:timer",
@@ -722,7 +722,7 @@ class TestCatalogAirConditioner:
         from homeassistant.components.sensor import SensorDeviceClass
         from homeassistant.const import EntityCategory, UnitOfTemperature
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         entry = CATALOG_AC["mainUnitTemp"]
         assert entry.device_class == SensorDeviceClass.TEMPERATURE
@@ -735,7 +735,7 @@ class TestCatalogAirConditioner:
         """logE/logW integer count sensors."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         for key, icon in (("logE", "mdi:alert-circle"), ("logW", "mdi:alert")):
             entry = CATALOG_AC[key]
@@ -747,7 +747,7 @@ class TestCatalogAirConditioner:
         """demandResponseAu string diagnostic sensor."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         entry = CATALOG_AC["demandResponseAu"]
         assert entry.entity_icon == "mdi:transmission-tower"
@@ -760,7 +760,7 @@ class TestCatalogStructuredOven:
 
     def test_catalog_structured_oven_loads(self):
         """Structured oven catalog loads without error."""
-        from custom_components.electrolux.catalogs.catalog_so import CATALOG_SO
+        from custom_components.electrolux_custom.catalogs.catalog_so import CATALOG_SO
 
         assert isinstance(CATALOG_SO, dict)
         assert len(CATALOG_SO) > 0
@@ -770,7 +770,7 @@ class TestCatalogStructuredOven:
         from homeassistant.components.number import NumberDeviceClass
         from homeassistant.const import UnitOfPower
 
-        from custom_components.electrolux.catalogs.catalog_so import CATALOG_SO
+        from custom_components.electrolux_custom.catalogs.catalog_so import CATALOG_SO
 
         entry = CATALOG_SO["upperOven/targetMicrowavePower"]
         assert entry.capability_info["access"] == "readwrite"
@@ -783,7 +783,7 @@ class TestCatalogStructuredOven:
         """OTA3 reported-only fields exist as disabled diagnostic sensors."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_so import CATALOG_SO
+        from custom_components.electrolux_custom.catalogs.catalog_so import CATALOG_SO
 
         for key in ("oTA3CurrentVersion", "oTA3TargetVersion", "oTA3State", "oTA3LastResult"):
             entry = CATALOG_SO[key]
@@ -793,7 +793,7 @@ class TestCatalogStructuredOven:
 
     def test_message_queue_sync_entries(self):
         """messageQueueSync diagnostics beyond activeMessageIndex exist."""
-        from custom_components.electrolux.catalogs.catalog_so import CATALOG_SO
+        from custom_components.electrolux_custom.catalogs.catalog_so import CATALOG_SO
 
         behaviour = CATALOG_SO["messageQueueSync/messageBehaviour"]
         assert set(behaviour.capability_info["values"]) == {
@@ -817,14 +817,14 @@ class TestCatalogHood:
 
     def test_catalog_hood_loads(self):
         """Hood catalog loads without error and is non-empty."""
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         assert isinstance(CATALOG_HD, dict)
         assert len(CATALOG_HD) > 0
 
     def test_hood_fan_level_values_verified(self):
         """hoodFanLevel offers the real value set of HD-942051563_00."""
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         values = CATALOG_HD["hoodFanLevel"].capability_info["values"]
         assert set(values) == {"OFF", "BREEZE", "STEP_1", "STEP_2", "STEP_3", "BOOST", "BOOST_2"}
@@ -833,7 +833,7 @@ class TestCatalogHood:
         """lightColorTemperature is 0-100 %, not Kelvin."""
         from homeassistant.const import PERCENTAGE
 
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         entry = CATALOG_HD["lightColorTemperature"]
         cap = entry.capability_info
@@ -846,7 +846,7 @@ class TestCatalogHood:
         """lightIntensity has no bogus device class and a 0-100 range."""
         from homeassistant.const import PERCENTAGE
 
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         entry = CATALOG_HD["lightIntensity"]
         assert entry.device_class is None
@@ -855,7 +855,7 @@ class TestCatalogHood:
 
     def test_auto_switch_off_event_is_boolean_binary_sensor(self):
         """hoodAutoSwitchOffEvent is boolean (was wrongly an active/inactive string)."""
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         entry = CATALOG_HD["hoodAutoSwitchOffEvent"]
         assert entry.capability_info["type"] == "boolean"
@@ -864,7 +864,7 @@ class TestCatalogHood:
 
     def test_sound_volume_is_reported_only(self):
         """soundVolume has no capability on this hood: reported-only sensor."""
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         entry = CATALOG_HD["soundVolume"]
         assert entry.capability_info["access"] == "read"
@@ -874,7 +874,7 @@ class TestCatalogHood:
         """Filter timers are believed to be minutes, displayed as hours."""
         from homeassistant.const import EntityCategory, UnitOfTime
 
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         for key in ("hoodCharcFilterTimer", "hoodGreaseFilterTimer", "tvocFilterTime"):
             entry = CATALOG_HD[key]
@@ -884,7 +884,7 @@ class TestCatalogHood:
 
     def test_filter_indications_present(self):
         """Filter indication entities exist and are resettable (readwrite)."""
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         charc = CATALOG_HD["hoodFilterCharcIndication"]
         assert charc.capability_info["access"] == "readwrite"
@@ -896,7 +896,7 @@ class TestCatalogHood:
 
     def test_target_duration_range_verified(self):
         """targetDuration matches the advertised 0-36000 s / step 60 range."""
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         cap = CATALOG_HD["targetDuration"].capability_info
         assert cap["min"] == 0
@@ -906,15 +906,15 @@ class TestCatalogHood:
 
     def test_unverified_entries_removed(self):
         """Entries with no evidence on any known HD diagnostic are gone."""
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
 
         assert "applianceMode" not in CATALOG_HD
         assert "drawerStatus" not in CATALOG_HD
 
     def test_all_entries_are_electrolux_devices(self):
         """Every hood catalog value is an ElectroluxDevice."""
-        from custom_components.electrolux.catalogs.catalog_hd import CATALOG_HD
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.catalogs.catalog_hd import CATALOG_HD
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         for key, value in CATALOG_HD.items():
             assert isinstance(value, ElectroluxDevice), f"{key} is {type(value)}"
@@ -927,7 +927,7 @@ class TestCatalogUtils:
         """create_diagnostic_string_entity returns an ElectroluxDevice."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalog_utils import (
+        from custom_components.electrolux_custom.catalog_utils import (
             create_diagnostic_string_entity,
         )
 
@@ -943,7 +943,7 @@ class TestCatalogUtils:
         """create_config_entity returns an ElectroluxDevice with CONFIG category."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalog_utils import create_config_entity
+        from custom_components.electrolux_custom.catalog_utils import create_config_entity
 
         result = create_config_entity(
             capability_info={"access": "readwrite", "type": "string"},
@@ -955,7 +955,7 @@ class TestCatalogUtils:
 
     def test_create_diagnostic_string_entity_with_icon(self):
         """create_diagnostic_string_entity accepts custom icon."""
-        from custom_components.electrolux.catalog_utils import (
+        from custom_components.electrolux_custom.catalog_utils import (
             create_diagnostic_string_entity,
         )
 
@@ -968,7 +968,7 @@ class TestCatalogUtils:
 
     def test_create_diagnostic_string_entity_disabled_default(self):
         """create_diagnostic_string_entity accepts entity_registry_enabled_default."""
-        from custom_components.electrolux.catalog_utils import (
+        from custom_components.electrolux_custom.catalog_utils import (
             create_diagnostic_string_entity,
         )
 
@@ -985,13 +985,13 @@ class TestExecuteCommandStates:
 
     def test_module_imports(self):
         """Module imports without error."""
-        from custom_components.electrolux import execute_command_states
+        from custom_components.electrolux_custom import execute_command_states
 
         assert execute_command_states is not None
 
     def test_module_has_expected_attributes(self):
         """Module exports expected state constants or mappings."""
-        from custom_components.electrolux import execute_command_states as ecs
+        from custom_components.electrolux_custom import execute_command_states as ecs
 
         # Should have something accessible - either a dict, list, or constants
         attrs = [a for a in dir(ecs) if not a.startswith("_")]
@@ -1003,14 +1003,14 @@ class TestCatalogCoreLazyHelpers:
 
     def test_get_catalog_model_lazy_returns_dict(self):
         """_get_catalog_model_lazy returns catalog model dict."""
-        from custom_components.electrolux.catalog_core import _get_catalog_model_lazy
+        from custom_components.electrolux_custom.catalog_core import _get_catalog_model_lazy
 
         result = _get_catalog_model_lazy()
         assert isinstance(result, dict)
 
     def test_get_catalog_by_type_lazy_returns_dict(self):
         """_get_catalog_by_type_lazy returns appliance type catalog dict."""
-        from custom_components.electrolux.catalog_core import _get_catalog_by_type_lazy
+        from custom_components.electrolux_custom.catalog_core import _get_catalog_by_type_lazy
 
         result = _get_catalog_by_type_lazy()
         assert isinstance(result, dict)
@@ -1018,7 +1018,7 @@ class TestCatalogCoreLazyHelpers:
 
     def test_get_catalog_base_lazy_returns_dict(self):
         """_get_catalog_base_lazy returns base catalog dict."""
-        from custom_components.electrolux.catalog_core import _get_catalog_base_lazy
+        from custom_components.electrolux_custom.catalog_core import _get_catalog_base_lazy
 
         result = _get_catalog_base_lazy()
         assert isinstance(result, dict)
@@ -1030,10 +1030,10 @@ class TestCatalogUtilsFactories:
 
     def test_create_diagnostic_number_entity_defaults(self):
         """create_diagnostic_number_entity returns ElectroluxDevice with correct defaults."""
-        from custom_components.electrolux.catalog_utils import (
+        from custom_components.electrolux_custom.catalog_utils import (
             create_diagnostic_number_entity,
         )
-        from custom_components.electrolux.const import ENTITY_CATEGORY_DIAGNOSTIC
+        from custom_components.electrolux_custom.const import ENTITY_CATEGORY_DIAGNOSTIC
 
         result = create_diagnostic_number_entity(
             capability_info={"access": "read", "type": "number"},
@@ -1045,7 +1045,7 @@ class TestCatalogUtilsFactories:
 
     def test_create_diagnostic_number_entity_with_unit(self):
         """create_diagnostic_number_entity stores unit correctly."""
-        from custom_components.electrolux.catalog_utils import (
+        from custom_components.electrolux_custom.catalog_utils import (
             create_diagnostic_number_entity,
         )
 
@@ -1058,7 +1058,7 @@ class TestCatalogUtilsFactories:
 
     def test_create_hidden_entity_is_not_shown_by_default(self):
         """create_hidden_entity returns entity disabled by default (entity_category=None)."""
-        from custom_components.electrolux.catalog_utils import create_hidden_entity
+        from custom_components.electrolux_custom.catalog_utils import create_hidden_entity
 
         result = create_hidden_entity(
             capability_info={"access": "read", "type": "string"},
@@ -1070,7 +1070,7 @@ class TestCatalogUtilsFactories:
 
     def test_create_hidden_entity_custom_icon(self):
         """create_hidden_entity accepts custom icon."""
-        from custom_components.electrolux.catalog_utils import create_hidden_entity
+        from custom_components.electrolux_custom.catalog_utils import create_hidden_entity
 
         result = create_hidden_entity(
             capability_info={"access": "read", "type": "string"},
@@ -1086,8 +1086,8 @@ class TestRvcUsableControls:
     def test_water_pump_rate_is_writable_not_diagnostic(self):
         """Gordias declares waterPumpRate as readwrite, so it must be a control."""
 
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         entry = CATALOG_RVC["waterPumpRate"]
         assert isinstance(entry, ElectroluxDevice)
@@ -1097,8 +1097,8 @@ class TestRvcUsableControls:
 
     def test_mop_installed_is_visible_without_diagnostics(self):
         """Mop attachment is needed to set up mopping, so it is not diagnostic."""
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         entry = CATALOG_RVC["mopInstalled"]
         assert isinstance(entry, ElectroluxDevice)
@@ -1108,7 +1108,7 @@ class TestRvcUsableControls:
 
     def test_vacuum_mode_declares_no_unreported_values(self):
         """'max' is Cybele-only; the catalog must not invent a mode for Gordias."""
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
         values = set(CATALOG_RVC["vacuumMode"].capability_info["values"])
         assert {"quiet", "energySaving", "standard", "powerful"} <= values
@@ -1127,14 +1127,14 @@ class TestNoUnverifiedPowerEnergyKeys:
     """
 
     def test_ac_catalog_declares_no_power_or_energy_consumption(self):
-        from custom_components.electrolux.catalogs.catalog_ac import CATALOG_AC
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
 
         assert "powerConsumption" not in CATALOG_AC
         assert "energyConsumption" not in CATALOG_AC
 
     def test_no_catalog_invents_a_consumption_key(self):
         """Belt and braces: no catalog may declare an energy-total capability."""
-        from custom_components.electrolux.catalog_core import _get_catalog_by_type
+        from custom_components.electrolux_custom.catalog_core import _get_catalog_by_type
 
         offenders = [
             f"{appliance_type}.{key}"
@@ -1166,7 +1166,7 @@ class TestHobEntityQuality:
         """It is a status the hood reports, not something the user controls."""
         from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 
-        from custom_components.electrolux.catalogs.catalog_hb import CATALOG_HB
+        from custom_components.electrolux_custom.catalogs.catalog_hb import CATALOG_HB
 
         entry = CATALOG_HB["hobHood/hoodFilterCharcIndication"]
 
@@ -1180,7 +1180,7 @@ class TestHobEntityQuality:
         """A platform that invites a press and silently does nothing."""
         from homeassistant.components.switch.const import SwitchDeviceClass
 
-        from custom_components.electrolux.catalogs.catalog_hb import CATALOG_HB
+        from custom_components.electrolux_custom.catalogs.catalog_hb import CATALOG_HB
 
         offenders = [
             key
@@ -1198,7 +1198,7 @@ class TestHobEntityQuality:
         renamed, not switched off. If a future change really needs a hob entity
         off by default, it has to say why in this test rather than sneak in.
         """
-        from custom_components.electrolux.catalogs.catalog_hb import CATALOG_HB
+        from custom_components.electrolux_custom.catalogs.catalog_hb import CATALOG_HB
 
         offenders = [key for key, entry in CATALOG_HB.items() if not entry.entity_registry_enabled_default]
         assert offenders == [], f"{offenders} would be hidden; #276 is fixed by renaming, not disabling"
@@ -1226,7 +1226,7 @@ class TestHobEntityQuality:
 
         repo = Path(__file__).resolve().parent.parent
         for filename in ("strings.json", "translations/en.json"):
-            data = json.loads((repo / "custom_components/electrolux" / filename).read_text(encoding="utf-8"))
+            data = json.loads((repo / "custom_components/electrolux_custom" / filename).read_text(encoding="utf-8"))
             name = data["entity"]["sensor"][translation_key]["name"]
             assert name == expected, f"{filename}: entity.sensor.{translation_key} is {name!r}, expected {expected!r}"
 
@@ -1257,7 +1257,7 @@ class TestDryerEntityNames:
 
         repo = Path(__file__).resolve().parent.parent
         for filename in ("strings.json", "translations/en.json"):
-            data = json.loads((repo / "custom_components/electrolux" / filename).read_text(encoding="utf-8"))
+            data = json.loads((repo / "custom_components/electrolux_custom" / filename).read_text(encoding="utf-8"))
             name = data["entity"][platform][translation_key]["name"]
             assert name == expected, (
                 f"{filename}: entity.{platform}.{translation_key} is {name!r}, expected {expected!r}"
@@ -1272,7 +1272,7 @@ class TestDryerReportedOnlyFallbacks:
         from homeassistant.components.sensor import SensorDeviceClass
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.catalogs.catalog_td import CATALOG_TD
+        from custom_components.electrolux_custom.catalogs.catalog_td import CATALOG_TD
 
         for key in ("language", "userSelections/steamValue"):
             assert CATALOG_TD[key].reported_only_entity_platform == Platform.SENSOR
@@ -1319,7 +1319,7 @@ class TestWasherReportedOnlyFallbacks:
         from homeassistant.components.sensor import SensorDeviceClass
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.catalogs.catalog_wm import CATALOG_WM
+        from custom_components.electrolux_custom.catalogs.catalog_wm import CATALOG_WM
 
         for key in self.ENUM_KEYS:
             assert CATALOG_WM[key].reported_only_entity_platform == Platform.SENSOR
@@ -1352,5 +1352,5 @@ class TestWasherReportedOnlyFallbacks:
 
         repo = Path(__file__).resolve().parent.parent
         for filename in ("strings.json", "translations/en.json", "translations/it.json"):
-            data = json.loads((repo / "custom_components/electrolux" / filename).read_text(encoding="utf-8"))
+            data = json.loads((repo / "custom_components/electrolux_custom" / filename).read_text(encoding="utf-8"))
             assert data["entity"][platform][translation_key]["name"], f"{filename}: entity.{platform}.{translation_key}"
