@@ -30,7 +30,7 @@ Features:
 """
 
 import logging
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.components.fan import FanEntity
 from homeassistant.components.fan.const import FanEntityFeature
@@ -537,6 +537,12 @@ class ElectroluxFan(ElectroluxEntity, FanEntity):
             and "reported" in self.appliance_status["properties"]
         ):
             reported = self.appliance_status["properties"]["reported"]
+            cast(ElectroluxCoordinator, self.coordinator)._record_commanded_value(
+                self.pnc_id,
+                "Workmode",
+                reported.get("Workmode"),
+                mode,
+            )
             reported["Workmode"] = mode
             self._reported_state_cache["Workmode"] = mode
             if self.entity_id:
@@ -551,6 +557,12 @@ class ElectroluxFan(ElectroluxEntity, FanEntity):
             and "reported" in self.appliance_status["properties"]
         ):
             reported = self.appliance_status["properties"]["reported"]
+            cast(ElectroluxCoordinator, self.coordinator)._record_commanded_value(
+                self.pnc_id,
+                "Fanspeed",
+                reported.get("Fanspeed"),
+                speed,
+            )
             reported["Fanspeed"] = speed
             self._reported_state_cache["Fanspeed"] = speed
             if self.entity_id:

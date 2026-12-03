@@ -433,6 +433,14 @@ class ElectroluxEntity(CoordinatorEntity):
             and "reported" in self.appliance_status["properties"]
         ):
             reported = self.appliance_status["properties"]["reported"]
+            command_path = f"{self.entity_source}/{attr}" if self.entity_source else attr
+            previous_value = self.get_state_attr(command_path)
+            cast(ElectroluxCoordinator, self.coordinator)._record_commanded_value(
+                self.pnc_id,
+                command_path,
+                previous_value,
+                value,
+            )
 
             if self.entity_source:
                 if "/" in self.entity_source:

@@ -285,6 +285,53 @@ class TestCommandedSelectionOrdering:
         assert appliance.reported_state["userSelections"]["programUID"] == "DELICATES"
 
 
+class TestCommandedTopLevelOrdering:
+    def test_workmode_survives_stale_rest_without_sse_confirmation(self):
+        coord, clock = _make_coordinator()
+        appliance = _make_appliance({"Workmode": "Manual", "Fanspeed": 2})
+        _wire(coord, appliance)
+        coord._record_commanded_value(PNC, "Workmode", "Manual", "Auto")
+        appliance.reported_state["Workmode"] = "Auto"
+
+        coord._apply_rest_status(appliance, _rest_body({"Workmode": "Manual", "Fanspeed": 2}))
+
+        assert appliance.reported_state["Workmode"] == "Auto"
+
+        clock.advance(coord_mod.COMMAND_STATE_AUTHORITY_WINDOW + 1)
+        coord._apply_rest_status(appliance, _rest_body({"Workmode": "Manual", "Fanspeed": 2}))
+        assert appliance.reported_state["Workmode"] == "Manual"
+
+    def test_fanspeed_is_ordered_case_insensitively(self):
+        coord, _ = _make_coordinator()
+        _sse(coord, "Fanspeed", 2, _Clock())
+        _sse(coord, "FANSPEED", 3, _Clock())
+
+        assert coord._is_ordered_property("Fanspeed")
+        assert coord._is_ordered_property("FanSpeed")
+        assert coord._sse_value_history[PNC]["Fanspeed"][-1][1] == 2
+        assert coord._sse_value_history[PNC]["FANSPEED"][-1][1] == 3
+
+    def test_matching_sse_keeps_command_authority_until_rest_confirms(self):
+        coord, _ = _make_coordinator()
+        appliance = _make_appliance({"Workmode": "Auto"})
+        _wire(coord, appliance)
+        coord._record_commanded_value(PNC, "Workmode", "Manual", "Auto")
+
+        coord._record_sse_values(PNC, {"Workmode": "Auto"})
+        assert PNC in coord._commanded_value_history
+
+        coord._apply_rest_status(appliance, _rest_body({"Workmode": "Manual"}))
+        assert appliance.reported_state["Workmode"] == "Auto"
+
+    def test_conflicting_sse_replaces_pending_command(self):
+        coord, _ = _make_coordinator()
+        coord._record_commanded_value(PNC, "Workmode", "Manual", "Auto")
+
+        coord._record_sse_values(PNC, {"Workmode": "Manual"})
+
+        assert PNC not in coord._commanded_value_history
+
+
 class TestWindow:
     def test_poll_wins_once_the_window_has_expired(self):
         coord, clock = _make_coordinator()

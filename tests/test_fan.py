@@ -904,6 +904,36 @@ class TestSendCommand:
 
         fan._apply_workmode_state.assert_called_once_with("Auto")
 
+    def test_apply_workmode_state_records_command_authority(self):
+        """The custom Workmode optimistic path records the successful command."""
+        fan = _make_fan(is_dam=False)
+        fan.coordinator._record_commanded_value = MagicMock()
+
+        fan._apply_workmode_state("Auto")
+
+        assert fan.reported_state["Workmode"] == "Auto"
+        fan.coordinator._record_commanded_value.assert_called_once_with(
+            fan.pnc_id,
+            "Workmode",
+            "Manual",
+            "Auto",
+        )
+
+    def test_apply_fanspeed_state_records_command_authority(self):
+        """The custom Fanspeed optimistic path records the successful command."""
+        fan = _make_fan(is_dam=False)
+        fan.coordinator._record_commanded_value = MagicMock()
+
+        fan._apply_fanspeed_state(4)
+
+        assert fan.reported_state["Fanspeed"] == 4
+        fan.coordinator._record_commanded_value.assert_called_once_with(
+            fan.pnc_id,
+            "Fanspeed",
+            5,
+            4,
+        )
+
 
 # ---------------------------------------------------------------------------
 # Missing coverage: async_setup_entry, __init__ caps, percentage clamp,
