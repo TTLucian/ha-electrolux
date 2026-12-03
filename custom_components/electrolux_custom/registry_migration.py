@@ -38,30 +38,38 @@ def _legacy_config_entry(hass: HomeAssistant, entry: ConfigEntry) -> ConfigEntry
 
 def _migrate_device(
     registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
     legacy_entry: ConfigEntry,
     entry: ConfigEntry,
-    identifier: str,
+    legacy_identifier: str,
+    new_identifier: str | None = None,
 ) -> str | None:
     """Move one legacy custom device to the new integration domain."""
-    new_device = registry.async_get_device_by_identifier((DOMAIN, identifier), entry.entry_id)
+    target_identifier = new_identifier or legacy_identifier
+    new_device = registry.async_get_device_by_identifier((DOMAIN, target_identifier), entry.entry_id)
+    legacy_device_identifier = (LEGACY_DOMAIN, legacy_identifier)
+    old_device = registry.async_get_device_by_identifier(legacy_device_identifier, legacy_entry.entry_id)
+
     if new_device is not None:
+        if old_device is not None and old_device.id != new_device.id:
+            if not er.async_entries_for_device(entity_registry, old_device.id):
+                registry.async_remove_device(old_device.id)
+                _LOGGER.info("Removed stale legacy duplicate device %s", legacy_identifier)
         return new_device.id
 
-    legacy_identifier = (LEGACY_DOMAIN, identifier)
-    old_device = registry.async_get_device_by_identifier(legacy_identifier, legacy_entry.entry_id)
     if old_device is None:
         return None
 
     identifiers = set(old_device.identifiers)
-    identifiers.discard(legacy_identifier)
-    identifiers.add((DOMAIN, identifier))
+    identifiers.discard(legacy_device_identifier)
+    identifiers.add((DOMAIN, target_identifier))
     migrated = registry.async_update_device(
         old_device.id,
         new_config_entry_id=entry.entry_id,
         new_identifiers=identifiers,
     )
     if migrated is None:
-        _LOGGER.warning("Could not migrate legacy device %s", identifier)
+        _LOGGER.warning("Could not migrate legacy device %s", legacy_identifier)
         return None
     return migrated.id
 
@@ -127,7 +135,7 @@ def async_migrate_legacy_registry(
     appliance_items = getattr(appliances, "appliances", {}).values()
     for appliance in appliance_items:
         pnc_id = appliance.pnc_id
-        device_id = _migrate_device(device_registry, legacy_entry, entry, pnc_id)
+        device_id = _migrate_device(device_registry, entity_registry, legacy_entry, entry, pnc_id)
         for entity in appliance.entities:
             if _migrate_entity(
                 entity_registry,
@@ -140,7 +148,14 @@ def async_migrate_legacy_registry(
             ):
                 migrated += 1
 
-    diagnostic_device_id = _migrate_device(device_registry, legacy_entry, entry, legacy_entry.entry_id)
+    diagnostic_device_id = _migrate_device(
+        device_registry,
+        entity_registry,
+        legacy_entry,
+        entry,
+        legacy_entry.entry_id,
+        entry.entry_id,
+    )
     for suffix in _DIAGNOSTIC_SUFFIXES:
         if _migrate_entity(
             entity_registry,
