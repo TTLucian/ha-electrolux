@@ -1065,6 +1065,7 @@ class TestApplianceSetup:
                     "applianceInfo": {"applianceType": "PUREA9"},
                     "applianceState": "running",
                     "connectivityState": "connected",
+                    "Workmode": "Auto",
                     "Fanspeed": 3,
                 }
             }
@@ -1089,6 +1090,16 @@ class TestApplianceSetup:
         assert len(speed_entities) == 1
         assert speed_entities[0].entity_attr == "Fanspeed"
         assert speed_entities[0].capability == data.get_capability("Fanspeed")
+
+        from custom_components.electrolux.sensor import ElectroluxSensor
+
+        speed_state_entities = [entity for entity in app.entities if entity.entity_attr == "FanspeedState"]
+        assert len(speed_state_entities) == 1
+        assert isinstance(speed_state_entities[0], ElectroluxSensor)
+        assert speed_state_entities[0].catalog_entry is not None
+        assert speed_state_entities[0].catalog_entry.state_path == "Fanspeed"
+        speed_state_entities[0].reported_state = state["properties"]["reported"]
+        assert speed_state_entities[0].native_value == 3
 
     def test_setup_deduplicates_entities(self):
         """Duplicate unique_ids result in only one entity kept."""
