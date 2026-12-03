@@ -8,7 +8,6 @@ from homeassistant.const import EntityCategory, Platform
 # Base component constants
 NAME = "Electrolux Custom"
 DOMAIN = "electrolux_custom"
-LEGACY_DOMAIN = "electrolux"
 
 # Platforms
 BINARY_SENSOR = Platform.BINARY_SENSOR
