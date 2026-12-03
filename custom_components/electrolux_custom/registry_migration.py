@@ -49,13 +49,23 @@ def _migrate_device(
     new_device = registry.async_get_device_by_identifier((DOMAIN, target_identifier), entry.entry_id)
     legacy_device_identifier = (LEGACY_DOMAIN, legacy_identifier)
     old_device = registry.async_get_device_by_identifier(legacy_device_identifier, legacy_entry.entry_id)
+    same_domain_old_device = registry.async_get_device_by_identifier(
+        (DOMAIN, legacy_identifier),
+        entry.entry_id,
+    )
 
     if new_device is not None:
-        if old_device is not None and old_device.id != new_device.id:
-            if not er.async_entries_for_device(entity_registry, old_device.id):
-                registry.async_remove_device(old_device.id)
-                _LOGGER.info("Removed stale legacy duplicate device %s", legacy_identifier)
+        for stale_device in (old_device, same_domain_old_device):
+            if stale_device is not None and stale_device.id != new_device.id:
+                if not er.async_entries_for_device(entity_registry, stale_device.id):
+                    registry.async_remove_device(stale_device.id)
+                    _LOGGER.info("Removed stale duplicate device %s", legacy_identifier)
         return new_device.id
+
+    if same_domain_old_device is not None:
+        if not er.async_entries_for_device(entity_registry, same_domain_old_device.id):
+            registry.async_remove_device(same_domain_old_device.id)
+            _LOGGER.info("Removed stale duplicate device %s", legacy_identifier)
 
     if old_device is None:
         return None
