@@ -154,7 +154,7 @@ All appliances must be:
 
 ### 🎯 Home Assistant Marketplace (Recommended)
 
-Starting with Home Assistant 2026.11, HACS is built into Home Assistant as the **Marketplace**. There is no separate HACS integration to install. The Marketplace uses the same catalog, so Electrolux is available there without adding a custom repository. See the [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/) for details.
+Starting with Home Assistant 2026.11, the **HA Marketplace** is built into Home Assistant. There is no separate integration to install. The Marketplace uses the existing catalog, so Electrolux is available there without adding a custom repository. See the [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/) for details.
 
 1. In Home Assistant, go to **Settings** → **Marketplace**
 2. Search for "Electrolux" and open its Marketplace page
@@ -162,7 +162,7 @@ Starting with Home Assistant 2026.11, HACS is built into Home Assistant as the *
 4. Follow the prompt to set up Electrolux, or add it later under **Settings** → **Devices & services** → **Add integration**
 5. Restart Home Assistant if prompted
 
-If you already used HACS before upgrading to Home Assistant 2026.11, the Marketplace takes over automatically and your installed integrations remain in place. Read the [HACS-to-Marketplace transition notes](https://hacs.xyz/docs/marketplace/) for more information.
+If you installed integrations through the previous catalog before upgrading to Home Assistant 2026.11, the HA Marketplace takes over automatically and your installed integrations remain in place. Read the [Marketplace transition notes](https://hacs.xyz/docs/marketplace/) for more information.
 
 ### 🔧 Manual Installation
 

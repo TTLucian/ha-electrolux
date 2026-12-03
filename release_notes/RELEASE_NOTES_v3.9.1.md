@@ -20,7 +20,9 @@
 
 - No breaking configuration or automation changes are expected in this hotfix.
 - The writable fan-speed control still follows appliance mode restrictions. Use the new read-only Fan Speed State sensor to observe the speed currently reported while the appliance is in an automatic or off mode.
-- This version requires Home Assistant 2026.11+ and `electrolux-group-developer-sdk>=0.7.0`.
+- This version supports Home Assistant 2026.11.x only. HA Marketplace enforces the 2026.11 minimum, and the project dependency/CI range is capped before 2026.12.
+- Home Assistant 2026.12 and newer are not supported by this release. They include an official Electrolux integration using the same `electrolux` domain, which prevents this custom integration from loading.
+- `electrolux-group-developer-sdk>=0.7.0` remains required.
 
 ## ⚠️ Special note
 
