@@ -9,6 +9,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceEntryType
 
 from .const import CONF_ACCESS_TOKEN, CONF_API_KEY, CONF_REFRESH_TOKEN, DOMAIN, LEGACY_DOMAIN
 
@@ -18,6 +19,31 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__package__)
 
 _DIAGNOSTIC_SUFFIXES = ("cloud_api", "sse_stream")
+
+
+def _remove_empty_duplicate_service_devices(
+    registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    entry: ConfigEntry,
+) -> int:
+    """Remove entity-free duplicate service devices owned by this config entry."""
+    active_device = registry.async_get_device_by_identifier((DOMAIN, entry.entry_id), entry.entry_id)
+    removed = 0
+
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if active_device is not None and device.id == active_device.id:
+            continue
+        if device.entry_type != DeviceEntryType.SERVICE:
+            continue
+        if getattr(device, "model", None) != "Developer Cloud API":
+            continue
+        if er.async_entries_for_device(entity_registry, device.id):
+            continue
+
+        registry.async_remove_device(device.id)
+        removed += 1
+
+    return removed
 
 
 def _legacy_config_entry(hass: HomeAssistant, entry: ConfigEntry) -> ConfigEntry | None:
@@ -131,12 +157,24 @@ def async_migrate_legacy_registry(
     entries are ignored because they do not use the custom developer credentials
     or the same custom unique-ID format.
     """
-    legacy_entry = _legacy_config_entry(hass, entry)
-    if legacy_entry is None:
+    try:
+        entity_registry = er.async_get(hass)
+        device_registry = dr.async_get(hass)
+    except RuntimeError:
         return 0
 
-    entity_registry = er.async_get(hass)
-    device_registry = dr.async_get(hass)
+    removed_duplicates = _remove_empty_duplicate_service_devices(
+        device_registry,
+        entity_registry,
+        entry,
+    )
+
+    legacy_entry = _legacy_config_entry(hass, entry)
+    if legacy_entry is None:
+        if removed_duplicates:
+            _LOGGER.info("Removed %d duplicate cloud service devices", removed_duplicates)
+        return 0
+
     migrated = 0
 
     appliances: Any = coordinator.data.get("appliances") if coordinator.data else None
@@ -176,6 +214,8 @@ def async_migrate_legacy_registry(
         ):
             migrated += 1
 
+    if removed_duplicates:
+        _LOGGER.info("Removed %d duplicate cloud service devices", removed_duplicates)
     if migrated:
         _LOGGER.info(
             "Migrated %d registry entries from %s to %s",

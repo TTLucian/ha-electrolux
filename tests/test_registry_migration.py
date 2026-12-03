@@ -3,6 +3,8 @@
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from homeassistant.helpers.device_registry import DeviceEntryType
+
 from custom_components.electrolux_custom.const import DOMAIN, LEGACY_DOMAIN
 from custom_components.electrolux_custom.registry_migration import async_migrate_legacy_registry
 
@@ -205,6 +207,49 @@ def test_rerun_removes_same_domain_legacy_identifier_duplicate() -> None:
     device_registry.async_remove_device.assert_called_once_with("same-domain-stale-device")
 
 
+def test_removes_orphaned_same_domain_cloud_device_after_legacy_entry_removed() -> None:
+    """Clean an empty same-domain cloud duplicate after the legacy entry is gone."""
+    hass = MagicMock()
+    entry = _entry("new-entry", "same-api-key")
+    hass.config_entries.async_entries.return_value = []
+
+    coordinator = MagicMock()
+    coordinator.data = {"appliances": SimpleNamespace(appliances={})}
+
+    stale_device = SimpleNamespace(
+        id="same-domain-stale-device",
+        identifiers={(DOMAIN, "legacy-entry")},
+        entry_type=DeviceEntryType.SERVICE,
+        model="Developer Cloud API",
+    )
+    active_device = SimpleNamespace(
+        id="same-domain-active-device",
+        identifiers={(DOMAIN, "new-entry")},
+        entry_type=DeviceEntryType.SERVICE,
+        model="Developer Cloud API",
+    )
+    device_registry = MagicMock()
+    device_registry.async_get_device_by_identifier.return_value = active_device
+
+    entity_registry = MagicMock()
+
+    with (
+        patch("custom_components.electrolux_custom.registry_migration.dr.async_get", return_value=device_registry),
+        patch("custom_components.electrolux_custom.registry_migration.er.async_get", return_value=entity_registry),
+        patch(
+            "custom_components.electrolux_custom.registry_migration.dr.async_entries_for_config_entry",
+            return_value=[stale_device, active_device],
+        ),
+        patch(
+            "custom_components.electrolux_custom.registry_migration.er.async_entries_for_device",
+            return_value=[],
+        ),
+    ):
+        assert async_migrate_legacy_registry(hass, entry, coordinator) == 0
+
+    device_registry.async_remove_device.assert_called_once_with("same-domain-stale-device")
+
+
 def test_does_not_migrate_unrelated_official_entry() -> None:
     """An Electrolux-domain entry without custom developer credentials is ignored."""
     hass = MagicMock()
@@ -216,8 +261,15 @@ def test_does_not_migrate_unrelated_official_entry() -> None:
     with (
         patch("custom_components.electrolux_custom.registry_migration.dr.async_get") as get_device_registry,
         patch("custom_components.electrolux_custom.registry_migration.er.async_get") as get_entity_registry,
+        patch(
+            "custom_components.electrolux_custom.registry_migration.dr.async_entries_for_config_entry",
+            return_value=[],
+        ),
     ):
         assert async_migrate_legacy_registry(hass, entry, coordinator) == 0
 
-    get_device_registry.assert_not_called()
-    get_entity_registry.assert_not_called()
+    device_registry = get_device_registry.return_value
+    entity_registry = get_entity_registry.return_value
+    device_registry.async_remove_device.assert_not_called()
+    device_registry.async_update_device.assert_not_called()
+    entity_registry.async_update_entity_platform.assert_not_called()
