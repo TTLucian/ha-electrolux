@@ -904,13 +904,10 @@ class TestSendCommand:
 
         fan._apply_workmode_state.assert_called_once_with("Auto")
 
-    def test_apply_workmode_state_records_command_authority(self):
-        """The custom Workmode optimistic path records the successful command."""
+    def test_apply_workmode_state_updates_siblings_and_records_command(self):
+        """A Workmode write refreshes siblings and records command authority."""
         fan = _make_fan(is_dam=False)
         fan.coordinator._record_commanded_value = MagicMock()
-    def test_apply_workmode_state_updates_siblings(self):
-        """A Workmode write refreshes entities sharing the reported state."""
-        fan = _make_fan(is_dam=False)
         fan.coordinator.async_set_updated_data = MagicMock()
 
         fan._apply_workmode_state("Auto")
@@ -922,16 +919,12 @@ class TestSendCommand:
             "Manual",
             "Auto",
         )
-
-    def test_apply_fanspeed_state_records_command_authority(self):
-        """The custom Fanspeed optimistic path records the successful command."""
-        fan = _make_fan(is_dam=False)
-        fan.coordinator._record_commanded_value = MagicMock()
         fan.coordinator.async_set_updated_data.assert_called_once_with(fan.coordinator.data)
 
-    def test_apply_fanspeed_state_updates_siblings(self):
-        """A Fanspeed write refreshes entities sharing the reported value."""
+    def test_apply_fanspeed_state_updates_siblings_and_records_command(self):
+        """A Fanspeed write refreshes siblings and records command authority."""
         fan = _make_fan(is_dam=False)
+        fan.coordinator._record_commanded_value = MagicMock()
         fan.coordinator.async_set_updated_data = MagicMock()
 
         fan._apply_fanspeed_state(4)
