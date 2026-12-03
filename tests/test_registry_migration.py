@@ -156,6 +156,55 @@ def test_rerun_removes_exact_stale_duplicate_cloud_device() -> None:
     device_registry.async_remove_device.assert_called_once_with("legacy-cloud-device")
 
 
+def test_rerun_removes_same_domain_legacy_identifier_duplicate() -> None:
+    """Remove an entity-free same-domain cloud device under the legacy entry ID."""
+    hass = MagicMock()
+    entry = _entry("new-entry", "same-api-key")
+    legacy_entry = _entry("legacy-entry", "same-api-key")
+    legacy_entry.data.update(
+        {
+            "access_token": "legacy-access-token",
+            "refresh_token": "legacy-refresh-token",
+        }
+    )
+    hass.config_entries.async_entries.return_value = [legacy_entry]
+
+    coordinator = MagicMock()
+    coordinator.data = {"appliances": SimpleNamespace(appliances={})}
+
+    stale_device = SimpleNamespace(
+        id="same-domain-stale-device",
+        identifiers={(DOMAIN, "legacy-entry")},
+    )
+    active_device = SimpleNamespace(
+        id="same-domain-active-device",
+        identifiers={(DOMAIN, "new-entry")},
+    )
+    device_registry = MagicMock()
+
+    def get_device(identifier, config_entry_id):
+        if config_entry_id == "new-entry" and identifier == (DOMAIN, "new-entry"):
+            return active_device
+        if config_entry_id == "new-entry" and identifier == (DOMAIN, "legacy-entry"):
+            return stale_device
+        return None
+
+    device_registry.async_get_device_by_identifier.side_effect = get_device
+    entity_registry = MagicMock()
+
+    with (
+        patch("custom_components.electrolux_custom.registry_migration.dr.async_get", return_value=device_registry),
+        patch("custom_components.electrolux_custom.registry_migration.er.async_get", return_value=entity_registry),
+        patch(
+            "custom_components.electrolux_custom.registry_migration.er.async_entries_for_device",
+            return_value=[],
+        ),
+    ):
+        assert async_migrate_legacy_registry(hass, entry, coordinator) == 0
+
+    device_registry.async_remove_device.assert_called_once_with("same-domain-stale-device")
+
+
 def test_does_not_migrate_unrelated_official_entry() -> None:
     """An Electrolux-domain entry without custom developer credentials is ignored."""
     hass = MagicMock()
