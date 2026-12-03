@@ -16,8 +16,8 @@ import pytest
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.electrolux.coordinator import ElectroluxCoordinator
-from custom_components.electrolux.models import Appliances
+from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
+from custom_components.electrolux_custom.models import Appliances
 
 pytestmark = pytest.mark.asyncio
 
@@ -538,7 +538,7 @@ class TestRenewWebsocketGaps:
             await coordinator.renew_websocket()
 
         # Should have called backoff sleep (300s) after 5th failure
-        from custom_components.electrolux.coordinator import WEBSOCKET_BACKOFF_DELAY
+        from custom_components.electrolux_custom.coordinator import WEBSOCKET_BACKOFF_DELAY
 
         assert WEBSOCKET_BACKOFF_DELAY in sleep_calls
 
@@ -653,11 +653,11 @@ class TestSetupSingleApplianceGaps:
 
         with (
             patch(
-                "custom_components.electrolux.coordinator.Appliance",
+                "custom_components.electrolux_custom.coordinator.Appliance",
                 side_effect=[ConnectionError("network error"), minimal_mock],
             ),
             patch(
-                "custom_components.electrolux.coordinator.ElectroluxLibraryEntity",
+                "custom_components.electrolux_custom.coordinator.ElectroluxLibraryEntity",
                 return_value=MagicMock(),
             ),
         ):
@@ -690,11 +690,11 @@ class TestSetupSingleApplianceGaps:
 
         with (
             patch(
-                "custom_components.electrolux.coordinator.Appliance",
+                "custom_components.electrolux_custom.coordinator.Appliance",
                 side_effect=[ConnectionError("network fail"), minimal_mock],
             ),
             patch(
-                "custom_components.electrolux.coordinator.ElectroluxLibraryEntity",
+                "custom_components.electrolux_custom.coordinator.ElectroluxLibraryEntity",
                 return_value=MagicMock(),
             ),
         ):
@@ -721,11 +721,11 @@ class TestSetupSingleApplianceGaps:
         # First Appliance() raises unexpected RuntimeError, second succeeds
         with (
             patch(
-                "custom_components.electrolux.coordinator.Appliance",
+                "custom_components.electrolux_custom.coordinator.Appliance",
                 side_effect=[RuntimeError("unexpected create error"), minimal_mock],
             ),
             patch(
-                "custom_components.electrolux.coordinator.ElectroluxLibraryEntity",
+                "custom_components.electrolux_custom.coordinator.ElectroluxLibraryEntity",
                 return_value=MagicMock(),
             ),
         ):
@@ -750,7 +750,7 @@ class TestSetupSingleApplianceGaps:
 
         # Both Appliance() calls raise so the inner create_ex handler fires
         with patch(
-            "custom_components.electrolux.coordinator.Appliance",
+            "custom_components.electrolux_custom.coordinator.Appliance",
             side_effect=RuntimeError("always fails"),
         ):
             await coordinator._setup_single_appliance(appliance_json)
@@ -776,7 +776,7 @@ class TestSetupSingleApplianceGaps:
         # First Appliance raises ValueError (data validation path),
         # second also raises to hit inner create_ex handler
         with patch(
-            "custom_components.electrolux.coordinator.Appliance",
+            "custom_components.electrolux_custom.coordinator.Appliance",
             side_effect=ValueError("bad data"),
         ):
             await coordinator._setup_single_appliance(appliance_json)
@@ -801,7 +801,7 @@ class TestSetupSingleApplianceGaps:
         # First call: ConnectionError → outer network handler fires
         # Second call (recovery): also raises → lines 1329-1330 hit
         with patch(
-            "custom_components.electrolux.coordinator.Appliance",
+            "custom_components.electrolux_custom.coordinator.Appliance",
             side_effect=[
                 ConnectionError("network fail"),
                 RuntimeError("recovery fail"),
@@ -883,7 +883,7 @@ class TestAsyncUpdateDataGaps:
 
         with (
             patch(
-                "custom_components.electrolux.coordinator.asyncio.gather",
+                "custom_components.electrolux_custom.coordinator.asyncio.gather",
                 side_effect=_fake_gather,
             ),
             pytest.raises(UpdateFailed),

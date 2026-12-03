@@ -15,9 +15,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from homeassistant.const import EntityCategory, Platform
 
-from custom_components.electrolux.model import ElectroluxDevice
-from custom_components.electrolux.number import ElectroluxNumber
-from custom_components.electrolux.sensor import ElectroluxSensor
+from custom_components.electrolux_custom.model import ElectroluxDevice
+from custom_components.electrolux_custom.number import ElectroluxNumber
+from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -115,7 +115,7 @@ class TestMaintenanceEntityIndex:
         import json
         from pathlib import Path
 
-        folder = Path(__file__).resolve().parent.parent / "custom_components" / "electrolux"
+        folder = Path(__file__).resolve().parent.parent / "custom_components" / "electrolux_custom"
         files = [folder / "strings.json", *sorted((folder / "translations").glob("*.json"))]
         for path in files:
             entity = json.loads(path.read_text(encoding="utf-8"))["entity"]
@@ -179,7 +179,7 @@ class TestSourceSpecificSelectKeys:
         import json
         from pathlib import Path
 
-        folder = Path(__file__).resolve().parent.parent / "custom_components" / "electrolux"
+        folder = Path(__file__).resolve().parent.parent / "custom_components" / "electrolux_custom"
         for name in ("strings.json", "translations/en.json", "translations/it.json"):
             select = json.loads((folder / name).read_text(encoding="utf-8"))["entity"]["select"]
             for leaf in ("analogspinspeed", "analogtemperature", "extrarinsenumber", "programuid", "timemanagerlevel"):
@@ -226,7 +226,7 @@ class TestEntityAsyncSetupEntry:
     @pytest.mark.asyncio
     async def test_normal_entities_added(self):
         """Non-fPPN entities are added to HA."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = "entity"
@@ -253,7 +253,7 @@ class TestEntityAsyncSetupEntry:
         hass = MagicMock()
         add_entities = MagicMock()
 
-        with patch("custom_components.electrolux.entity.er.async_get", return_value=MagicMock()):
+        with patch("custom_components.electrolux_custom.entity.er.async_get", return_value=MagicMock()):
             await async_setup_entry(hass, entry, add_entities)
 
         add_entities.assert_called_once()
@@ -263,7 +263,7 @@ class TestEntityAsyncSetupEntry:
     @pytest.mark.asyncio
     async def test_fppn_entity_filtered_when_base_exists(self):
         """fPPN entity is skipped when a matching non-prefixed entity exists."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         base_entity = MagicMock()
         base_entity.entity_type = "entity"
@@ -297,7 +297,7 @@ class TestEntityAsyncSetupEntry:
 
         add_entities = MagicMock()
 
-        with patch("custom_components.electrolux.entity.er.async_get", return_value=MagicMock()):
+        with patch("custom_components.electrolux_custom.entity.er.async_get", return_value=MagicMock()):
             await async_setup_entry(MagicMock(), entry, add_entities)
 
         added = add_entities.call_args[0][0]
@@ -308,7 +308,7 @@ class TestEntityAsyncSetupEntry:
     @pytest.mark.asyncio
     async def test_fppn_entity_kept_when_no_base(self):
         """fPPN entity is kept when no matching base entity exists."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         fppn_entity = MagicMock()
         fppn_entity.entity_type = "entity"
@@ -334,7 +334,7 @@ class TestEntityAsyncSetupEntry:
 
         add_entities = MagicMock()
 
-        with patch("custom_components.electrolux.entity.er.async_get", return_value=MagicMock()):
+        with patch("custom_components.electrolux_custom.entity.er.async_get", return_value=MagicMock()):
             await async_setup_entry(MagicMock(), entry, add_entities)
 
         added = add_entities.call_args[0][0]
@@ -343,7 +343,7 @@ class TestEntityAsyncSetupEntry:
     @pytest.mark.asyncio
     async def test_no_appliances_no_entities_added(self):
         """When coordinator data has no appliances key, add_entities is not called."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         coordinator = MagicMock()
         coordinator.data = {}  # no "appliances"
@@ -359,7 +359,7 @@ class TestEntityAsyncSetupEntry:
     @pytest.mark.asyncio
     async def test_registry_exception_is_swallowed(self):
         """Registry errors don't abort entity addition."""
-        from custom_components.electrolux.entity import async_setup_entry
+        from custom_components.electrolux_custom.entity import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = "entity"
@@ -386,7 +386,7 @@ class TestEntityAsyncSetupEntry:
         add_entities = MagicMock()
 
         with patch(
-            "custom_components.electrolux.entity.er.async_get",
+            "custom_components.electrolux_custom.entity.er.async_get",
             side_effect=Exception("Registry unavailable"),
         ):
             await async_setup_entry(MagicMock(), entry, add_entities)
@@ -760,7 +760,7 @@ class TestIsRemoteControlEnabled:
 
     def test_remote_control_not_safety_relevant_enabled(self):
         """NOT_SAFETY_RELEVANT_ENABLED state returns True."""
-        from custom_components.electrolux.const import (
+        from custom_components.electrolux_custom.const import (
             REMOTE_CONTROL_NOT_SAFETY_RELEVANT_ENABLED,
         )
 

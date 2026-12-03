@@ -8,9 +8,9 @@ import pytest
 from homeassistant.const import EntityCategory
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.const import SELECT
-from custom_components.electrolux.entity import ElectroluxEntity
-from custom_components.electrolux.select import ElectroluxSelect
+from custom_components.electrolux_custom.const import SELECT
+from custom_components.electrolux_custom.entity import ElectroluxEntity
+from custom_components.electrolux_custom.select import ElectroluxSelect
 
 # Real dishwasher capabilities (verbatim excerpt of samples/DW-911473025_00.json).
 # Program constraint dicts key their entries *namespaced* —
@@ -197,7 +197,7 @@ class TestElectroluxSelect:
         select_entity.is_remote_control_enabled = MagicMock(return_value=True)
         select_entity.appliance_status = {"properties": {"reported": {"remoteControl": "ENABLED"}}}
 
-        with patch("custom_components.electrolux.select.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.select.format_command_for_appliance") as mock_format:
             mock_format.return_value = "OPTION2"
             await select_entity.async_select_option("Option 2")
 
@@ -255,7 +255,7 @@ class TestElectroluxSelect:
             }
         }
 
-        with patch("custom_components.electrolux.select.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.select.format_command_for_appliance") as mock_format:
             mock_format.return_value = "OPTION1"
             await entity.async_select_option("Option 1")
 
@@ -290,7 +290,7 @@ class TestElectroluxSelect:
         entity.is_remote_control_enabled = MagicMock(return_value=True)
         entity.appliance_status = {"properties": {"reported": {"remoteControl": "ENABLED"}}}
 
-        with patch("custom_components.electrolux.select.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.select.format_command_for_appliance") as mock_format:
             mock_format.return_value = "OPTION1"
             await entity.async_select_option("Option 1")
 
@@ -685,7 +685,7 @@ class TestSelectCurrentOption:
 
     def test_current_option_with_catalog_value_mapping(self, mock_coordinator, mock_capability):
         """Test current_option applies value_mapping from catalog_entry."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -818,8 +818,8 @@ class TestSelectAsyncSelectOptionAdvanced:
         }
 
         with (
-            patch("custom_components.electrolux.select.format_command_for_appliance", return_value="OPTION2"),
-            patch("custom_components.electrolux.select.execute_command_with_error_handling", return_value=None),
+            patch("custom_components.electrolux_custom.select.format_command_for_appliance", return_value="OPTION2"),
+            patch("custom_components.electrolux_custom.select.execute_command_with_error_handling", return_value=None),
         ):
             await entity.async_select_option("Option 2")
 
@@ -856,7 +856,7 @@ class TestSelectAsyncSelectOptionAdvanced:
         )
 
         with patch(
-            "custom_components.electrolux.select.format_command_for_appliance",
+            "custom_components.electrolux_custom.select.format_command_for_appliance",
             return_value="OPTION1",
         ):
             await entity.async_select_option("Option 1")
@@ -889,7 +889,7 @@ class TestSelectAsyncSelectOptionAdvanced:
         }
 
         with patch(
-            "custom_components.electrolux.select.format_command_for_appliance",
+            "custom_components.electrolux_custom.select.format_command_for_appliance",
             return_value="OPTION1",
         ):
             await entity.async_select_option("Option 1")
@@ -916,7 +916,7 @@ class TestSelectAsyncSelectOptionAdvanced:
 
         with (
             patch(
-                "custom_components.electrolux.select.format_command_for_appliance",
+                "custom_components.electrolux_custom.select.format_command_for_appliance",
                 return_value="OPTION1",
             ),
             pytest.raises(HomeAssistantError, match="appliance state is incomplete"),
@@ -947,7 +947,7 @@ class TestSelectAsyncSelectOptionAdvanced:
         }
 
         with patch(
-            "custom_components.electrolux.select.format_command_for_appliance",
+            "custom_components.electrolux_custom.select.format_command_for_appliance",
             return_value="OPTION1",
         ):
             await entity.async_select_option("Option 1")
@@ -969,7 +969,7 @@ class TestSelectAsyncSelectOptionAdvanced:
         )
 
         with patch(
-            "custom_components.electrolux.select.format_command_for_appliance",
+            "custom_components.electrolux_custom.select.format_command_for_appliance",
             return_value="OPTION1",
         ):
             await entity.async_select_option("Option 1")
@@ -996,7 +996,7 @@ class TestSelectAsyncSelectOptionAdvanced:
         }
 
         with patch(
-            "custom_components.electrolux.select.format_command_for_appliance",
+            "custom_components.electrolux_custom.select.format_command_for_appliance",
             return_value="OPTION1",
         ):
             await entity.async_select_option("Option 1")
@@ -1009,7 +1009,7 @@ class TestSelectAsyncSelectOptionAdvanced:
     @pytest.mark.asyncio
     async def test_auth_error_triggers_reauth(self, mock_coordinator, mock_capability):
         """Test AuthenticationError triggers coordinator.handle_authentication_error."""
-        from custom_components.electrolux.util import AuthenticationError
+        from custom_components.electrolux_custom.util import AuthenticationError
 
         entity = self._make_select(mock_coordinator, mock_capability)
         mock_coordinator.handle_authentication_error = AsyncMock()
@@ -1017,11 +1017,11 @@ class TestSelectAsyncSelectOptionAdvanced:
 
         with (
             patch(
-                "custom_components.electrolux.select.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.select.execute_command_with_error_handling",
                 side_effect=auth_ex,
             ),
             patch(
-                "custom_components.electrolux.select.format_command_for_appliance",
+                "custom_components.electrolux_custom.select.format_command_for_appliance",
                 return_value="OPTION1",
             ),
         ):
@@ -1036,7 +1036,7 @@ class TestSelectAsyncSelectOptionAdvanced:
         entity._apply_optimistic_update = MagicMock()
 
         with patch(
-            "custom_components.electrolux.select.format_command_for_appliance",
+            "custom_components.electrolux_custom.select.format_command_for_appliance",
             return_value="OPTION2",
         ):
             await entity.async_select_option("Option 2")
@@ -1224,7 +1224,7 @@ class TestSelectMissingCoveragePaths:
 
         # "30.5 °C" option → value = "30.5" → float("30.5") = 30.5 via contextlib.suppress
         with patch(
-            "custom_components.electrolux.select.format_command_for_appliance",
+            "custom_components.electrolux_custom.select.format_command_for_appliance",
             return_value=30.5,
         ):
             await entity.async_select_option("30.5 °C")
@@ -1263,11 +1263,11 @@ class TestSelectMissingCoveragePaths:
         generic_err = HomeAssistantError("remote control disabled")
         with (
             patch(
-                "custom_components.electrolux.select.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.select.execute_command_with_error_handling",
                 side_effect=generic_err,
             ),
             patch(
-                "custom_components.electrolux.select.format_command_for_appliance",
+                "custom_components.electrolux_custom.select.format_command_for_appliance",
                 return_value="OPTION1",
             ),
             pytest.raises(HomeAssistantError, match="remote control disabled"),
@@ -1440,7 +1440,7 @@ class TestDiscoveredPrograms:
         entity.hass = mock_coordinator.hass
 
         backing = {"Guided Airfry Plus": "GUIDED_AIRFRY_PLUS"}
-        with patch("custom_components.electrolux.select.Store", new=_fake_store(backing)):
+        with patch("custom_components.electrolux_custom.select.Store", new=_fake_store(backing)):
             await entity._async_restore_discovered_programs()
 
         assert "Guided Airfry Plus" in entity.options_list
@@ -1476,7 +1476,7 @@ class TestDiscoveredPrograms:
 
         # Persisted store contains a value that is already a capability option
         backing = {"Bake": "BAKE"}
-        with patch("custom_components.electrolux.select.Store", new=_fake_store(backing)):
+        with patch("custom_components.electrolux_custom.select.Store", new=_fake_store(backing)):
             await entity._async_restore_discovered_programs()
 
         # BAKE is already in options_list, so _discovered_values should NOT include it
@@ -1513,7 +1513,7 @@ class TestDiscoveredPrograms:
         entity.hass = mock_coordinator.hass
 
         backing = {"Guided Grillthin": "GUIDED_GRILLTHIN"}
-        with patch("custom_components.electrolux.select.Store", new=_fake_store(backing)):
+        with patch("custom_components.electrolux_custom.select.Store", new=_fake_store(backing)):
             await entity._async_restore_discovered_programs()
 
         # Simulate program constraint that only allows BAKE, BROIL
@@ -1581,7 +1581,7 @@ class TestDiscoveredPrograms:
         }
         # Shared backing dict simulates the on-disk .storage file across a restart.
         backing: dict = {}
-        store_patch = patch("custom_components.electrolux.select.Store", new=_fake_store(backing))
+        store_patch = patch("custom_components.electrolux_custom.select.Store", new=_fake_store(backing))
         super_patch = patch.object(ElectroluxEntity, "async_added_to_hass", new=AsyncMock())
 
         # First entity discovers a program at runtime, which persists it to the store.
@@ -1778,7 +1778,7 @@ class TestDiscoveredPrograms:
         # Stub only the base lifecycle hook; the real restore must run.
         with (
             patch.object(ElectroluxEntity, "async_added_to_hass", new=AsyncMock()),
-            patch("custom_components.electrolux.select.Store", new=_fake_store(backing)),
+            patch("custom_components.electrolux_custom.select.Store", new=_fake_store(backing)),
         ):
             await entity.async_added_to_hass()
 
@@ -1819,7 +1819,7 @@ class TestDiscoveredPrograms:
             async def async_load(self):
                 return ["not", "a", "dict"]
 
-        with patch("custom_components.electrolux.select.Store", new=_BadStore):
+        with patch("custom_components.electrolux_custom.select.Store", new=_BadStore):
             await entity._async_restore_discovered_programs()
 
         assert entity.options_list == {"Bake": "BAKE"}
@@ -1862,7 +1862,7 @@ class TestDiscoveredPrograms:
         # entity_source with a "/" flows into unique_id and must be sanitized
         entity_nested = _make("programUID", "userSelections/programUID")
 
-        with patch("custom_components.electrolux.select.Store", new=_capture):
+        with patch("custom_components.electrolux_custom.select.Store", new=_capture):
             assert entity_root._get_discovered_store() is not None
             assert entity_nested._get_discovered_store() is not None
 
@@ -1976,7 +1976,7 @@ class TestDiscoveredPrograms:
         }
         entity.options_list = {"Opt 1": "OPT1", "Opt 2": "OPT2"}
 
-        with patch("custom_components.electrolux.select.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.select.format_command_for_appliance") as mock_format:
             mock_format.return_value = "OPT1"
             await entity.async_select_option("Opt 1")
 
@@ -2019,7 +2019,7 @@ class TestDiscoveredPrograms:
         }
         entity.options_list = {"A": "A", "B": "B"}
 
-        with patch("custom_components.electrolux.select.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.select.format_command_for_appliance") as mock_format:
             mock_format.return_value = "A"
             await entity.async_select_option("A")
 
@@ -2055,7 +2055,7 @@ class TestDiscoveredPrograms:
         entity.appliance_status = {"properties": {"reported": {"userSelections": {"programUID": "ECO"}}}}
         entity.options_list = {"A": "A", "B": "B"}
 
-        with patch("custom_components.electrolux.select.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.select.format_command_for_appliance") as mock_format:
             mock_format.return_value = "A"
             await entity.async_select_option("A")
 
@@ -2105,7 +2105,7 @@ class TestDiscoveredPrograms:
         }
         entity.options_list = {"Opt 1": "OPT1", "Opt 2": "OPT2"}
 
-        with patch("custom_components.electrolux.select.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.select.format_command_for_appliance") as mock_format:
             mock_format.return_value = "OPT1"
             await entity.async_select_option("Opt 1")
 

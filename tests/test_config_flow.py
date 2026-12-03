@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, Mock, PropertyMock, patch
 import pytest
 from homeassistant import data_entry_flow
 
-from custom_components.electrolux.config_flow import (
+from custom_components.electrolux_custom.config_flow import (
     ElectroluxRepairFlow,
     ElectroluxStatusFlowHandler,
     ElectroluxStatusOptionsFlowHandler,
@@ -15,7 +15,7 @@ from custom_components.electrolux.config_flow import (
     _validate_credentials_and_capture_rotation,
     async_create_fix_flow,
 )
-from custom_components.electrolux.repairs import (
+from custom_components.electrolux_custom.repairs import (
     async_create_fix_flow as async_create_repairs_fix_flow,
 )
 
@@ -58,8 +58,8 @@ class TestConfigFlowUserStep:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession") as mock_client_session,
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession") as mock_client_session,
         ):
             # Mock successful API connection
             mock_client = Mock()
@@ -72,7 +72,7 @@ class TestConfigFlowUserStep:
             result = await flow.async_step_user(user_input)
 
             assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY  # type: ignore[typeddict-item]
-            assert result["title"] == "Electrolux"  # type: ignore[typeddict-item]
+            assert result["title"] == "Electrolux Custom"  # type: ignore[typeddict-item]
             assert result["data"]["api_key"] == user_input["api_key"]  # type: ignore[typeddict-item]
 
     @pytest.mark.asyncio
@@ -90,8 +90,8 @@ class TestConfigFlowUserStep:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession") as mock_client_session,
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession") as mock_client_session,
         ):
             mock_client = Mock()
             mock_client.get_appliances_list = AsyncMock(side_effect=ConnectionError("Connection failed"))
@@ -120,8 +120,8 @@ class TestConfigFlowUserStep:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession") as mock_client_session,
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession") as mock_client_session,
         ):
             mock_client = Mock()
             mock_client.get_appliances_list = AsyncMock(side_effect=ValueError("401 Unauthorized"))
@@ -231,9 +231,9 @@ class TestRepairFlow:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession") as mock_client_session,
-            patch("custom_components.electrolux.config_flow.ir.async_delete_issue"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession") as mock_client_session,
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue"),
         ):
             mock_client = Mock()
             mock_client.get_appliances_list = AsyncMock(return_value=[])
@@ -270,8 +270,8 @@ class TestRepairFlow:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession") as mock_client_session,
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession") as mock_client_session,
         ):
             mock_client = Mock()
             mock_client.get_appliances_list = AsyncMock(side_effect=ValueError("401 Unauthorized"))
@@ -429,7 +429,7 @@ class TestCredentialValidationRotation:
         mock_client.get_appliances_list = AsyncMock(side_effect=get_appliances_list)
 
         with patch(
-            "custom_components.electrolux.config_flow.get_electrolux_session",
+            "custom_components.electrolux_custom.config_flow.get_electrolux_session",
             return_value=mock_client,
         ):
             credential_data = await _validate_credentials_and_capture_rotation(
@@ -499,8 +499,8 @@ class TestReauthFlow:
                 new_callable=PropertyMock,
                 return_value=False,
             ),
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
             patch("homeassistant.helpers.issue_registry.async_delete_issue"),
             patch.object(flow, "async_update_reload_and_abort", return_value={"type": "abort"}),
         ):
@@ -537,8 +537,8 @@ class TestReauthFlow:
                 new_callable=PropertyMock,
                 return_value=False,
             ),
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
         ):
             mock_session.return_value.get_appliances_list = AsyncMock(side_effect=ValueError("Unauthorized"))
             result = await flow.async_step_reauth_validate(user_input)  # type: ignore[arg-type]
@@ -612,9 +612,9 @@ class TestReconfigureFlow:
                 new_callable=PropertyMock,
                 return_value=False,
             ),
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
-            patch("custom_components.electrolux.config_flow.ir.async_delete_issue"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue"),
             patch.object(
                 flow,
                 "async_update_reload_and_abort",
@@ -674,8 +674,8 @@ class TestReconfigureFlow:
                 new_callable=PropertyMock,
                 return_value=False,
             ),
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
         ):
             mock_session.return_value.get_appliances_list = AsyncMock(side_effect=ConnectionError)
             result = await flow.async_step_reconfigure(user_input)
@@ -753,8 +753,8 @@ class TestOptionsFlowHandler:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
         ):
             mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
             result = await flow.async_step_user(user_input)
@@ -777,8 +777,8 @@ class TestOptionsFlowHandler:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
         ):
             mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
             result = await flow.async_step_user(user_input)
@@ -814,8 +814,8 @@ class TestOptionsFlowHandler:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
         ):
             mock_session.return_value.get_appliances_list = AsyncMock(side_effect=ValueError("Unauthorized"))
             result = await flow.async_step_user(user_input)
@@ -872,10 +872,10 @@ class TestConfigFlowMissingCoverage:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
             patch(
-                "custom_components.electrolux.config_flow._extract_token_expiry",
+                "custom_components.electrolux_custom.config_flow._extract_token_expiry",
                 return_value=9999999999,
             ),
         ):
@@ -905,8 +905,8 @@ class TestConfigFlowMissingCoverage:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
             # Patch _get_reauth_entry to return None on first call
             patch.object(flow, "_get_reauth_entry", return_value=None),
         ):
@@ -946,14 +946,14 @@ class TestConfigFlowMissingCoverage:
                 new_callable=PropertyMock,
                 return_value=False,
             ),
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
             patch("homeassistant.helpers.issue_registry.async_delete_issue"),
             patch(
-                "custom_components.electrolux.config_flow._extract_token_expiry",
+                "custom_components.electrolux_custom.config_flow._extract_token_expiry",
                 return_value=9999999999,
             ),
-            patch("custom_components.electrolux.config_flow.ir.async_delete_issue"),
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue"),
             patch.object(
                 flow,
                 "async_update_reload_and_abort",
@@ -995,13 +995,13 @@ class TestConfigFlowMissingCoverage:
                 new_callable=PropertyMock,
                 return_value=False,
             ),
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
             patch(
-                "custom_components.electrolux.config_flow._extract_token_expiry",
+                "custom_components.electrolux_custom.config_flow._extract_token_expiry",
                 return_value=9999999999,
             ),
-            patch("custom_components.electrolux.config_flow.ir.async_delete_issue"),
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue"),
             patch.object(
                 flow,
                 "async_update_reload_and_abort",
@@ -1044,8 +1044,8 @@ class TestConfigFlowMissingCoverage:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
         ):
             mock_session.return_value.get_appliances_list = AsyncMock(side_effect=RuntimeError("unexpected error"))
             result = await flow.async_step_user(user_input)
@@ -1078,8 +1078,8 @@ class TestConfigFlowMissingCoverage:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
         ):
             mock_session.return_value.get_appliances_list = AsyncMock(side_effect=RuntimeError("unexpected error"))
             result = await flow.async_step_user(user_input)
@@ -1160,11 +1160,11 @@ class TestConfigFlowMissingCoverage:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
-            patch("custom_components.electrolux.config_flow.ir.async_delete_issue"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue"),
             patch(
-                "custom_components.electrolux.config_flow._extract_token_expiry",
+                "custom_components.electrolux_custom.config_flow._extract_token_expiry",
                 return_value=9999999999,
             ),
         ):
@@ -1200,8 +1200,8 @@ class TestConfigFlowMissingCoverage:
         }
 
         with (
-            patch("custom_components.electrolux.config_flow.get_electrolux_session") as mock_session,
-            patch("custom_components.electrolux.config_flow.async_get_clientsession"),
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.async_get_clientsession"),
         ):
             mock_session.return_value.get_appliances_list = AsyncMock(side_effect=RuntimeError("unexpected error"))
             result = await flow.async_step_init(user_input)

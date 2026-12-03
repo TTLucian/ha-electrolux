@@ -12,15 +12,15 @@ from homeassistant.const import EntityCategory
 from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from custom_components.electrolux.api_client import ElectroluxApiClient
-from custom_components.electrolux.binary_sensor import (
+from custom_components.electrolux_custom.api_client import ElectroluxApiClient
+from custom_components.electrolux_custom.binary_sensor import (
     ElectroluxCloudApiBinarySensor,
     ElectroluxSseStreamBinarySensor,
     async_setup_entry,
 )
-from custom_components.electrolux.const import DOMAIN
-from custom_components.electrolux.coordinator import ElectroluxCoordinator
-from custom_components.electrolux.models import Appliance
+from custom_components.electrolux_custom.const import DOMAIN
+from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
+from custom_components.electrolux_custom.models import Appliance
 
 
 @pytest.fixture
@@ -121,8 +121,8 @@ def _make_coordinator() -> Any:
 def _make_client(coordinator=None):
     """Create an ElectroluxApiClient with SDK internals mocked out."""
     with (
-        patch("custom_components.electrolux.api_client.ApplianceClient") as mock_sdk,
-        patch("custom_components.electrolux.api_client.ElectroluxTokenManager") as mock_tm,
+        patch("custom_components.electrolux_custom.api_client.ApplianceClient") as mock_sdk,
+        patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
     ):
         mock_tm_instance = MagicMock()
         mock_tm.return_value = mock_tm_instance
@@ -248,10 +248,10 @@ class TestCoordinatorDiagnosticMethods:
 
         with (
             patch(
-                "custom_components.electrolux.coordinator.async_get_clientsession",
+                "custom_components.electrolux_custom.coordinator.async_get_clientsession",
                 return_value=mock_session,
             ),
-            patch("custom_components.electrolux.coordinator.async_dispatcher_send") as dispatcher_send,
+            patch("custom_components.electrolux_custom.coordinator.async_dispatcher_send") as dispatcher_send,
         ):
             coordinator = _make_coordinator()
             coordinator._consecutive_api_failures = 1
@@ -268,7 +268,7 @@ class TestCoordinatorDiagnosticMethods:
     def test_api_recording_notifies_only_diagnostic_listeners(self):
         coordinator = _make_coordinator()
 
-        with patch("custom_components.electrolux.coordinator.async_dispatcher_send") as dispatcher_send:
+        with patch("custom_components.electrolux_custom.coordinator.async_dispatcher_send") as dispatcher_send:
             coordinator.record_api_success()
             coordinator.record_api_success()
             coordinator.record_api_failure(status_code=None, error="DNS timeout")
@@ -306,7 +306,7 @@ class TestCoordinatorDiagnosticMethods:
         with (
             patch.object(CoordinatorEntity, "async_added_to_hass", new=AsyncMock()),
             patch(
-                "custom_components.electrolux.binary_sensor.async_dispatcher_connect",
+                "custom_components.electrolux_custom.binary_sensor.async_dispatcher_connect",
                 return_value=unsubscribe,
             ) as dispatcher_connect,
         ):
@@ -333,7 +333,7 @@ class TestCoordinatorDiagnosticMethods:
         mock_session.get.return_value.__aenter__.return_value = mock_response
 
         with patch(
-            "custom_components.electrolux.coordinator.async_get_clientsession",
+            "custom_components.electrolux_custom.coordinator.async_get_clientsession",
             return_value=mock_session,
         ):
             coordinator = _make_coordinator()
@@ -353,7 +353,7 @@ class TestCoordinatorDiagnosticMethods:
         mock_session.get.side_effect = aiohttp.ClientError("DNS resolution failed")
 
         with patch(
-            "custom_components.electrolux.coordinator.async_get_clientsession",
+            "custom_components.electrolux_custom.coordinator.async_get_clientsession",
             return_value=mock_session,
         ):
             coordinator = _make_coordinator()
@@ -650,7 +650,7 @@ class TestCoordinatorDiagnosticMethods:
 
         coordinator.hass.async_create_task = cast(Any, _fake_create_task)
 
-        with patch("custom_components.electrolux.coordinator.SSE_DISCONNECT_GRACE_PERIOD", 0.01):
+        with patch("custom_components.electrolux_custom.coordinator.SSE_DISCONNECT_GRACE_PERIOD", 0.01):
             coordinator.record_sse_disconnect(reason="Connection refused", is_cancellation=False)
             assert coordinator.sse_connected is True
 

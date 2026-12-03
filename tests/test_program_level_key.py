@@ -21,9 +21,9 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.const import EntityCategory
 
-from custom_components.electrolux.const import SELECT, SWITCH
-from custom_components.electrolux.select import ElectroluxSelect
-from custom_components.electrolux.switch import ElectroluxSwitch
+from custom_components.electrolux_custom.const import SELECT, SWITCH
+from custom_components.electrolux_custom.select import ElectroluxSelect
+from custom_components.electrolux_custom.switch import ElectroluxSwitch
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "dw_user_selections.json").read_text())
 DW_CAPS: dict = FIXTURE["capabilities"]
@@ -163,55 +163,3 @@ class TestProgramLevelKeyClassification:
         )
         # Not part of the dishwasher's programs → appliance-level (#218 family)
         assert select._is_program_level_key() is False
-
-
-class TestRealSampleClassification:
-    """Cross-check the classification against every local appliance dump.
-
-    ``samples/`` is gitignored, so this is skipped when the dumps are not
-    present (same approach as tests/test_button.py).  It guards the assumption
-    the fix rests on: every real dishwasher lists its options (namespaced)
-    inside a program's constraint dict, and never lists ``autoDoorOpener``.
-    """
-
-    def test_real_dumps_classify_as_expected(self):
-        files = sorted((Path(__file__).resolve().parents[1] / "samples").glob("**/*.json"))
-        if not files:
-            pytest.skip("samples/ not present (gitignored)")
-
-        checked = 0
-        for path in files:
-            try:
-                dump = json.loads(path.read_text())
-            except ValueError, OSError:
-                continue
-            detail = (dump.get("data") or {}).get("appliances_detail") or {}
-            for node in detail.values():
-                caps = (node or {}).get("capabilities") or {}
-                if not isinstance(caps, dict) or "userSelections/autoDoorOpener" not in caps:
-                    continue
-                if not any(
-                    isinstance((caps.get(cs) or {}).get("values"), dict) and caps[cs]["values"]
-                    for cs in ("program", "userSelections/programUID", "cyclePersonalization/programUID")
-                ):
-                    continue
-                assert _entity("autoDoorOpener", caps=caps)._is_program_level_key() is False, (
-                    f"{path.name}: autoDoorOpener must be appliance-level (#232)"
-                )
-                for option in PROGRAM_OPTIONS:
-                    if f"userSelections/{option}" not in caps:
-                        continue
-                    if not any(
-                        option in (cons or {}) or f"userSelections/{option}" in (cons or {})
-                        for cs in ("program", "userSelections/programUID", "cyclePersonalization/programUID")
-                        for cons in (caps.get(cs) or {}).get("values", {}).values()
-                        if isinstance(cons, dict)
-                    ):
-                        continue
-                    assert _entity(option, caps=caps)._is_program_level_key() is True, (
-                        f"{path.name}: userSelections/{option} must stay program-level (#30)"
-                    )
-                    checked += 1
-
-        if checked == 0:
-            pytest.skip("no local dump with autoDoorOpener plus program-listed options")

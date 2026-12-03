@@ -1,10 +1,10 @@
 """Test API logic functions."""
 
-from custom_components.electrolux.api import (
+from custom_components.electrolux_custom.api import (
     ElectroluxLibraryEntity,
     deep_merge_dicts,
 )
-from custom_components.electrolux.util import string_to_boolean
+from custom_components.electrolux_custom.util import string_to_boolean
 
 
 class TestDeepMergeDicts:
@@ -462,7 +462,7 @@ class TestGetEntityTypeMissingBranches:
 
     def test_boolean_readwrite_with_values_returns_switch(self):
         """L239: boolean readwrite + values present → SWITCH (Electrolux bug exception)."""
-        from custom_components.electrolux.const import SWITCH
+        from custom_components.electrolux_custom.const import SWITCH
 
         entity = self._entity_with_cap(
             "lockState",
@@ -476,7 +476,7 @@ class TestGetEntityTypeMissingBranches:
 
     def test_boolean_readwrite_match_case_returns_switch(self):
         """L263-264: boolean readwrite (no values) → SWITCH via match-case."""
-        from custom_components.electrolux.const import SWITCH
+        from custom_components.electrolux_custom.const import SWITCH
 
         entity = self._entity_with_cap(
             "remoteControl",
@@ -486,7 +486,7 @@ class TestGetEntityTypeMissingBranches:
 
     def test_temperature_read_returns_sensor_platform(self):
         """L267: temperature + access=read → SENSOR platform."""
-        from custom_components.electrolux.const import SENSOR
+        from custom_components.electrolux_custom.const import SENSOR
 
         entity = self._entity_with_cap(
             "ambientTemp",
@@ -496,7 +496,7 @@ class TestGetEntityTypeMissingBranches:
 
     def test_access_read_number_returns_sensor(self):
         """L271: number type + access=read → SENSOR."""
-        from custom_components.electrolux.const import SENSOR
+        from custom_components.electrolux_custom.const import SENSOR
 
         entity = self._entity_with_cap(
             "waterLevel",
@@ -506,7 +506,7 @@ class TestGetEntityTypeMissingBranches:
 
     def test_access_write_returns_button(self):
         """L277: access=write → BUTTON."""
-        from custom_components.electrolux.const import BUTTON
+        from custom_components.electrolux_custom.const import BUTTON
 
         entity = self._entity_with_cap(
             "resetFilter",
@@ -516,7 +516,7 @@ class TestGetEntityTypeMissingBranches:
 
     def test_access_constant_returns_sensor(self):
         """L281: access=constant → SENSOR."""
-        from custom_components.electrolux.const import SENSOR
+        from custom_components.electrolux_custom.const import SENSOR
 
         entity = self._entity_with_cap(
             "firmwareVersion",
@@ -526,7 +526,7 @@ class TestGetEntityTypeMissingBranches:
 
     def test_int_type_readwrite_returns_number(self):
         """L290: int type + readwrite (no values constraint) → NUMBER."""
-        from custom_components.electrolux.const import NUMBER
+        from custom_components.electrolux_custom.const import NUMBER
 
         entity = self._entity_with_cap(
             "spinSpeed",
@@ -624,7 +624,7 @@ class TestApiPreciseCoverage:
     # L271: get_entity_type for "alert" type → SENSOR (case "alert": return SENSOR)
     def test_get_entity_type_alert_returns_sensor(self):
         """L271: type='alert' access='read' → SENSOR platform (case 'alert': return SENSOR)."""
-        from custom_components.electrolux.const import SENSOR
+        from custom_components.electrolux_custom.const import SENSOR
 
         entity = self._entity({"someAlert": {"type": "alert", "access": "read"}})
         result = entity.get_entity_type("someAlert")
@@ -633,7 +633,7 @@ class TestApiPreciseCoverage:
     # temperature readwrite → NUMBER (covers L269)
     def test_get_entity_type_temperature_readwrite_returns_number(self):
         """L269: temperature + readwrite (no values) → NUMBER platform."""
-        from custom_components.electrolux.const import NUMBER
+        from custom_components.electrolux_custom.const import NUMBER
 
         entity = self._entity(
             {
@@ -651,7 +651,7 @@ class TestApiPreciseCoverage:
     # temperature readwrite with discrete values (no min/max) → SELECT
     def test_get_entity_type_temperature_discrete_values_returns_select(self):
         """L254-259: temperature + readwrite + discrete values (no min/max) → SELECT platform."""
-        from custom_components.electrolux.const import Platform
+        from custom_components.electrolux_custom.const import Platform
 
         entity = self._entity(
             {
@@ -668,7 +668,7 @@ class TestApiPreciseCoverage:
     # L277: get_entity_type for executeCommand + read → BUTTON
     def test_get_entity_type_execute_command_read_returns_button(self):
         """L277: attr_name='executeCommand' + access='read' → BUTTON."""
-        from custom_components.electrolux.const import BUTTON
+        from custom_components.electrolux_custom.const import BUTTON
 
         entity = self._entity({"executeCommand": {"type": "string", "access": "read"}})
         result = entity.get_entity_type("executeCommand")
@@ -677,7 +677,7 @@ class TestApiPreciseCoverage:
     # Issue #200: write-only multi-command set containing ON/OFF is NOT a switch
     def test_get_entity_type_write_multi_command_returns_button(self):
         """6-value write set {ON, OFF, PAUSE, RESUME, START, STOPRESET} → BUTTON (issue #200)."""
-        from custom_components.electrolux.const import BUTTON
+        from custom_components.electrolux_custom.const import BUTTON
 
         entity = self._entity(
             {
@@ -700,7 +700,7 @@ class TestApiPreciseCoverage:
 
     def test_get_entity_type_write_five_command_set_returns_button(self):
         """5-value write set {OFF, ON, RESUME, START, STOPRESET} → BUTTON (issue #200)."""
-        from custom_components.electrolux.const import BUTTON
+        from custom_components.electrolux_custom.const import BUTTON
 
         entity = self._entity(
             {
@@ -717,7 +717,7 @@ class TestApiPreciseCoverage:
     # Issue #200: genuine write-only exact ON/OFF pair stays a SWITCH
     def test_get_entity_type_write_exact_on_off_returns_switch(self):
         """Exact write-only {ON, OFF} set (e.g. ice maker) → SWITCH (issue #200)."""
-        from custom_components.electrolux.const import SWITCH
+        from custom_components.electrolux_custom.const import SWITCH
 
         entity = self._entity(
             {"iceMaker/executeCommand": {"type": "string", "access": "write", "values": {"OFF": {}, "ON": {}}}}
@@ -727,7 +727,7 @@ class TestApiPreciseCoverage:
 
     def test_get_entity_type_write_lowercase_on_off_returns_switch(self):
         """Write-only {on, off} (lowercase, DAM AC) → SWITCH (issue #200)."""
-        from custom_components.electrolux.const import SWITCH
+        from custom_components.electrolux_custom.const import SWITCH
 
         entity = self._entity(
             {"airConditioner/executeCommand": {"type": "string", "access": "write", "values": {"off": {}, "on": {}}}}
@@ -737,7 +737,7 @@ class TestApiPreciseCoverage:
 
     def test_get_entity_type_write_command_set_without_on_returns_button(self):
         """Write-only {OFF, START} (no ON) → BUTTON, unaffected by the fix (issue #200)."""
-        from custom_components.electrolux.const import BUTTON
+        from custom_components.electrolux_custom.const import BUTTON
 
         entity = self._entity(
             {"executeCommand": {"type": "string", "access": "write", "values": {"OFF": {}, "START": {}}}}
@@ -750,6 +750,6 @@ class TestApiPreciseCoverage:
         """catalog_dw.py executeCommand entry has entity_platform=Platform.BUTTON (issue #200)."""
         from homeassistant.const import Platform
 
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         assert CATALOG_DW["executeCommand"].entity_platform == Platform.BUTTON

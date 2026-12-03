@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.electrolux.models import Appliance, Appliances
+from custom_components.electrolux_custom.models import Appliance, Appliances
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ def mock_api_client():
 @pytest.fixture
 def mock_coordinator(mock_api_client):
     """Create a mock coordinator with the necessary attributes."""
-    from custom_components.electrolux.coordinator import ElectroluxCoordinator
+    from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 
     # Mock the DataUpdateCoordinator.__init__ to avoid HA setup issues
     with patch(
@@ -326,7 +326,7 @@ async def test_auth_error_detection_in_sse():
 @pytest.mark.asyncio
 async def test_token_refresh_error_handling():
     """Test token refresh error creates issue and triggers reauth."""
-    from custom_components.electrolux.util import ElectroluxApiClient
+    from custom_components.electrolux_custom.util import ElectroluxApiClient
 
     hass = MagicMock()
     hass.config_entries.async_entries.return_value = [MagicMock()]
@@ -349,7 +349,7 @@ def test_coordinator_init_sets_attributes():
     """Test that ElectroluxCoordinator.__init__ sets all expected attributes."""
     from unittest.mock import patch
 
-    from custom_components.electrolux.coordinator import ElectroluxCoordinator
+    from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 
     mock_hass = MagicMock()
     mock_client = MagicMock()
@@ -391,7 +391,7 @@ def test_coordinator_init_sets_attributes():
 @pytest.mark.asyncio
 async def test_async_login_success():
     """async_login returns True when get_appliances_list succeeds."""
-    from custom_components.electrolux.coordinator import ElectroluxCoordinator
+    from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 
     with patch(
         "homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__",
@@ -414,8 +414,8 @@ async def test_async_login_raises_config_entry_auth_failed_on_auth_error():
     """async_login raises ConfigEntryAuthFailed when AuthenticationError is raised."""
     from homeassistant.exceptions import ConfigEntryAuthFailed
 
-    from custom_components.electrolux.coordinator import ElectroluxCoordinator
-    from custom_components.electrolux.exceptions import AuthenticationError
+    from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
+    from custom_components.electrolux_custom.exceptions import AuthenticationError
 
     with patch(
         "homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__",
@@ -438,8 +438,8 @@ async def test_async_login_raises_config_entry_not_ready_on_network_error():
     """async_login raises ConfigEntryNotReady when NetworkError is raised."""
     from homeassistant.exceptions import ConfigEntryNotReady
 
-    from custom_components.electrolux.coordinator import ElectroluxCoordinator
-    from custom_components.electrolux.exceptions import NetworkError
+    from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
+    from custom_components.electrolux_custom.exceptions import NetworkError
 
     with patch(
         "homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__",
@@ -462,7 +462,7 @@ async def test_async_login_raises_config_entry_not_ready_on_unexpected_error():
     """async_login raises ConfigEntryNotReady on unexpected exceptions."""
     from homeassistant.exceptions import ConfigEntryNotReady
 
-    from custom_components.electrolux.coordinator import ElectroluxCoordinator
+    from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 
     with patch(
         "homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__",
@@ -505,7 +505,7 @@ async def test_cancel_cleanup_tasks_cancelled_error_is_reraised(mock_coordinator
 
     with (
         patch(
-            "custom_components.electrolux.coordinator.asyncio.gather",
+            "custom_components.electrolux_custom.coordinator.asyncio.gather",
             side_effect=_fake_gather,
         ),
         pytest.raises(asyncio.CancelledError),
@@ -523,7 +523,7 @@ async def test_cancel_cleanup_tasks_generic_exception_is_swallowed(mock_coordina
     mock_task.done.return_value = True
 
     with patch(
-        "custom_components.electrolux.coordinator.asyncio.gather",
+        "custom_components.electrolux_custom.coordinator.asyncio.gather",
         side_effect=RuntimeError("gather exploded"),
     ):
         # Must NOT raise

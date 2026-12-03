@@ -52,7 +52,7 @@ class TestSensorPlatformSetup:
     @pytest.mark.asyncio
     async def test_sensor_platform_setup_success(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test successful sensor platform setup."""
-        from custom_components.electrolux.sensor import async_setup_entry
+        from custom_components.electrolux_custom.sensor import async_setup_entry
 
         # Add entities to the appliance
         mock_entity = MagicMock()
@@ -74,7 +74,7 @@ class TestSensorPlatformSetup:
     @pytest.mark.asyncio
     async def test_sensor_platform_setup_no_appliances(self, mock_hass, mock_config_entry):
         """Test sensor platform setup with no appliances."""
-        from custom_components.electrolux.sensor import async_setup_entry
+        from custom_components.electrolux_custom.sensor import async_setup_entry
 
         mock_coordinator = MagicMock()
         mock_coordinator.data = {}  # No appliances
@@ -93,7 +93,7 @@ class TestNumberPlatformSetup:
     @pytest.mark.asyncio
     async def test_number_platform_setup_success(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test successful number platform setup."""
-        from custom_components.electrolux.number import async_setup_entry
+        from custom_components.electrolux_custom.number import async_setup_entry
 
         # Add number entities
         mock_entity = MagicMock()
@@ -115,7 +115,7 @@ class TestSelectPlatformSetup:
     @pytest.mark.asyncio
     async def test_select_platform_setup_success(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test successful select platform setup."""
-        from custom_components.electrolux.select import async_setup_entry
+        from custom_components.electrolux_custom.select import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = Platform.SELECT
@@ -136,8 +136,8 @@ class TestSwitchPlatformSetup:
     @pytest.mark.asyncio
     async def test_switch_platform_setup_success(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test successful switch platform setup."""
-        from custom_components.electrolux.const import SWITCH  # Use internal constant
-        from custom_components.electrolux.switch import async_setup_entry
+        from custom_components.electrolux_custom.const import SWITCH  # Use internal constant
+        from custom_components.electrolux_custom.switch import async_setup_entry
 
         # 1. Define a specific attribute name for the test switch
         test_attr = "userSelections/EWX1493A_preWashPhase"
@@ -185,7 +185,7 @@ class TestBinarySensorPlatformSetup:
     @pytest.mark.asyncio
     async def test_binary_sensor_platform_setup_success(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test successful binary sensor platform setup."""
-        from custom_components.electrolux.binary_sensor import async_setup_entry
+        from custom_components.electrolux_custom.binary_sensor import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = Platform.BINARY_SENSOR
@@ -206,7 +206,7 @@ class TestButtonPlatformSetup:
     @pytest.mark.asyncio
     async def test_button_platform_setup_success(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test successful button platform setup."""
-        from custom_components.electrolux.button import async_setup_entry
+        from custom_components.electrolux_custom.button import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = Platform.BUTTON
@@ -227,7 +227,7 @@ class TestTextPlatformSetup:
     @pytest.mark.asyncio
     async def test_text_platform_setup_success(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test successful text platform setup."""
-        from custom_components.electrolux.text import async_setup_entry
+        from custom_components.electrolux_custom.text import async_setup_entry
 
         mock_entity = MagicMock()
         mock_entity.entity_type = Platform.TEXT
@@ -248,7 +248,7 @@ class TestClimatePlatformSetup:
     @pytest.mark.asyncio
     async def test_climate_platform_setup_ac_appliance(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test climate platform creates entity for AC appliances."""
-        from custom_components.electrolux.climate import async_setup_entry
+        from custom_components.electrolux_custom.climate import async_setup_entry
 
         # Set appliance type to AC
         mock_coordinator.data["appliances"].appliances["test_appliance_123"].appliance_type = "AC"
@@ -267,7 +267,7 @@ class TestClimatePlatformSetup:
     @pytest.mark.asyncio
     async def test_climate_platform_setup_non_ac_appliance(self, mock_hass, mock_config_entry, mock_coordinator):
         """Test climate platform ignores non-AC appliances."""
-        from custom_components.electrolux.climate import async_setup_entry
+        from custom_components.electrolux_custom.climate import async_setup_entry
 
         # Appliance type is "OV" (oven), not "AC"
         mock_coordinator.data["appliances"].appliances["test_appliance_123"].appliance_type = "OV"
@@ -285,7 +285,7 @@ class TestClimatePlatformSetup:
     @pytest.mark.asyncio
     async def test_climate_platform_setup_multiple_ac_appliances(self, mock_hass, mock_config_entry):
         """Test climate platform handles multiple AC appliances."""
-        from custom_components.electrolux.climate import async_setup_entry
+        from custom_components.electrolux_custom.climate import async_setup_entry
 
         # Create multiple AC appliances
         mock_coordinator = MagicMock()
@@ -316,7 +316,7 @@ class TestClimatePlatformSetup:
         self, mock_hass, mock_config_entry, mock_coordinator
     ):
         """Test line 53 — capabilities_dict is populated from appliance.data.capabilities."""
-        from custom_components.electrolux.climate import async_setup_entry
+        from custom_components.electrolux_custom.climate import async_setup_entry
 
         mock_appliance = mock_coordinator.data["appliances"].appliances["test_appliance_123"]
         mock_appliance.appliance_type = "AC"
@@ -348,7 +348,7 @@ class TestPlatformSetupErrorHandling:
     @pytest.mark.asyncio
     async def test_platform_setup_handles_missing_coordinator(self, mock_hass, mock_config_entry):
         """Test platform setup handles coordinator with empty data gracefully."""
-        from custom_components.electrolux.sensor import async_setup_entry
+        from custom_components.electrolux_custom.sensor import async_setup_entry
 
         mock_coordinator = MagicMock()
         mock_coordinator.data = {}  # No appliances key
@@ -363,7 +363,7 @@ class TestPlatformSetupErrorHandling:
     @pytest.mark.asyncio
     async def test_platform_setup_handles_none_appliances(self, mock_hass, mock_config_entry):
         """Test platform setup handles None appliances."""
-        from custom_components.electrolux.sensor import async_setup_entry
+        from custom_components.electrolux_custom.sensor import async_setup_entry
 
         mock_coordinator = MagicMock()
         mock_coordinator.data = {"appliances": None}

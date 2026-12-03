@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.components.sensor import SensorDeviceClass
 
-from custom_components.electrolux.cleaning_session import (
+from custom_components.electrolux_custom.cleaning_session import (
     CleaningRunTracker,
     ElectroluxLastCleaningSensor,
     create_last_cleaning_sensors,
@@ -172,7 +172,7 @@ class TestLastCleaningSensors:
         start_sensor, _end, duration_sensor, *_ = _sensors({"robotStatus": 10})
         with (
             patch(
-                "custom_components.electrolux.entity.ElectroluxEntity.async_added_to_hass",
+                "custom_components.electrolux_custom.entity.ElectroluxEntity.async_added_to_hass",
                 new=AsyncMock(),
             ),
             patch.object(
@@ -193,7 +193,7 @@ class TestLastCleaningSensors:
         sensor = _sensors({"robotStatus": 10})[4]
         with (
             patch(
-                "custom_components.electrolux.entity.ElectroluxEntity.async_added_to_hass",
+                "custom_components.electrolux_custom.entity.ElectroluxEntity.async_added_to_hass",
                 new=AsyncMock(),
             ),
             patch.object(ElectroluxLastCleaningSensor, "async_get_last_sensor_data", new=AsyncMock(return_value=None)),
@@ -204,7 +204,7 @@ class TestLastCleaningSensors:
 
 @pytest.mark.asyncio
 async def test_sensor_setup_adds_last_cleaning_for_purei9():
-    from custom_components.electrolux.sensor import async_setup_entry
+    from custom_components.electrolux_custom.sensor import async_setup_entry
 
     appliance = MagicMock(appliance_type="PUREi9", pnc_id="RVC_PNC", entities=[])
     appliance.name = "Robot"

@@ -6,11 +6,11 @@ import pytest
 from homeassistant.components.binary_sensor.const import BinarySensorDeviceClass
 from homeassistant.const import EntityCategory
 
-from custom_components.electrolux.binary_sensor import (
+from custom_components.electrolux_custom.binary_sensor import (
     ElectroluxBinarySensor,
     infer_boolean_from_enum,
 )
-from custom_components.electrolux.const import BINARY_SENSOR
+from custom_components.electrolux_custom.const import BINARY_SENSOR
 
 
 class TestInferBooleanFromEnum:
@@ -123,7 +123,7 @@ class TestElectroluxBinarySensor:
 
     def test_name_fallback_to_catalog(self, mock_coordinator, mock_capability):
         """Test name property no longer uses catalog friendly_name directly."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -154,7 +154,7 @@ class TestElectroluxBinarySensor:
 
     def test_invert_from_catalog(self, mock_coordinator, mock_capability):
         """Test invert property from catalog entry."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -229,7 +229,7 @@ class TestElectroluxBinarySensor:
 
     def test_is_on_with_invert(self, mock_coordinator, mock_capability):
         """Test is_on with invert enabled."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -401,7 +401,7 @@ class TestElectroluxBinarySensor:
 
     def test_is_on_with_state_mapping(self, mock_coordinator, mock_capability):
         """Test is_on with state mapping fallback."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,

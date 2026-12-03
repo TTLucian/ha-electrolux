@@ -1,4 +1,4 @@
-# 🏠 Home Assistant Electrolux Integration
+# 🏠 Home Assistant Electrolux Custom Integration
 
 <p align="center">
   <a href="https://github.com/TTLucian/ha-electrolux/releases/latest"><img src="https://img.shields.io/github/v/release/TTLucian/ha-electrolux?style=for-the-badge" /></a>
@@ -48,7 +48,7 @@ This is not just a design choice of this integration — it mirrors how the offi
 
 As a concrete consequence: temperature (`Temp`) and humidity (`Humidity`) sensors on air purifiers, and values like measured load weight (`measuredLoadWeight`), optisense load weight (`fcOptisenseLoadWeight`), or UI/mainboard software versions (`applianceUiSwVersion`, `applianceMainBoardSwVersion`) on washing machines and many others, all appear **only** in the reported state — none of them are listed in that appliance's capabilities. Without a real diagnostics file to prove they exist and reveal their data type, the integration cannot create those entities at all.
 
-> 📎 **Help improve support for your appliance — but only when there's something to report.** Diagnostics are required **only if something is not working** (that is what the issue templates expect): entities missing, values wrong, or controls that do nothing. In that case, values present only in reported state stay invisible without a real diagnostics file — the SDK itself only surfaces a property if it appears in capabilities — so download your diagnostics from **Settings → Devices & Services → Electrolux → three-dot menu → Download diagnostics** and [open a GitHub issue](https://github.com/TTLucian/ha-electrolux/issues) with the file attached. The one exception: appliance types listed under [Diagnostics Wanted](#-diagnostics-wanted), where a sample is wanted even if everything works. **If everything works as expected, no diagnostics are needed and there is no issue to open.**
+> 📎 **Help improve support for your appliance — but only when there's something to report.** Diagnostics are required **only if something is not working** (that is what the issue templates expect): entities missing, values wrong, or controls that do nothing. In that case, values present only in reported state stay invisible without a real diagnostics file — the SDK itself only surfaces a property if it appears in capabilities — so download your diagnostics from **Settings → Devices & Services → Electrolux Custom → three-dot menu → Download diagnostics** and [open a GitHub issue](https://github.com/TTLucian/ha-electrolux/issues) with the file attached. The one exception: appliance types listed under [Diagnostics Wanted](#-diagnostics-wanted), where a sample is wanted even if everything works. **If everything works as expected, no diagnostics are needed and there is no issue to open.**
 
 ### ✅ Fully Catalog-Supported Models (verified from diagnostic samples)
 
@@ -79,7 +79,7 @@ The following appliance types have catalog entries built from the Electrolux SDK
 
 > **⚠️ SDK stability note:** The integration uses `electrolux-group-developer-sdk` v0.7.0 or newer. Its API, key names, and appliance constants may change between releases without notice. If something stops working after a package update, the catalog or command logic may need adjusting to match the new SDK version.
 
-If you own one of these appliances, please download your diagnostics from **Settings → Devices & Services → Electrolux → three-dot menu → Download diagnostics** and [open a GitHub issue](https://github.com/TTLucian/ha-electrolux/issues) with the file attached. This is the **one exception** to the rule that diagnostics are required only if something is not working: for the types below, a sample is wanted even if everything works, because it is the single most impactful contribution you can make — a diagnostic file takes 30 seconds to generate and enables full verified support for your appliance type.
+If you own one of these appliances, please download your diagnostics from **Settings → Devices & Services → Electrolux Custom → three-dot menu → Download diagnostics** and [open a GitHub issue](https://github.com/TTLucian/ha-electrolux/issues) with the file attached. This is the **one exception** to the rule that diagnostics are required only if something is not working: for the types below, a sample is wanted even if everything works, because it is the single most impactful contribution you can make — a diagnostic file takes 30 seconds to generate and enables full verified support for your appliance type.
 
 | Appliance | Issue title | Status |
 |-----------|-------------|--------|
@@ -94,7 +94,7 @@ Washing machines, tumble dryers, dishwashers, washer dryers and ovens are alread
 The model number (PNC — Product Number Code) is the key used to identify your appliance in the catalog. It appears in the HA device info panel as **`Model: {type}-{PNC}_{suffix}`** (e.g. ` Model: TD-916099949_00`).
 
 **How to find it:**
-1. Go to **Settings → Devices & Services → Electrolux**
+1. Go to **Settings → Devices & Services → Electrolux Custom**
 2. Click on your appliance device
 3. The **Model** field in the device info card shows `Model: {type}-{PNC}_{suffix}` — the number before the `_` is your PNC (e.g. `916099949` from `Model: TD-916099949_00`)
 
@@ -154,27 +154,45 @@ All appliances must be:
 
 ### 🎯 Home Assistant Marketplace (Recommended)
 
-Starting with Home Assistant 2026.11, the **HA Marketplace** is built into Home Assistant. There is no separate integration to install. The Marketplace uses the existing catalog, so Electrolux is available there without adding a custom repository. See the [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/) for details.
+Starting with Home Assistant 2026.11, the **HA Marketplace** is built into Home Assistant. There is no separate integration to install. The Marketplace uses the existing catalog, so Electrolux Custom is available there without adding a custom repository. See the [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/) for details.
 
 1. In Home Assistant, go to **Settings** → **Marketplace**
-2. Search for "Electrolux" and open its Marketplace page
+2. Search for "Electrolux Custom" and open its Marketplace page
 3. Select **Install**
-4. Follow the prompt to set up Electrolux, or add it later under **Settings** → **Devices & services** → **Add integration**
+4. Follow the prompt to set up Electrolux Custom, or add it later under **Settings** → **Devices & services** → **Add integration**
 5. Restart Home Assistant if prompted
 
 If you installed integrations through the previous catalog before upgrading to Home Assistant 2026.11, the HA Marketplace takes over automatically and your installed integrations remain in place. Read the [Marketplace transition notes](https://hacs.xyz/docs/marketplace/) for more information.
 
 ### 🔧 Manual Installation
 
-1. Download the `custom_components/electrolux/` directory
+1. Download the `custom_components/electrolux_custom/` directory
 2. Copy it to your Home Assistant `custom_components` folder
 3. Restart Home Assistant
+
+### 🔄 Migrating from the legacy `electrolux` domain
+
+Home Assistant 2026.12 includes an official Electrolux integration that uses the `electrolux` domain. The custom integration now uses `electrolux_custom`, shown in Home Assistant as **Electrolux Custom**, so both integrations can coexist.
+
+Home Assistant does not provide a supported API for changing a config entry's domain. The custom integration therefore preserves entity and device registry records after you add the new entry:
+
+1. Keep the legacy custom entry in place temporarily. Do not delete it before the new entry has loaded.
+2. Add **Electrolux Custom** and enter the same Electrolux Developer API credentials, including the same API key.
+3. Wait for the new entry and its appliances to load.
+4. The integration matches the old custom entry by API key and moves exact legacy entity/device registry records to `electrolux_custom`. Existing entity IDs and user registry customizations are preserved when a matching record is found.
+5. Confirm that the appliances and entities are working under **Electrolux Custom**.
+6. Remove the old custom entry that contains the API Key, Access Token, and Refresh Token fields. Do not remove an official Electrolux entry that uses the official integration's authentication flow.
+7. Restart Home Assistant.
+
+If you remove the legacy entry before adding and loading **Electrolux Custom**, Home Assistant no longer provides the old entry linkage needed for registry migration. The new integration will still work, but some entities may need new entity IDs or registry customization.
+
+The internal domain uses an underscore because Home Assistant domains may contain lowercase letters, numbers, and underscores, but not hyphens. `electrolux-custom` is therefore presented as **Electrolux Custom**; its technical domain is `electrolux_custom`.
 
 ## ⚙️ Configuration
 
 1. In Home Assistant, go to **Settings** → **Devices & Services**
 2. Click **Add Integration**
-3. Search for "Electrolux"
+3. Search for "Electrolux Custom"
 4. Enter your API credentials:
    - API Key
    - Access Token
@@ -656,7 +674,7 @@ Add this to your configuration.yaml and restart Home Assistant:
 logger:
   default: info
   logs:
-    custom_components.electrolux: debug
+    custom_components.electrolux_custom: debug
 ```
 #### 2. Viewing and Filtering Raw Logs
 If you want to inspect the logs manually or copy specific lines:
@@ -706,7 +724,7 @@ Privacy Check: The integration automatically redacts any sensitive information l
 Electrolux appliances report two separate things to the cloud: their *capabilities* (what they can do — controls, modes, settings) and their *reported state* (current sensor readings, error flags, firmware version, internal counters…). The integration uses the capabilities to create entities automatically. But some sensors — like air quality readings on purifiers, or temperature sensors on certain models — only appear in the reported state, not in the capabilities. Without seeing a real diagnostics file the integration has no way to know those values exist, what unit they use, or what device class they should have. The diagnostics file contains both the full capabilities schema and a real reported state snapshot — everything needed to build a correct catalog entry for your appliance.
 
 **How to get diagnostics:**
-1. Go to **Settings → Devices & Services → Electrolux**
+1. Go to **Settings → Devices & Services → Electrolux Custom**
 2. Click on your integration entry
 3. Scroll down and click **"Download diagnostics"**
 
@@ -762,7 +780,7 @@ If you cannot upgrade immediately:
 
 1. **Wait for API Stability:** Ensure your network connection is stable and working
 2. **Remove Integration:**
-   - Go to Settings → Devices & Services → Electrolux
+   - Go to Settings → Devices & Services → Electrolux Custom
    - Click the three dots → "Delete"
 3. **Restart Home Assistant** (ensures clean state)
 4. **Re-add Integration:**

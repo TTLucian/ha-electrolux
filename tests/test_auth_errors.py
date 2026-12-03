@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.electrolux.auth_errors import (
+from custom_components.electrolux_custom.auth_errors import (
     get_error_status,
     is_auth_error,
     is_forbidden_resource_error,

@@ -17,10 +17,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.electrolux import coordinator as coord_mod
-from custom_components.electrolux.const import CONF_API_KEY
-from custom_components.electrolux.coordinator import ElectroluxCoordinator
-from custom_components.electrolux.models import Appliance, Appliances, _get_nested_value
+from custom_components.electrolux_custom import coordinator as coord_mod
+from custom_components.electrolux_custom.const import CONF_API_KEY
+from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
+from custom_components.electrolux_custom.models import Appliance, Appliances, _get_nested_value
 
 PNC = "dw1"
 

@@ -10,9 +10,9 @@ import re
 
 from homeassistant.const import EntityCategory
 
-from custom_components.electrolux.api import ElectroluxLibraryEntity
-from custom_components.electrolux.catalogs.catalog_cr import CATALOG_CR
-from custom_components.electrolux.const import ATTRIBUTES_BLACKLIST, SENSOR
+from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
+from custom_components.electrolux_custom.catalogs.catalog_cr import CATALOG_CR
+from custom_components.electrolux_custom.const import ATTRIBUTES_BLACKLIST, SENSOR
 
 # fPRPN_/fSPN_ capability names observed on real CR appliances
 # (issue #194 diagnostics + local CR samples)
@@ -104,13 +104,13 @@ class TestMdr4EntityTypes:
         assert entity.get_entity_type("applianceMainBoardSwVersion") == SENSOR
 
     def test_fridge_target_temperature_is_number(self):
-        from custom_components.electrolux.const import NUMBER
+        from custom_components.electrolux_custom.const import NUMBER
 
         entity = self._entity({"fridge": {"targetTemperatureC": {"type": "temperature", "access": "readwrite"}}})
         assert entity.get_entity_type("fridge/targetTemperatureC") == NUMBER
 
     def test_freezer_fast_mode_readwrite_is_switch(self):
-        from custom_components.electrolux.const import SWITCH
+        from custom_components.electrolux_custom.const import SWITCH
 
         caps = {"freezer": {"fastMode": {"type": "string", "access": "readwrite", "values": {"OFF": {}, "ON": {}}}}}
         entity = self._entity(caps)

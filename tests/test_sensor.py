@@ -8,8 +8,8 @@ import pytest
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import Platform, UnitOfTemperature, UnitOfTime, UnitOfVolume
 
-from custom_components.electrolux.const import SENSOR
-from custom_components.electrolux.sensor import ElectroluxSensor
+from custom_components.electrolux_custom.const import SENSOR
+from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
 
 @pytest.fixture
@@ -147,7 +147,7 @@ class TestDishwasherScoreSensor:
     @pytest.fixture
     def score_entity(self, mock_coordinator) -> ElectroluxSensor:
         """Create a score sensor using the dishwasher catalog metadata."""
-        from custom_components.electrolux.catalogs.catalog_dw import CATALOG_DW
+        from custom_components.electrolux_custom.catalogs.catalog_dw import CATALOG_DW
 
         mock_coordinator.config_entry.data = {"api_key": "test-api-key"}
         catalog_entry = CATALOG_DW["userSelections/waterScore"]
@@ -792,7 +792,7 @@ class TestSensorMissingCoverage:
         basic_sensor_entity.entity_attr = "waterTankEmpty"
         basic_sensor_entity.reported_state = {"waterTankEmpty": "STEAM_TANK_FULL"}
         basic_sensor_entity.capability = {"access": "read", "type": "boolean"}
-        with caplog.at_level(logging.WARNING, logger="custom_components.electrolux"):
+        with caplog.at_level(logging.WARNING, logger="custom_components.electrolux_custom"):
             _ = basic_sensor_entity.native_value
         assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
 
@@ -831,7 +831,7 @@ class TestSensorMissingCoverage:
         entity.hass = mock_coordinator.hass
         entity.reported_state = {"testAttribute": 300}  # valid value (not 0 or sentinel)
         with patch(
-            "custom_components.electrolux.sensor.time_seconds_to_minutes",
+            "custom_components.electrolux_custom.sensor.time_seconds_to_minutes",
             return_value=None,
         ):
             result = entity.native_value
@@ -1092,7 +1092,7 @@ class TestRvcMaintenanceCounters:
     """PUREi9 wear counters: API keys are snake_case, remaining life is shown in %."""
 
     def test_catalog_points_at_the_reported_snake_case_keys(self):
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
         assert CATALOG_RVC["mainBrushSqM"].state_path == "main_brush_sqm"
         assert CATALOG_RVC["sideBrushSqM"].state_path == "side_brush_sqm"
@@ -1102,7 +1102,7 @@ class TestRvcMaintenanceCounters:
         assert CATALOG_RVC["filterRemaining"].lifetime_sqm == 1000
 
     def _sensor(self, mock_coordinator, catalog_key, reported) -> ElectroluxSensor:
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
         entry = CATALOG_RVC[catalog_key]
         entity = ElectroluxSensor(
@@ -1257,7 +1257,7 @@ class TestRvcTranslatedStates:
     """robotStatus / dustbinStatus report translatable state keys."""
 
     def _sensor(self, mock_coordinator, catalog_key, value) -> ElectroluxSensor:
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
         entry = CATALOG_RVC[catalog_key]
         entity = ElectroluxSensor(
@@ -1319,9 +1319,9 @@ class TestRvcTranslatedStates:
         import json
         from pathlib import Path
 
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
 
-        base = Path(__file__).parent.parent / "custom_components" / "electrolux"
+        base = Path(__file__).parent.parent / "custom_components" / "electrolux_custom"
         for filename in ("strings.json", "translations/en.json", "translations/sv.json"):
             sensors = json.loads((base / filename).read_text(encoding="utf-8"))["entity"]["sensor"]
             for catalog_key, translation_key in (("robotStatus", "robotstatus"), ("dustbinStatus", "dustbinstatus")):

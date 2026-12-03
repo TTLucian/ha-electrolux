@@ -9,8 +9,9 @@ default-groups = ["dev", "test"]
 [dependency-groups]
 # Prefer the newest compatible releases within the supported compatibility ranges.
 test = [
-    "homeassistant>=2026.11.3,<2026.12.0",
-    "pytest>=9.2.0",
+    "homeassistant>=2026.11.3,<2026.13.0",
+    # pytest 9.2 deprecated pytest's CallSpec2 alias still imported by AnyIO 4.14.
+    "pytest>=9.0.0,<9.2.0",
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=4.0.0",
     "types-PyYAML>=6.0",
@@ -83,6 +84,6 @@ ignore_missing_imports = true
 # Unit tests replace bound methods with MagicMock()/closure doubles on purpose;
 # that is the standard way to exercise error paths without a real appliance.
 # Scoped to the test tree only - custom_components/ stays fully type-checked
-# (CI runs `mypy custom_components/electrolux`, which this override cannot affect).
+# (CI runs `mypy custom_components/electrolux_custom`, which this override cannot affect).
 module = "tests.*"
 disable_error_code = ["method-assign"]

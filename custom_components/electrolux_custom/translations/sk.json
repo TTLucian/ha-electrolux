@@ -1,0 +1,1858 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Nastavenie Electrolux Custom",
+                "description": "Pripojte svoje spotrebiče Electrolux pomocou poverení API z portálu Electrolux Developer Portal.\n\n**Ak chcete získať poverenia API:**\n1. Navštívte stránku {url}\n2. Zaregistrujte sa a vytvorte aplikáciu\n3. Získajte kľúč API, prístupový token a obnovovací token\n\nAk potrebujete pomoc, navštívte integračnú dokumentáciu.",
+                "data": {
+                    "api_key": "API kľúč",
+                    "access_token": "Prístupový token",
+                    "refresh_token": "Obnoviť token"
+                }
+            },
+            "reauth_validate": {
+                "title": "Znova overte Electrolux Custom",
+                "description": "Platnosť vašich tokenov Electrolux API vypršala alebo sú neplatné. Aktualizujte ich pomocou nových tokenov z portálu Electrolux Developer Portal.\n\nAk chcete vygenerovať nové tokeny, navštívte stránku {url}.",
+                "data": {
+                    "api_key": "API kľúč",
+                    "access_token": "Prístupový token",
+                    "refresh_token": "Obnoviť token"
+                }
+            },
+            "reconfigure": {
+                "title": "Prekonfigurujte Electrolux Custom",
+                "description": "Aktualizujte svoje poverenia Electrolux API.\n\nAk chcete vygenerovať nové tokeny, navštívte stránku {url}.",
+                "data": {
+                    "api_key": "API kľúč",
+                    "access_token": "Prístupový token",
+                    "refresh_token": "Obnoviť token"
+                }
+            }
+        },
+        "error": {
+            "invalid_auth": "Neplatné poverenia API. Skontrolujte svoj kľúč API, prístupový token a obnovovací token z portálu Electrolux Developer Portal."
+        },
+        "abort": {
+            "single_instance_allowed": "Je povolená iba jedna konfigurácia Electrolux.",
+            "already_configured": "Toto zariadenie je už nakonfigurované.",
+            "already_configured_account": "Tento kľúč API je už nakonfigurovaný.",
+            "entry_not_found": "Konfiguračný záznam sa nepodarilo nájsť.",
+            "reconfigure_successful": "Opätovná konfigurácia bola úspešná."
+        }
+    },
+    "options": {
+        "step": {
+            "user": {
+                "title": "Možnosti Electrolux Custom",
+                "description": "Aktualizujte svoje poverenia Electrolux API, ak ich platnosť vypršala.\n\n**Vygenerovanie nových poverení:**\n1. Navštívte stránku {url}\n2. Vygenerujte nový kľúč API, prístupový token a obnovovací token\n3. Aktualizujte polia nižšie\n\n**Bezpečnostná poznámka:** Polia Access Token a Refresh Token sú zámerne ponechané prázdne. Vždy generujte nové tokeny z portálu – nikdy nepoužívajte ani nezdieľajte existujúce tokeny.",
+                "data": {
+                    "api_key": "API kľúč",
+                    "access_token": "Prístupový token",
+                    "refresh_token": "Obnoviť token"
+                }
+            }
+        },
+        "error": {
+            "invalid_auth": "Neplatné poverenia rozhrania API. Skontrolujte svoj kľúč API, prístupový token a obnovovací token."
+        }
+    },
+    "issues": {
+        "invalid_refresh_token": {
+            "title": "Problém s autentifikáciou Electrolux Custom",
+            "fix_flow": {
+                "step": {
+                    "confirm_repair": {
+                        "title": "Aktualizujte poverenia Electrolux Custom API",
+                        "description": "Platnosť vašich tokenov Electrolux API vypršala a automatické obnovenie zlyhalo. Ak chcete obnoviť funkčnosť, zadajte nové prihlasovacie údaje z portálu Electrolux Developer Portal.\n\n**Vygenerovanie nových poverení:**\n1. Navštívte stránku {url}\n2. Vygenerujte nový kľúč API, prístupový token a obnovovací token\n3. Zadajte ich nižšie",
+                        "data": {
+                            "api_key": "API kľúč",
+                            "access_token": "Prístupový token",
+                            "refresh_token": "Obnoviť token"
+                        }
+                    }
+                },
+                "error": {
+                    "invalid_auth": "Neplatné poverenia rozhrania API. Skontrolujte svoj kľúč API, prístupový token a obnovovací token.",
+                    "invalid_format": "Neplatný formát poverení. Uistite sa, že sú všetky polia vyplnené správne.",
+                    "entry_not_found": "Záznam konfigurácie sa nenašiel."
+                },
+                "abort": {
+                    "entry_not_found": "Konfiguračný záznam sa nepodarilo nájsť."
+                }
+            }
+        }
+    },
+    "exceptions": {
+        "appliance_disconnected": {
+            "message": "Spotrebič je odpojený alebo nedostupný. Skontrolujte sieťové pripojenie spotrebiča."
+        },
+        "appliance_offline": {
+            "message": "Zariadenie je offline (aktuálny stav: {state}). Skontrolujte, či je zariadenie zapojené, či má sieťové pripojenie a či je pripojené ku cloudovým službám."
+        },
+        "appliance_state_incomplete": {
+            "message": "Nie je možné zmeniť nastavenie: stav spotrebiča je neúplný. Počkajte, kým sa zariadenie inicializuje."
+        },
+        "command_not_accepted": {
+            "message": "Spotrebič neprijal príkaz. Skontrolujte, či spotrebič podporuje túto operáciu."
+        },
+        "command_rate_limited": {
+            "message": "Bolo odoslaných príliš veľa príkazov. Chvíľu počkajte a skúste to znova."
+        },
+        "control_disabled_by_mode": {
+            "message": "{attr} nie je možné upraviť v aktuálnom režime."
+        },
+        "control_locked": {
+            "message": "{attr} je uzamknuté na {value} pre program {program}."
+        },
+        "fanspeed_disabled": {
+            "message": "Rýchlosť ventilátora nie je možné upraviť v režime {mode}. Najprv prepnite do manuálneho režimu, aby ste mohli ovládať rýchlosť ventilátora."
+        },
+        "food_probe_locked_by_program": {
+            "message": "Teplota potravinovej sondy je uzamknutá na {value}°C pre program {program}."
+        },
+        "food_probe_not_inserted": {
+            "message": "Na nastavenie cieľovej teploty je potrebné vložiť potravinovú sondu."
+        },
+        "food_probe_not_supported_by_program": {
+            "message": "Teplota potravinovej sondy nie je podporovaná programom {program}."
+        },
+        "invalid_option": {
+            "message": "Bola vybratá neplatná možnosť."
+        },
+        "invalid_preset_mode": {
+            "message": "Neplatný prednastavený režim {mode}. Dostupné režimy: {modes}."
+        },
+        "not_supported_by_program": {
+            "message": "Nemožno zmeniť {attr}: nie je podporované aktuálnym programom {program}."
+        },
+        "remote_control_disabled": {
+            "message": "Diaľkové ovládanie je pre tento spotrebič deaktivované. Aktivujte ho na ovládacom paneli spotrebiča."
+        },
+        "service_temporarily_unavailable": {
+            "message": "Služba Electrolux je dočasne nedostupná, skúste to znova."
+        },
+        "set_temperature_while_off": {
+            "message": "Nemožno nastaviť {attr}, keď je zariadenie vypnuté. Najskôr zapnite spotrebič."
+        },
+        "type_mismatch": {
+            "message": "Chyba integrácie: nezhoda typu údajov pre {attr}. Očakávaná logická hodnota."
+        },
+        "value_above_maximum": {
+            "message": "Hodnota {value} je vyššia ako maximum {max_val} pre {attr}."
+        },
+        "value_below_minimum": {
+            "message": "Hodnota {value} je nižšia ako minimum {min_val} pre {attr}."
+        }
+    },
+    "services": {
+        "start_zone_cleaning": {
+            "name": "Spustite čistenie zóny",
+            "description": "Začnite zónové čistenie na robotickom vysávači PUREi9. Zónové UUID a trvalé mapové UUID sa nachádzajú v integračnej diagnostike (mapData/mapMatch/zones a persistentMapsCreated/mapId).",
+            "fields": {
+                "persistent_map_id": {
+                    "name": "Trvalé ID mapy",
+                    "description": "UUID trvalej mapy, ktorá sa má použiť (z diagnostiky: persistentMapsCreated/mapId).",
+                    "example": "afb13c1b-b557-4a11-84a6-5bfaef90304e"
+                },
+                "zones": {
+                    "name": "Zóny",
+                    "description": "Zoznam zón na čistenie. Každý záznam potrebuje zone_id (UUID z mapData/mapMatch/zones[].uuid) a voliteľný power_mode (1=tichý, 2=inteligentný, 3=napájanie, predvolené 1).",
+                    "example": "9082f714-bdba-4f3a-892f-46b2ff2e07de"
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "tankbreserve": {
+                "name": "Rezerva nádrže B"
+            },
+            "tankareserve": {
+                "name": "Záloha nádrže A"
+            },
+            "cloud_api": {
+                "name": "API"
+            },
+            "sse_stream": {
+                "name": "Živý prenos"
+            },
+            "connectivitystate": {
+                "name": "Stav pripojenia"
+            },
+            "doorstate": {
+                "name": "Stav dverí"
+            },
+            "dish_alarm_rinse_aid_low": {
+                "name": "Oplachovací prostriedok"
+            },
+            "dish_alarm_salt_missing": {
+                "name": "Chýba soľ"
+            },
+            "foodprobeinsertionstate": {
+                "name": "Potravinová sonda"
+            },
+            "foodprobesupported": {
+                "name": "Podpora potravinovej sondy"
+            },
+            "watertrayinsertionstate": {
+                "name": "Zásobník na vodu"
+            },
+            "watertankempty": {
+                "name": "Prázdna nádrž na vodu"
+            },
+            "cleaningreminder": {
+                "name": "Upomienka na čistenie"
+            },
+            "drawerstatus": {
+                "name": "Zásuvka"
+            },
+            "humancentriclighteventstate": {
+                "name": "Svetlo zamerané na človeka"
+            },
+            "hoodautoswitchoffevent": {
+                "name": "Automatické vypnutie"
+            },
+            "appliancestate": {
+                "name": "Stav mrazničky"
+            },
+            "fanstate": {
+                "name": "Stav ventilátora extra dutiny"
+            },
+            "autosense": {
+                "name": "Autosense"
+            },
+            "maint1_occured": {
+                "name": "Vyžaduje sa údržba"
+            },
+            "maint2_occured": {
+                "name": "Vyskytla sa položka údržby 2"
+            },
+            "maint3_occured": {
+                "name": "Vyskytla sa položka údržby 3"
+            },
+            "maint4_occured": {
+                "name": "Vyskytla sa položka údržby 4"
+            },
+            "maint5_occured": {
+                "name": "Vyskytla sa položka údržby 5"
+            },
+            "maint6_occured": {
+                "name": "Vyskytla sa položka údržby 6"
+            },
+            "maint7_occured": {
+                "name": "Vyskytla sa položka údržby 7"
+            },
+            "maint8_occured": {
+                "name": "Vyskytla sa položka údržby 8"
+            },
+            "maint9_occured": {
+                "name": "Vyskytla sa položka údržby 9"
+            },
+            "maint10_occured": {
+                "name": "Vyskytla sa položka údržby 10"
+            },
+            "occured": {
+                "name": "Nastala údržba {index}"
+            },
+            "ecomode": {
+                "name": "Eco režim"
+            },
+            "hmepn_acairfilterclean": {
+                "name": "Vyžaduje sa čistenie vzduchového filtra"
+            },
+            "hmepn_acalerts": {
+                "name": "Podporované upozornenia AC"
+            },
+            "hepafilterinsertedstate": {
+                "name": "Vložený hepa filter"
+            },
+            "dooropen": {
+                "name": "Dvere otvorené"
+            },
+            "watertraylevellow": {
+                "name": "Nízka hladina zásobníka na vodu"
+            },
+            "autodustcollection": {
+                "name": "Automatický zber prachu"
+            },
+            "automoparmextension": {
+                "name": "Predĺženie ramena automatického mopu"
+            },
+            "automopdry": {
+                "name": "Automop suchý"
+            },
+            "automopwash": {
+                "name": "Automatické umývanie mopom"
+            },
+            "autodetergentusage": {
+                "name": "Použitie automatického pracieho prostriedku"
+            },
+            "mopinstalled": {
+                "name": "Mop nainštalovaný"
+            },
+            "incharger": {
+                "name": "V nabíjačke"
+            },
+            "returntowash": {
+                "name": "Vráťte sa umyť"
+            },
+            "roomselected": {
+                "name": "Vybraná miestnosť"
+            },
+            "carpetboost": {
+                "name": "Zosilnenie koberca"
+            },
+            "carpetavoid": {
+                "name": "Vyhnite sa kobercom"
+            },
+            "carpetdisplay": {
+                "name": "Displej kobercov"
+            },
+            "obstacleavoidance": {
+                "name": "Vyhýbanie sa prekážkam"
+            },
+            "dndenabled": {
+                "name": "Nerušiť je zapnuté"
+            },
+            "dnddisableairdry": {
+                "name": "Nevypínajte sušenie vzduchom"
+            },
+            "isdndpausingairdry": {
+                "name": "Neprerušujte sušenie na vzduchu"
+            },
+            "multifloormap": {
+                "name": "Viacposchodová mapa"
+            },
+            "multifloormapautoswitch": {
+                "name": "Automatické prepínanie viacpodlažných máp"
+            },
+            "robotposereliable": {
+                "name": "Spoľahlivá pozícia robota"
+            },
+            "ovwater_tank_empty": {
+                "name": "Stav vodnej nádrže"
+            },
+            "ovcleaning_ended": {
+                "name": "Stav čistenia"
+            },
+            "ovfood_probe_end_of_cooking": {
+                "name": "Sonda Koniec varenia"
+            },
+            "reverseplus": {
+                "name": "Reverzné plus"
+            },
+            "refresh": {
+                "name": "Obnoviť program"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intenzívne umývanie"
+            },
+            "ewx1493a_drymode": {
+                "name": "Režim sucha"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Ľahké železo"
+            },
+            "ewx1493a_steammode": {
+                "name": "Parný režim"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Mokrý režim"
+            },
+            "adlocalfinetuning": {
+                "name": "Automatické dávkovanie lokálne jemné ladenie"
+            },
+            "defaultsoftplus": {
+                "name": "Štandardne mäkké plus"
+            }
+        },
+        "button": {
+            "command": {
+                "name": "Sieťový príkaz"
+            },
+            "startupcommand": {
+                "name": "Príkaz na spustenie"
+            },
+            "manualsync": {
+                "name": "Manuálna synchronizácia"
+            },
+            "executecommand": {
+                "name": "Sila"
+            },
+            "executecommand_on": {
+                "name": "Zapnúť"
+            },
+            "executecommand_off": {
+                "name": "Vypnúť"
+            },
+            "executecommand_start": {
+                "name": "Spustiť"
+            },
+            "executecommand_pause": {
+                "name": "Pauza"
+            },
+            "executecommand_resume": {
+                "name": "Pokračovať"
+            },
+            "executecommand_stopreset": {
+                "name": "Zastaviť / resetovať"
+            },
+            "waterfilterstatereset": {
+                "name": "Resetujte vodný filter"
+            },
+            "airfilterstatereset": {
+                "name": "Resetujte vzduchový filter"
+            },
+            "saveappfavorite": {
+                "name": "Uložiť obľúbené"
+            },
+            "shortcutproglistcmd": {
+                "name": "Príkaz zoznamu skratiek programu"
+            },
+            "filterreset": {
+                "name": "Obnovenie filtra"
+            },
+            "hepafilterreset": {
+                "name": "Obnovenie hepa filtra"
+            },
+            "findme": {
+                "name": "Nájdi ma"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Vyčistiť personalizáciu cyklu"
+            }
+        },
+        "fan": {
+            "fan": {
+                "name": "Čistička vzduchu"
+            }
+        },
+        "number": {
+            "starttime": {
+                "name": "Čas začiatku"
+            },
+            "targetduration": {
+                "name": "Cieľové trvanie"
+            },
+            "targetfoodprobetemperaturec": {
+                "name": "Cieľová teplota potravinovej sondy c"
+            },
+            "targetfoodprobetemperaturef": {
+                "name": "Cieľová teplota potravinovej sondy f"
+            },
+            "targettemperaturec": {
+                "name": "Cieľová teplota c"
+            },
+            "targettemperaturef": {
+                "name": "Cieľová teplota f"
+            },
+            "remindertime": {
+                "name": "Čas pripomenutia hornej rúry"
+            },
+            "appliancelocaltimeoffset": {
+                "name": "Posun miestneho času spotrebiča"
+            },
+            "lightintensity": {
+                "name": "Intenzita svetla"
+            },
+            "lightcolortemperature": {
+                "name": "Teplota farby svetla"
+            },
+            "stoptime": {
+                "name": "Zastaviť čas"
+            },
+            "adtankadetstandarddose": {
+                "name": "Naplňte štandardnú dávku čistiaceho prostriedku"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Nádrž b štandardná dávka čistiaceho prostriedku"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Nádrž b štandardná dávka aviváže"
+            },
+            "adfinetunedetlevel": {
+                "name": "Jemne dolaďte hladinu pracieho prostriedku"
+            },
+            "adfinetunesoftlevel": {
+                "name": "Jemne dolaďte úroveň zmäkčovača"
+            },
+            "extrarinsenumber": {
+                "name": "Extra plákania"
+            },
+            "maint1_id": {
+                "name": "Položka údržby 1 id"
+            },
+            "maint2_id": {
+                "name": "Položka údržby 2 id"
+            },
+            "maint2_threshold": {
+                "name": "Prah položky 2 údržby"
+            },
+            "maint3_id": {
+                "name": "Položka údržby 3 id"
+            },
+            "maint3_threshold": {
+                "name": "Prah položky 3 údržby"
+            },
+            "maint4_id": {
+                "name": "Položka údržby 4 id"
+            },
+            "maint4_threshold": {
+                "name": "Prah položky údržby 4"
+            },
+            "maint5_id": {
+                "name": "Položka údržby 5 id"
+            },
+            "maint5_threshold": {
+                "name": "Prah položky 5 údržby"
+            },
+            "maint6_id": {
+                "name": "Položka údržby 6 id"
+            },
+            "maint6_threshold": {
+                "name": "Prah položky údržby 6"
+            },
+            "maint7_id": {
+                "name": "Položka údržby 7 id"
+            },
+            "maint7_threshold": {
+                "name": "Prah položky 7 údržby"
+            },
+            "maint8_id": {
+                "name": "Položka údržby 8 id"
+            },
+            "maint8_threshold": {
+                "name": "Prah položky 8 údržby"
+            },
+            "maint9_id": {
+                "name": "Položka údržby 9 id"
+            },
+            "maint9_threshold": {
+                "name": "Prah položky 9 údržby"
+            },
+            "maint10_id": {
+                "name": "Položka údržby 10 id"
+            },
+            "maint10_threshold": {
+                "name": "Prah položky 10 údržby"
+            },
+            "clearcyclepersonalizationcmd": {
+                "name": "Jasné prispôsobenie cyklu"
+            },
+            "memoryid": {
+                "name": "Pamäťový slot"
+            },
+            "dryingtime": {
+                "name": "Časované sušenie (aktívne)"
+            },
+            "timetonotify": {
+                "name": "Čas na oznámenie"
+            },
+            "anticreasevalue": {
+                "name": "Proti pokrčeniu (aktívne)"
+            },
+            "rinseaidlevel": {
+                "name": "Úroveň leštidla"
+            },
+            "targethumidity": {
+                "name": "Cieľová vlhkosť"
+            },
+            "targettemperature": {
+                "name": "Cieľová teplota"
+            },
+            "fanspeed": {
+                "name": "Rýchlosť ventilátora"
+            },
+            "humiditytarget": {
+                "name": "Cieľová vlhkosť"
+            },
+            "powermode": {
+                "name": "Režim napájania"
+            },
+            "targetmicrowavepower": {
+                "name": "Cieľový mikrovlnný výkon"
+            }
+        },
+        "select": {
+            "adtankasel": {
+                "name": "Automatická dávkovacia nádrž A"
+            },
+            "adtankbsel": {
+                "name": "Automatická dávkovacia nádrž B"
+            },
+            "drynessvalue": {
+                "name": "Úroveň suchosti"
+            },
+            "steamvalue": {
+                "name": "Úroveň pary"
+            },
+            "humiditytarget": {
+                "name": "Cieľová vlhkosť"
+            },
+            "watersoftenermode": {
+                "name": "Režim zmäkčovača vody"
+            },
+            "waterhardness": {
+                "name": "Tvrdosť vody"
+            },
+            "language": {
+                "name": "Jazyk"
+            },
+            "endofcyclesound": {
+                "name": "Zvuk konca cyklu"
+            },
+            "defaultextrarinse": {
+                "name": "Predvolené dodatočné oplachovanie"
+            },
+            "adtankbconfiguration": {
+                "name": "Konfigurácia nádrže B"
+            },
+            "adtankaconfiguration": {
+                "name": "Konfigurácia nádrže A"
+            },
+            "displaylight": {
+                "name": "Svetlo displeja"
+            },
+            "targettemperaturec": {
+                "name": "Extra teplota dutiny"
+            },
+            "mode": {
+                "name": "Režim"
+            },
+            "fanspeedsetting": {
+                "name": "Rýchlosť ventilátora"
+            },
+            "hoodfiltergreaseindication": {
+                "name": "Indikácia mazacieho filtra"
+            },
+            "command": {
+                "name": "Dwyw: príkaz"
+            },
+            "analogspinspeed": {
+                "name": "Rýchlosť"
+            },
+            "analogtemperature": {
+                "name": "Teplota"
+            },
+            "extrarinsenumber": {
+                "name": "Extra oplachovanie"
+            },
+            "programuid": {
+                "name": "Program UID"
+            },
+            "timemanagerlevel": {
+                "name": "Časový manažér"
+            },
+            "cyclepersonalization_analogspinspeed": {
+                "name": "Cyklická rýchlosť personalizácie"
+            },
+            "cyclepersonalization_analogtemperature": {
+                "name": "Teplota personalizácie cyklu"
+            },
+            "cyclepersonalization_extrarinsenumber": {
+                "name": "Cyklus personalizácie extra oplachovanie"
+            },
+            "cyclepersonalization_programuid": {
+                "name": "Cyklus personalizácie program uid"
+            },
+            "cyclepersonalization_timemanagerlevel": {
+                "name": "Manažér času personalizácie cyklu"
+            },
+            "dwywdatatodryer_programuid": {
+                "name": "Dwyw dáta do programu sušičky UID"
+            },
+            "cleaningcommand": {
+                "name": "Príkaz na čistenie"
+            },
+            "rvcmode": {
+                "name": "Režim",
+                "state": {
+                    "quiet": "Ticho",
+                    "smart": "Inteligentná",
+                    "power": "Výkon",
+                    "eco": "Eco"
+                }
+            }
+        },
+        "sensor": {
+            "fcpn_wmalert": {
+                "name": "Výstražná funkcia práčky"
+            },
+            "fcpn_wmmaintenances": {
+                "name": "Funkcia údržby práčky"
+            },
+            "pnwmanticreaseextension": {
+                "name": "Predĺžené anti- záhyby"
+            },
+            "starttime": {
+                "name": "Oneskorený začiatok"
+            },
+            "appliancefeaturefinishin": {
+                "name": "Koniec funkcie"
+            },
+            "appliancefeaturememoryposition": {
+                "name": "Funkcia polohy pamäte"
+            },
+            "categorymycare": {
+                "name": "Kategória mojej starostlivosti"
+            },
+            "categorymyhome": {
+                "name": "Moja kategória domov"
+            },
+            "categorymysport": {
+                "name": "Moja športová kategória"
+            },
+            "cycledefaultnotoverwritable": {
+                "name": "Štandardný program nie je prepisovateľný"
+            },
+            "cyclesoncontrolpanel": {
+                "name": "Programy na ovládacom paneli"
+            },
+            "pntdanticreaseextension": {
+                "name": "Predĺžené anti- záhyby"
+            },
+            "displaylight": {
+                "name": "Kontrolka displeja"
+            },
+            "alerts": {
+                "name": "Upozornenia"
+            },
+            "appliancestate": {
+                "name": "Stav spotrebiča"
+            },
+            "temperaturerepresentation": {
+                "name": "Znázornenie teploty"
+            },
+            "linkqualityindicator": {
+                "name": "Indikátor kvality spojenia sieťového rozhrania"
+            },
+            "niuswupdatecurrentdescription": {
+                "name": "Popis aktualizácie Niu sw"
+            },
+            "otastate": {
+                "name": "Stav sieťového rozhrania"
+            },
+            "swancandrevision": {
+                "name": "Sw anc a revízia"
+            },
+            "swversion": {
+                "name": "Verzia sw sieťového rozhrania"
+            },
+            "endofcyclesound": {
+                "name": "Zvuk konca cyklu"
+            },
+            "programuid": {
+                "name": "Uid programu"
+            },
+            "appliancetype": {
+                "name": "Typ spotrebiča"
+            },
+            "capabilityhash": {
+                "name": "Hash schopností"
+            },
+            "cpv": {
+                "name": "Cpv"
+            },
+            "remotecontrol": {
+                "name": "Diaľkové ovládanie"
+            },
+            "totalcyclecounter": {
+                "name": "Celkové počítadlo cyklov"
+            },
+            "appliancetotalworkingtime": {
+                "name": "Celkový pracovný čas spotrebiča"
+            },
+            "timetoend": {
+                "name": "Čas skončiť"
+            },
+            "displayfoodprobetemperature": {
+                "name": "Zobrazte teplotu potravinovej sondy"
+            },
+            "displayfoodprobetemperaturec": {
+                "name": "Zobrazenie teploty potravinovej sondy c"
+            },
+            "displayfoodprobetemperaturef": {
+                "name": "Zobrazenie teploty potravinovej sondy f"
+            },
+            "displaytemperature": {
+                "name": "Zobrazenie teploty"
+            },
+            "displaytemperaturec": {
+                "name": "Zobrazená teplota c"
+            },
+            "displaytemperaturef": {
+                "name": "Zobrazenie teploty f"
+            },
+            "processphase": {
+                "name": "Procesná fáza"
+            },
+            "program": {
+                "name": "Program"
+            },
+            "runningtime": {
+                "name": "Doba chodu"
+            },
+            "fastheatupfeature": {
+                "name": "Funkcia rýchleho ohrevu hornej rúry"
+            },
+            "preheatcomplete": {
+                "name": "Predhrievanie hornej rúry je dokončené"
+            },
+            "targetdurationendaction": {
+                "name": "Akcia ukončenia cieľového trvania hornej rúry"
+            },
+            "targetfoodprobetemperatureendaction": {
+                "name": "Činnosť ukončenia cieľovej teploty teplotnej sondy hornej rúry"
+            },
+            "watertanklevel": {
+                "name": "Horná úroveň zásobníka vody v rúre"
+            },
+            "waterhardness": {
+                "name": "Tvrdosť vody"
+            },
+            "descalingreminderstate": {
+                "name": "Pripomenutie odstraňovania vodného kameňa"
+            },
+            "clockstyle": {
+                "name": "Štýl hodín"
+            },
+            "language": {
+                "name": "Jazyk"
+            },
+            "localtimeautomaticmode": {
+                "name": "Automatický režim miestneho času"
+            },
+            "autolocaltimeoffset": {
+                "name": "Automatický posun miestneho času"
+            },
+            "favoriteorder": {
+                "name": "Obľúbená objednávka"
+            },
+            "number": {
+                "name": "Počet obľúbených objednávok"
+            },
+            "favoriteselect": {
+                "name": "Obľúbený výber"
+            },
+            "favoritestatus": {
+                "name": "Obľúbený stav"
+            },
+            "activemessageindex": {
+                "name": "Aktívny index správ"
+            },
+            "appliancemode": {
+                "name": "Režim spotrebiča"
+            },
+            "hobtohoodfanspeed": {
+                "name": "Rýchlosť ventilátora kapoty"
+            },
+            "hobtohoodstate": {
+                "name": "Stav kapucne"
+            },
+            "hoodfanlevel": {
+                "name": "Úroveň ventilátora"
+            },
+            "hoodcharcfiltertimer": {
+                "name": "Časovač uhlíkového filtra"
+            },
+            "hoodgreasefiltertimer": {
+                "name": "Časovač tukového filtra"
+            },
+            "tvocfiltertime": {
+                "name": "Čas filtrovania Tvoc"
+            },
+            "fastmodetimetoend": {
+                "name": "Čas do konca rýchleho režimu mrazničky"
+            },
+            "sensortemperaturec": {
+                "name": "Teplota mrazničky"
+            },
+            "vacationholidaymode": {
+                "name": "Dovolenkový dovolenkový režim"
+            },
+            "sensorhumidity": {
+                "name": "Vlhkosť"
+            },
+            "waterfilterstate": {
+                "name": "Stav vodného filtra"
+            },
+            "waterfilterlifetime": {
+                "name": "Životnosť vodného filtra"
+            },
+            "waterfilterflow": {
+                "name": "Prietok vodného filtra"
+            },
+            "airfilterstate": {
+                "name": "Stav vzduchového filtra"
+            },
+            "airfilterlifetime": {
+                "name": "Životnosť vzduchového filtra"
+            },
+            "coolingvalvestate": {
+                "name": "Stav chladiaceho ventilu"
+            },
+            "defrostroutinestate": {
+                "name": "Bežný stav rozmrazovania"
+            },
+            "compressorstate": {
+                "name": "Stav kompresora"
+            },
+            "compressorspeed": {
+                "name": "Rýchlosť kompresora"
+            },
+            "coefficient": {
+                "name": "Koeficient rýchlosti kompresora"
+            },
+            "exponent": {
+                "name": "Exponent rýchlosti kompresora"
+            },
+            "clonetargettemperaturemode": {
+                "name": "Režim klonovania extra dutiny"
+            },
+            "temperatureadjustingstate": {
+                "name": "Extra úprava dutiny"
+            },
+            "defrosttemperaturec": {
+                "name": "Teplota rozmrazovania výrobníka ľadu"
+            },
+            "evaporatorfanstate": {
+                "name": "Stav ventilátora výrobníka ľadu"
+            },
+            "icedispenserstate": {
+                "name": "Stav dávkovača ľadu"
+            },
+            "icetraywaterfillsetting": {
+                "name": "Nastavenie plnenia zásobníka na ľad"
+            },
+            "airfilterlifetimebuythreshold": {
+                "name": "Prahová hodnota nákupu vzduchového filtra"
+            },
+            "airfilterlifetimechangethreshold": {
+                "name": "Prah výmeny vzduchového filtra"
+            },
+            "waterfilterflowbuythreshold": {
+                "name": "Prahová hodnota nákupu vodného filtra (prietok)"
+            },
+            "waterfilterflowchangethreshold": {
+                "name": "Prahová hodnota výmeny vodného filtra (prietok)"
+            },
+            "waterfilterlifetimebuythreshold": {
+                "name": "Prahová hodnota nákupu vodného filtra (čas)"
+            },
+            "waterfilterlifetimechangethreshold": {
+                "name": "Prahová hodnota výmeny vodného filtra (čas)"
+            },
+            "appliancemainboardswversion": {
+                "name": "Verzia softvéru základnej dosky"
+            },
+            "defaultextrarinse": {
+                "name": "Predvolené extra plákanie"
+            },
+            "cyclephase": {
+                "name": "Fáza cyklu"
+            },
+            "cyclesubphase": {
+                "name": "Podfáza cyklu"
+            },
+            "measuredloadweight": {
+                "name": "Nameraná hmotnosť nákladu"
+            },
+            "doorlock": {
+                "name": "Zámok dverí"
+            },
+            "totalwashcyclescount": {
+                "name": "Celkový počet umývacích cyklov"
+            },
+            "totalwashingtime": {
+                "name": "Celková doba prania"
+            },
+            "fcoptisenseloadweight": {
+                "name": "Hmotnosť nákladu"
+            },
+            "washingnominalloadweight": {
+                "name": "Hmotnosť náplne na pranie"
+            },
+            "adtankaconfiguration": {
+                "name": "Tankovať konfiguráciu"
+            },
+            "adtankbconfiguration": {
+                "name": "Konfigurácia nádrže b"
+            },
+            "steamvalue": {
+                "name": "Úroveň pary"
+            },
+            "timemanagerlevel": {
+                "name": "Manažér času"
+            },
+            "adtankasel": {
+                "name": "Nádrž s automatickým dávkovaním a"
+            },
+            "adtankbsel": {
+                "name": "Nádrž s automatickým dávkovaním b"
+            },
+            "analogspinspeed": {
+                "name": "Rýchlosť otáčania"
+            },
+            "analogtemperature": {
+                "name": "Teplota"
+            },
+            "watersoftenermode": {
+                "name": "Režim zmäkčovača vody"
+            },
+            "maint1_threshold": {
+                "name": "Prah údržby"
+            },
+            "detergentextradosage": {
+                "name": "Extra dávkovanie pracieho prostriedku"
+            },
+            "optisenseresult": {
+                "name": "Hmotnosť nákladu"
+            },
+            "softenerextradosage": {
+                "name": "Extra dávkovanie aviváže"
+            },
+            "tankadetloadfornominalweight": {
+                "name": "Nádrž musí byť zaťažená pre nominálnu hmotnosť"
+            },
+            "tankareserve": {
+                "name": "Nádrž na rezervu"
+            },
+            "tankbdetloadfornominalweight": {
+                "name": "Nádrž b det zaťaženie pre nominálnu hmotnosť"
+            },
+            "tankbreserve": {
+                "name": "Rezerva nádrže b"
+            },
+            "waterusage": {
+                "name": "Spotreba vody"
+            },
+            "adtankadetloaded": {
+                "name": "Nádrž s čistiacim prostriedkom"
+            },
+            "adtankbdetloaded": {
+                "name": "Nádrž b na čistiaci prostriedok je naplnená"
+            },
+            "adtankbsoftloaded": {
+                "name": "Zásobník b zmäkčovač naplnený"
+            },
+            "ecolevel": {
+                "name": "Eko úroveň"
+            },
+            "applianceuiswversion": {
+                "name": "Sw verzia používateľského rozhrania zariadenia"
+            },
+            "remotenotificationpending": {
+                "name": "Čaká sa na vzdialené upozornenie"
+            },
+            "minfinishintime": {
+                "name": "Minimálny čas ukončenia"
+            },
+            "ewx1493a_wmeconomy": {
+                "name": "Ekonomický režim"
+            },
+            "adfinetunedetlevel": {
+                "name": "Jemné doladenie automatického dávkovania pracieho prostriedku"
+            },
+            "adfinetunesoftlevel": {
+                "name": "Jemné doladenie automatického dávkovania zmäkčovača"
+            },
+            "extrarinsenumber": {
+                "name": "Extra plákanie"
+            },
+            "threshold": {
+                "name": "Prah údržby {index}"
+            },
+            "timezonedatabasename": {
+                "name": "Databáza časových pásiem"
+            },
+            "totalsteamcyclecounter": {
+                "name": "Celkové počítadlo parných cyklov"
+            },
+            "prewashphase": {
+                "name": "Predmývacia fáza"
+            },
+            "dryingnominalloadweight": {
+                "name": "Nominálna hmotnosť nákladu"
+            },
+            "humiditytarget": {
+                "name": "Cieľová vlhkosť (aktívna)"
+            },
+            "tankalevel": {
+                "name": "Nádrž na úroveň"
+            },
+            "tankblevel": {
+                "name": "Úroveň nádrže b"
+            },
+            "totaldrycyclescount": {
+                "name": "Celkové suché cykly"
+            },
+            "totaldryingtime": {
+                "name": "Celková doba sušenia"
+            },
+            "totalwashdrycyclescount": {
+                "name": "Celkový počet cyklov pranie + sušenie"
+            },
+            "programsorder": {
+                "name": "Poradie programu"
+            },
+            "carelevel": {
+                "name": "Úroveň starostlivosti"
+            },
+            "drynessvalue": {
+                "name": "Úroveň suchosti (aktívna)"
+            },
+            "wmloadweight": {
+                "name": "Dwyw: hmotnosť náplne prania"
+            },
+            "wmloadmoisture": {
+                "name": "Dwyw: vlhkosť náplne prania"
+            },
+            "tdcloudtte": {
+                "name": "Dwyw: odhadovaný čas sušenia"
+            },
+            "tdecpoverload": {
+                "name": "Dwyw: príznak preťaženia zaťaženia"
+            },
+            "wmloaderror": {
+                "name": "Dwyw: chyba náplne prania"
+            },
+            "wmsn": {
+                "name": "Dwyw: sériová spárovaná podložka"
+            },
+            "command": {
+                "name": "Dwyw: príkaz"
+            },
+            "displayonfloor": {
+                "name": "Displej na podlahe"
+            },
+            "energyscore": {
+                "name": "Energetické skóre"
+            },
+            "waterscore": {
+                "name": "Vodné skóre"
+            },
+            "ecoscore": {
+                "name": "Eko skóre"
+            },
+            "miscellaneousstate": {
+                "name": "Rôzny stav"
+            },
+            "ambienttemperaturec": {
+                "name": "Teplota okolia c"
+            },
+            "ambienttemperaturef": {
+                "name": "Teplota okolia f"
+            },
+            "fanmode": {
+                "name": "Režim ventilátora"
+            },
+            "swingmode": {
+                "name": "Swing režim"
+            },
+            "ambienthumidity": {
+                "name": "Okolitá vlhkosť"
+            },
+            "filterstatus": {
+                "name": "Stav filtra"
+            },
+            "powerconsumption": {
+                "name": "Spotreba energie"
+            },
+            "energyconsumption": {
+                "name": "Spotreba energie"
+            },
+            "fanspeedstate": {
+                "name": "Stav rýchlosti ventilátora"
+            },
+            "filterstate": {
+                "name": "Stav filtra"
+            },
+            "hepafilterlifetime": {
+                "name": "Životnosť hepa filtra"
+            },
+            "appliancecategory": {
+                "name": "Kategória spotrebiča"
+            },
+            "vmno_niu": {
+                "name": "Verzia Niu"
+            },
+            "vmno_mcu": {
+                "name": "Verzia Mcu"
+            },
+            "schedulersession": {
+                "name": "Plánovač relácie"
+            },
+            "schedulermode": {
+                "name": "Režim plánovača"
+            },
+            "totalruntime": {
+                "name": "Celková doba spustenia"
+            },
+            "compressorcoolingruntime": {
+                "name": "Doba chodu chladenia kompresora"
+            },
+            "compressorheatingruntime": {
+                "name": "Doba chodu vykurovania kompresora"
+            },
+            "mainunittemp": {
+                "name": "Teplota hlavnej jednotky"
+            },
+            "loge": {
+                "name": "Prihlásiť e"
+            },
+            "logw": {
+                "name": "Log w"
+            },
+            "demandresponseau": {
+                "name": "Reakcia dopytu au"
+            },
+            "pm25": {
+                "name": "Pm2,5"
+            },
+            "pm10": {
+                "name": "Pm10"
+            },
+            "modestate": {
+                "name": "Stav režimu"
+            },
+            "filterruntime": {
+                "name": "Doba spustenia filtra"
+            },
+            "hepafilterstate": {
+                "name": "Stav hepa filtra"
+            },
+            "airqualitylevel": {
+                "name": "Úroveň kvality vzduchu"
+            },
+            "temperature": {
+                "name": "Teplota okolia"
+            },
+            "mode": {
+                "name": "Režim"
+            },
+            "temp": {
+                "name": "Teplota"
+            },
+            "humidity": {
+                "name": "Vlhkosť"
+            },
+            "pm1": {
+                "name": "Pm1"
+            },
+            "pm2_5": {
+                "name": "Pm2,5"
+            },
+            "tvoc": {
+                "name": "Tvoc"
+            },
+            "eco2": {
+                "name": "Eco2"
+            },
+            "filtertype": {
+                "name": "Typ filtra"
+            },
+            "filterlife": {
+                "name": "Životnosť filtra"
+            },
+            "workmode": {
+                "name": "Pracovný režim"
+            },
+            "aqilight": {
+                "name": "Aqi svetlo"
+            },
+            "louverswing": {
+                "name": "Hojdačka žalúzie"
+            },
+            "quietfan": {
+                "name": "Tichý ventilátor"
+            },
+            "humidificationfilter_resetdate": {
+                "name": "Dátum resetovania zvlhčovacieho filtra"
+            },
+            "filterlife_1": {
+                "name": "Životnosť filtra"
+            },
+            "filterlife_2": {
+                "name": "Životnosť filtra 2"
+            },
+            "filtertype_1": {
+                "name": "Typ filtra"
+            },
+            "filtertype_2": {
+                "name": "Typ filtra 2"
+            },
+            "filteruid_1": {
+                "name": "Filter 1 nfc tag uid"
+            },
+            "filteruid_2": {
+                "name": "Filter 2 nfc tag uid"
+            },
+            "pm2_5_approximate": {
+                "name": "Pm2,5 (približne)"
+            },
+            "uvruntime": {
+                "name": "Doba chodu UV"
+            },
+            "schedulingstate": {
+                "name": "Stav plánovania"
+            },
+            "errimpellerstuck": {
+                "name": "Chyba: obežné koleso zaseknuté"
+            },
+            "errpmnotresp": {
+                "name": "Chyba: snímač pm nereaguje"
+            },
+            "errcommsensordisplaybrd": {
+                "name": "Chyba: komunikácia zobrazovacej dosky"
+            },
+            "errcommsensoruibrd": {
+                "name": "Chyba: komunikácia dosky ui"
+            },
+            "signalstrength": {
+                "name": "Sila signálu"
+            },
+            "rssi": {
+                "name": "Rssi"
+            },
+            "filterrfid": {
+                "name": "Filter RFID"
+            },
+            "errgasnotresp": {
+                "name": "Chyba: snímač plynu nereaguje"
+            },
+            "errnfctagnotpres_1": {
+                "name": "Chyba: filter 1 značka nfc nie je prítomná"
+            },
+            "errnfctagnotpres_2": {
+                "name": "Chyba: značka nfc filtra 2 nie je prítomná"
+            },
+            "errnfctagpresnotvalid_1": {
+                "name": "Chyba: filter 1 značky nfc je neplatný"
+            },
+            "errnfctagpresnotvalid_2": {
+                "name": "Chyba: neplatná značka nfc filtra 2"
+            },
+            "errnfctransceiver_1": {
+                "name": "Chyba: filter 1 nfc transceiver"
+            },
+            "errnfctransceiver_2": {
+                "name": "Chyba: filter 2 nfc transceiver"
+            },
+            "errtemprhnotresp": {
+                "name": "Chyba: snímač teploty/vlhkosti nereaguje"
+            },
+            "errwatertrayremoved": {
+                "name": "Chyba: zásobník na vodu je odstránený"
+            },
+            "waterbucketlevel": {
+                "name": "Úroveň vedra na vodu"
+            },
+            "batterystatus": {
+                "name": "Batéria"
+            },
+            "robotstatus": {
+                "name": "Stav robota",
+                "state": {
+                    "cleaning": "Čistenie",
+                    "paused_cleaning": "Pozastavené",
+                    "spot_cleaning": "Čistenie na mieste",
+                    "paused_spot_cleaning": "Zastavené čistenie na mieste",
+                    "returning": "Návrat do prístavu",
+                    "paused_returning": "Návrat do zastávky",
+                    "returning_for_pitstop": "Návrat k dobitiu",
+                    "paused_returning_for_pitstop": "Návrat k dobitiu zastavený",
+                    "charging": "Nabíjanie",
+                    "sleeping": "Pripravený na čistenie",
+                    "error": "Chyba",
+                    "pitstop": "Nabíjanie na obnovenie",
+                    "manual_steering": "Ručné riadenie",
+                    "firmware_upgrade": "Aktualizácia softvéru"
+                }
+            },
+            "cleaningcommand": {
+                "name": "Príkaz na čistenie"
+            },
+            "dustbinstatus": {
+                "name": "Stav smetného koša",
+                "state": {
+                    "connected": "Vložené",
+                    "not_connected": "Nevložené",
+                    "full": "Úplná",
+                    "empty": "Emptied"
+                }
+            },
+            "mainbrushsqm": {
+                "name": "Použitie hlavnej kefy"
+            },
+            "sidebrushsqm": {
+                "name": "Použitie bočnej kefy"
+            },
+            "filtersqm": {
+                "name": "Použitie filtra"
+            },
+            "state": {
+                "name": "Stav čistenia"
+            },
+            "chargingstatus": {
+                "name": "Stav nabíjania"
+            },
+            "vacuummode": {
+                "name": "Vákuový režim"
+            },
+            "cleaningtype": {
+                "name": "Typ čistenia"
+            },
+            "cleaningmode": {
+                "name": "Režim čistenia"
+            },
+            "waterpumprate": {
+                "name": "Rýchlosť vodného čerpadla"
+            },
+            "waterstationaction": {
+                "name": "Akcia vodárenskej stanice"
+            },
+            "moproute": {
+                "name": "Trasa mopu"
+            },
+            "notificationevent": {
+                "name": "Oznamovacia udalosť"
+            },
+            "dirtcleanmode": {
+                "name": "Režim čistenia nečistôt"
+            },
+            "faultcode": {
+                "name": "Kód poruchy"
+            },
+            "filterusage": {
+                "name": "Použitie filtra"
+            },
+            "cleansize": {
+                "name": "Čistá veľkosť"
+            },
+            "cleantime": {
+                "name": "Čistý čas"
+            },
+            "dustbagusage": {
+                "name": "Použitie vrecka na prach"
+            },
+            "dustboxusage": {
+                "name": "Použitie prachovej nádoby"
+            },
+            "emptyingtime": {
+                "name": "Čas vyprázdňovania"
+            },
+            "mainbrushusage": {
+                "name": "Použitie hlavnej kefy"
+            },
+            "sidebrushusage": {
+                "name": "Použitie bočnej kefy"
+            },
+            "mopusage": {
+                "name": "Použitie mopu"
+            },
+            "moparmextensionfreq": {
+                "name": "Frekvencia vysúvania ramena mopu"
+            },
+            "mopdrytime": {
+                "name": "Čas schnutia mopu"
+            },
+            "mopwashfreqarea": {
+                "name": "Oblasť frekvencie umývania mopom"
+            },
+            "mopwashfreqtime": {
+                "name": "Frekvencia umývania mopom"
+            },
+            "mopwashfreqtype": {
+                "name": "Typ frekvencie umývania mopom"
+            },
+            "numberofcleaningrepetitions": {
+                "name": "Opakovania čistenia"
+            },
+            "voicevolume": {
+                "name": "Hlasitosť hlasu"
+            },
+            "upgradeprogress": {
+                "name": "Pokrok v inovácii"
+            },
+            "stationupgradestatus": {
+                "name": "Stav aktualizácie stanice"
+            },
+            "upgradestate": {
+                "name": "Stav aktualizácie"
+            },
+            "selectedroomid": {
+                "name": "ID vybratej miestnosti"
+            },
+            "maxusagedustbox": {
+                "name": "Maximálne využitie nádoby na prach"
+            },
+            "maxusagestationbag": {
+                "name": "Maximálne využitie vrecka na stanicu"
+            },
+            "dndstarttime": {
+                "name": "Dnd čas začiatku"
+            },
+            "dndendtime": {
+                "name": "Bez času ukončenia"
+            },
+            "datamodelversion": {
+                "name": "Verzia dátového modelu"
+            },
+            "basestationversion": {
+                "name": "Verzia základňovej stanice"
+            },
+            "deviceid": {
+                "name": "ID zariadenia"
+            },
+            "timezonedaylightrule": {
+                "name": "Pravidlo časového pásma denného svetla"
+            },
+            "timezonestandardname": {
+                "name": "Štandardný názov časového pásma"
+            },
+            "bintank": {
+                "name": "Nádrž na odpadky"
+            },
+            "setvoicevolume": {
+                "name": "Úroveň hlasitosti hlasu"
+            },
+            "mapid": {
+                "name": "Trvalé ID mapy"
+            },
+            "sessionid": {
+                "name": "ID relácie čistenia"
+            },
+            "completion": {
+                "name": "Dokončenie čistenia"
+            },
+            "areacovered": {
+                "name": "Oblasť pokrytá"
+            },
+            "zones": {
+                "name": "Počet zón mapy"
+            },
+            "zonestatus": {
+                "name": "Stav čistiacej zóny"
+            },
+            "ovwater_tank_empty": {
+                "name": "Stav vodnej nádrže"
+            },
+            "foodprobeinsertionstate": {
+                "name": "Potravinová sonda"
+            },
+            "ovcleaning_ended": {
+                "name": "Stav čistenia"
+            },
+            "ovfood_probe_end_of_cooking": {
+                "name": "Sonda Koniec varenia"
+            },
+            "connectivitystate": {
+                "name": "Stav pripojenia"
+            },
+            "executionstate": {
+                "name": "Popravný štát"
+            },
+            "docktype": {
+                "name": "Typ doku"
+            },
+            "filtercleanthreshold": {
+                "name": "Prahová hodnota čistenia filtra"
+            },
+            "hepafilterbuythreshold": {
+                "name": "Hraničná hodnota nákupu filtra HEPA"
+            },
+            "hepafilterchangethreshold": {
+                "name": "Prahová hodnota zmeny filtra HEPA"
+            },
+            "niustatus": {
+                "name": "Stav NIU"
+            },
+            "soundpackfile": {
+                "name": "Súbor zvukového balíka"
+            },
+            "xposition": {
+                "name": "X Pozícia"
+            },
+            "yposition": {
+                "name": "Y Pozícia"
+            },
+            "xsize": {
+                "name": "Veľkosť X"
+            },
+            "ysize": {
+                "name": "Veľkosť Y"
+            },
+            "hobcoil": {
+                "name": "Zvitok"
+            },
+            "appliancefeatureeudwywstep2": {
+                "name": "Funkcia EU Dwyw krok 2"
+            },
+            "adtankadetstandarddose": {
+                "name": "Natankujte štandardnú dávku detergentu"
+            },
+            "adtankbdetstandarddose": {
+                "name": "Štandardná dávka detergentu v nádrži b"
+            },
+            "adtankbsoftstandarddose": {
+                "name": "Štandardná dávka zmäkčovača nádrže"
+            },
+            "mainbrushremaining": {
+                "name": "Zvitok kefky"
+            },
+            "sidebrushremaining": {
+                "name": "Bočná kefka"
+            },
+            "filterremaining": {
+                "name": "Filter častíc"
+            },
+            "lastcleaningstart": {
+                "name": "Posledný začiatok čistenia"
+            },
+            "lastcleaningend": {
+                "name": "Posledný koniec čistenia"
+            },
+            "lastcleaningduration": {
+                "name": "Posledná doba čistenia"
+            },
+            "lastcleaningarea": {
+                "name": "Oblasť posledného čistenia"
+            },
+            "lastcleaningrecharges": {
+                "name": "Posledné nabíjanie"
+            }
+        },
+        "switch": {
+            "remotenotificationpending": {
+                "name": "Čaká sa na oznámenie na diaľku"
+            },
+            "uilockmode": {
+                "name": "Vnútorná detská poistka"
+            },
+            "cavitylight": {
+                "name": "Cavity light"
+            },
+            "childlock": {
+                "name": "Detská poistka"
+            },
+            "soundvolume": {
+                "name": "Hlasitosť zvuku"
+            },
+            "keysoundtone": {
+                "name": "Zvuk kľúča"
+            },
+            "windownotification": {
+                "name": "Upozornenie v okne"
+            },
+            "hoodfiltercharcenable": {
+                "name": "Aktivácia uhlíkového filtra"
+            },
+            "fastmode": {
+                "name": "Rýchly režim mrazničky"
+            },
+            "sabbathmode": {
+                "name": "Režim sabatu"
+            },
+            "ecomode": {
+                "name": "Eco režim"
+            },
+            "ui2lockmode": {
+                "name": "Režim uzamknutia Ui 2"
+            },
+            "ewx1493a_prewashphase": {
+                "name": "Predpieranie"
+            },
+            "ewx1493a_anticreasenosteam": {
+                "name": "Proti pokrčeniu (bez pary)"
+            },
+            "ewx1493a_anticreasewsteam": {
+                "name": "Proti pokrčeniu s parou"
+            },
+            "ewx1493a_nightcycle": {
+                "name": "Nočný cyklus"
+            },
+            "ewx1493a_wmeconomy": {
+                "name": "Ekonomický režim"
+            },
+            "ewx1493a_rinsehold": {
+                "name": "Zadržanie opláchnutia"
+            },
+            "ewx1493a_intensive": {
+                "name": "Intenzívne umývanie"
+            },
+            "ewx1493a_tcsensor": {
+                "name": "Snímač teploty"
+            },
+            "ewx1493a_stain": {
+                "name": "Ošetrenie škvŕn"
+            },
+            "ewx1493a_drymode": {
+                "name": "Suchý režim"
+            },
+            "ewx1493a_easyiron": {
+                "name": "Jednoduché žehlenie"
+            },
+            "ewx1493a_pod": {
+                "name": "Pod"
+            },
+            "ewx1493a_steammode": {
+                "name": "Režim pary"
+            },
+            "ewx1493a_ultramix": {
+                "name": "Ultra mix"
+            },
+            "ewx1493a_wetmode": {
+                "name": "Mokrý režim"
+            },
+            "networkinterfacealwayson": {
+                "name": "Sieť vždy zapnutá"
+            },
+            "adlocalfinetuning": {
+                "name": "Automatické dávkovanie lokálneho jemného ladenia"
+            },
+            "anticreasenosteam": {
+                "name": "Proti pokrčeniu bez pary"
+            },
+            "anticreasewsteam": {
+                "name": "Proti pokrčeniu s parou"
+            },
+            "ultramix": {
+                "name": "Ultra mix"
+            },
+            "prewashphase": {
+                "name": "Predpieranie"
+            },
+            "stain": {
+                "name": "Akcia škvrny"
+            },
+            "nightcycle": {
+                "name": "Nočný cyklus"
+            },
+            "wmeconomy": {
+                "name": "Ekonomický režim"
+            },
+            "rinsehold": {
+                "name": "Zadržanie opláchnutia"
+            },
+            "tcsensor": {
+                "name": "Snímač teploty"
+            },
+            "soak": {
+                "name": "Namočte"
+            },
+            "softener": {
+                "name": "Zmäkčovač"
+            },
+            "defaultsoftplus": {
+                "name": "Predvolené mäkké plus"
+            },
+            "intensive": {
+                "name": "Intenzívne"
+            },
+            "reverseplus": {
+                "name": "Obrátené plus"
+            },
+            "tdeconomy_eco": {
+                "name": "Eco režim"
+            },
+            "tdeconomy_night": {
+                "name": "Nočný režim"
+            },
+            "tdeconomy_quick": {
+                "name": "Rýchly režim"
+            },
+            "refresh": {
+                "name": "Obnovovací program"
+            },
+            "keytone": {
+                "name": "Tón tlačidiel"
+            },
+            "preselectlast": {
+                "name": "Vopred vyberte poslednú"
+            },
+            "extrapoweroption": {
+                "name": "Extra výkon"
+            },
+            "extrasilentoption": {
+                "name": "Extra tichý"
+            },
+            "glasscareoption": {
+                "name": "Starostlivosť o sklo"
+            },
+            "sprayzoneoption": {
+                "name": "Striekacia zóna"
+            },
+            "autodooropener": {
+                "name": "Automatický otvárač dverí"
+            },
+            "sanitizeoption": {
+                "name": "Dezinfikovať"
+            },
+            "onerackoption": {
+                "name": "Jeden stojan"
+            },
+            "zonecleanoption": {
+                "name": "Zóna čistá"
+            },
+            "xtradryoption": {
+                "name": "Extra suché"
+            },
+            "cleanairmode": {
+                "name": "Režim čistého vzduchu"
+            },
+            "sleepmode": {
+                "name": "Režim spánku"
+            },
+            "batchschedulermode": {
+                "name": "Režim dávkového plánovača"
+            },
+            "verticalswing": {
+                "name": "Vertikálna hojdačka"
+            },
+            "turbofunction": {
+                "name": "Turbo funkcia"
+            },
+            "energysavingmode": {
+                "name": "Režim úspory energie"
+            },
+            "autocleantrigger": {
+                "name": "Spúšť automatického čistenia"
+            },
+            "flappositionavoiduser": {
+                "name": "Poloha klapky zabráni používateľovi"
+            },
+            "horizontalswing": {
+                "name": "Horizontálna hojdačka"
+            },
+            "humidification": {
+                "name": "Zvlhčovanie"
+            },
+            "uilight": {
+                "name": "Ui svetlo"
+            },
+            "safetylock": {
+                "name": "Bezpečnostný zámok"
+            },
+            "ionizer": {
+                "name": "Ionizátor"
+            },
+            "uvstate": {
+                "name": "UV svetlo"
+            },
+            "mute": {
+                "name": "Stlmiť"
+            },
+            "hoodfiltercharcindication": {
+                "name": "Indikácia filtra na drevené uhlie"
+            }
+        },
+        "image": {
+            "map": {
+                "name": "Mapa"
+            }
+        }
+    }
+}

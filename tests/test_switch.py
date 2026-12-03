@@ -8,9 +8,9 @@ import pytest
 from homeassistant.const import EntityCategory
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.const import SWITCH
-from custom_components.electrolux.models import ElectroluxDevice
-from custom_components.electrolux.switch import ElectroluxSwitch, async_setup_entry
+from custom_components.electrolux_custom.const import SWITCH
+from custom_components.electrolux_custom.models import ElectroluxDevice
+from custom_components.electrolux_custom.switch import ElectroluxSwitch, async_setup_entry
 
 # Real dishwasher capabilities (verbatim excerpt of samples/DW-911473025_00.json).
 # Program constraint dicts key their entries *namespaced* —
@@ -148,7 +148,7 @@ class TestElectroluxSwitch:
 
     def test_is_on_with_state_mapping(self, mock_coordinator, mock_capability):
         """Test is_on with state mapping."""
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -202,7 +202,7 @@ class TestElectroluxSwitch:
         its own, so this is the case that kept reporting ``off``/``on`` for the
         mapped dishwasher switches in #231.
         """
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         catalog_entry = ElectroluxDevice(
             capability_info=mock_capability,
@@ -296,7 +296,7 @@ class TestElectroluxSwitch:
         switch_entity.is_remote_control_enabled = MagicMock(return_value=True)
         switch_entity.appliance_status = {"properties": {"reported": {"remoteControl": "ENABLED"}}}
 
-        with patch("custom_components.electrolux.switch.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.switch.format_command_for_appliance") as mock_format:
             mock_format.return_value = "ON"
             await switch_entity.async_turn_on()
 
@@ -309,7 +309,7 @@ class TestElectroluxSwitch:
         switch_entity.is_remote_control_enabled = MagicMock(return_value=True)
         switch_entity.appliance_status = {"properties": {"reported": {"remoteControl": "ENABLED"}}}
 
-        with patch("custom_components.electrolux.switch.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.switch.format_command_for_appliance") as mock_format:
             mock_format.return_value = "OFF"
             await switch_entity.async_turn_off()
 
@@ -365,7 +365,7 @@ class TestElectroluxSwitch:
                 }
             }
         }
-        with patch("custom_components.electrolux.switch.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.switch.format_command_for_appliance") as mock_format:
             mock_format.return_value = "ON"
             await entity.async_turn_on()
 
@@ -417,7 +417,7 @@ class TestElectroluxSwitch:
                 }
             }
         }
-        with patch("custom_components.electrolux.switch.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.switch.format_command_for_appliance") as mock_format:
             mock_format.return_value = "ON"
             await entity.async_turn_on()
 
@@ -467,7 +467,7 @@ class TestElectroluxSwitch:
         }
         entity._reported_state_cache = {"userSelections": {"programUID": "ECO"}}
 
-        with patch("custom_components.electrolux.switch.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.switch.format_command_for_appliance") as mock_format:
             mock_format.return_value = "ON"
             await entity.async_turn_on()
 
@@ -504,7 +504,7 @@ class TestElectroluxSwitch:
         entity.is_remote_control_enabled = MagicMock(return_value=True)
         entity.appliance_status = {"properties": {"reported": {"remoteControl": "ENABLED"}}}
 
-        with patch("custom_components.electrolux.switch.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.switch.format_command_for_appliance") as mock_format:
             mock_format.return_value = "ON"
             await entity.async_turn_on()
 
@@ -523,7 +523,7 @@ class TestElectroluxSwitch:
         switch_entity.is_remote_control_enabled = MagicMock(return_value=True)
         switch_entity.appliance_status = {"properties": {"reported": {"remoteControl": "ENABLED"}}}
 
-        with patch("custom_components.electrolux.switch.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.switch.format_command_for_appliance") as mock_format:
             mock_format.return_value = "ON"
             await switch_entity.async_turn_on()
 
@@ -577,7 +577,7 @@ class TestElectroluxSwitch:
         entity.appliance_status = {"properties": {"reported": {"remoteControl": "ENABLED"}}}
 
         with patch(
-            "custom_components.electrolux.switch.format_command_for_appliance",
+            "custom_components.electrolux_custom.switch.format_command_for_appliance",
             return_value="ON",
         ):
             await entity.switch(True)
@@ -608,7 +608,7 @@ class TestElectroluxSwitch:
         entity.appliance_status = {"properties": {"reported": {"remoteControl": "ENABLED"}}}
 
         with patch(
-            "custom_components.electrolux.switch.format_command_for_appliance",
+            "custom_components.electrolux_custom.switch.format_command_for_appliance",
             return_value="ON",
         ):
             await entity.switch(True)
@@ -619,7 +619,7 @@ class TestElectroluxSwitch:
     @pytest.mark.asyncio
     async def test_switch_authentication_error_triggers_reauth(self, switch_entity):
         """AuthenticationError from API triggers coordinator.handle_authentication_error."""
-        from custom_components.electrolux.util import AuthenticationError
+        from custom_components.electrolux_custom.util import AuthenticationError
 
         switch_entity.api = MagicMock()
         switch_entity.api.execute_appliance_command = AsyncMock(side_effect=AuthenticationError("token expired"))
@@ -630,11 +630,11 @@ class TestElectroluxSwitch:
 
         with (
             patch(
-                "custom_components.electrolux.switch.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.switch.execute_command_with_error_handling",
                 side_effect=AuthenticationError("token expired"),
             ),
             patch(
-                "custom_components.electrolux.switch.format_command_for_appliance",
+                "custom_components.electrolux_custom.switch.format_command_for_appliance",
                 return_value="ON",
             ),
             patch.object(switch_entity, "coordinator", mock_coord),
@@ -674,7 +674,7 @@ class TestElectroluxSwitch:
         }
 
         with patch(
-            "custom_components.electrolux.switch.format_command_for_appliance",
+            "custom_components.electrolux_custom.switch.format_command_for_appliance",
             return_value="ON",
         ):
             await entity.switch(True)
@@ -707,11 +707,11 @@ class TestElectroluxSwitch:
         generic_err = HomeAssistantError("remote control disabled")
         with (
             patch(
-                "custom_components.electrolux.switch.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.switch.execute_command_with_error_handling",
                 side_effect=generic_err,
             ),
             patch(
-                "custom_components.electrolux.switch.format_command_for_appliance",
+                "custom_components.electrolux_custom.switch.format_command_for_appliance",
                 return_value="OFF",
             ),
             pytest.raises(HomeAssistantError, match="remote control disabled"),
@@ -745,11 +745,11 @@ class TestElectroluxSwitch:
 
         with (
             patch(
-                "custom_components.electrolux.switch.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.switch.execute_command_with_error_handling",
                 return_value=None,
             ),
             patch(
-                "custom_components.electrolux.switch.format_command_for_appliance",
+                "custom_components.electrolux_custom.switch.format_command_for_appliance",
                 return_value="ON",
             ),
         ):

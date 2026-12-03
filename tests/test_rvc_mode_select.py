@@ -9,8 +9,8 @@ import pytest
 from homeassistant.const import Platform
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.const import SELECT
-from custom_components.electrolux.select import ElectroluxRvcModeSelect
+from custom_components.electrolux_custom.const import SELECT
+from custom_components.electrolux_custom.select import ElectroluxRvcModeSelect
 
 
 def _make_select(reported: dict[str, Any]) -> ElectroluxRvcModeSelect:
@@ -72,7 +72,7 @@ class TestRvcModeSelect:
     async def test_gen2_select_sends_power_mode(self, option, level):
         entity = _make_select(dict(GEN2))
         with patch(
-            "custom_components.electrolux.select.execute_command_with_error_handling", new=AsyncMock()
+            "custom_components.electrolux_custom.select.execute_command_with_error_handling", new=AsyncMock()
         ) as mock_execute:
             await entity.async_select_option(option)
         call = mock_execute.await_args
@@ -85,7 +85,7 @@ class TestRvcModeSelect:
     async def test_gen1_select_sends_power_mode_and_updates_eco(self, option, level, eco):
         entity = _make_select({"ecoMode": not eco})
         with patch(
-            "custom_components.electrolux.select.execute_command_with_error_handling", new=AsyncMock()
+            "custom_components.electrolux_custom.select.execute_command_with_error_handling", new=AsyncMock()
         ) as mock_execute:
             await entity.async_select_option(option)
         call = mock_execute.await_args
@@ -100,7 +100,7 @@ class TestRvcModeSelect:
         entity = _make_select(dict(reported))
         with (
             patch(
-                "custom_components.electrolux.select.execute_command_with_error_handling", new=AsyncMock()
+                "custom_components.electrolux_custom.select.execute_command_with_error_handling", new=AsyncMock()
             ) as mock_execute,
             pytest.raises(HomeAssistantError),
         ):
@@ -124,7 +124,7 @@ class TestRvcModeSetup:
     @pytest.mark.asyncio
     @pytest.mark.parametrize(("appliance_type", "expected"), [("PUREi9", 1), ("Gordias", 0)])
     async def test_select_setup_adds_mode_for_purei9_only(self, appliance_type, expected):
-        from custom_components.electrolux.select import async_setup_entry
+        from custom_components.electrolux_custom.select import async_setup_entry
 
         entry = MagicMock()
         entry.runtime_data = _setup_coordinator(appliance_type, [])
@@ -136,7 +136,7 @@ class TestRvcModeSetup:
     @pytest.mark.asyncio
     async def test_number_setup_keeps_power_mode(self):
         """The number entity stays next to the mode select, so existing automations keep working."""
-        from custom_components.electrolux.number import async_setup_entry
+        from custom_components.electrolux_custom.number import async_setup_entry
 
         power_mode = MagicMock(entity_type=Platform.NUMBER, entity_attr="powerMode")
         other = MagicMock(entity_type=Platform.NUMBER, entity_attr="targetTemperatureC")

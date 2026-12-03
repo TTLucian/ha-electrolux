@@ -23,7 +23,7 @@
 ### Task 1: Scalar map/session sensors (pure catalog)
 
 **Files:**
-- Modify: `custom_components/electrolux/catalogs/catalog_rvc.py` (append 5 entries to the `CATALOG_RVC` dict, before its closing `}`)
+- Modify: `custom_components/electrolux_custom/catalogs/catalog_rvc.py` (append 5 entries to the `CATALOG_RVC` dict, before its closing `}`)
 - Test: `tests/test_catalog.py` (add to `class TestCatalogRobotVacuum`)
 - Test: `tests/test_sensor.py` (add a nested-path extraction test)
 
@@ -40,8 +40,8 @@ In `tests/test_catalog.py`, inside `class TestCatalogRobotVacuum`, add:
         """Robot vacuum catalog exposes read-only map/session scalar sensors (#130)."""
         from homeassistant.const import EntityCategory
 
-        from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC
-        from custom_components.electrolux.model import ElectroluxDevice
+        from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC
+        from custom_components.electrolux_custom.model import ElectroluxDevice
 
         scalar_keys = [
             "persistentMapsCreated/mapId",
@@ -65,7 +65,7 @@ Expected: FAIL — `missing persistentMapsCreated/mapId` (KeyError/AssertionErro
 
 - [ ] **Step 3: Add the catalog entries**
 
-In `custom_components/electrolux/catalogs/catalog_rvc.py`, append these entries inside the `CATALOG_RVC` dict (just before the final closing `}`):
+In `custom_components/electrolux_custom/catalogs/catalog_rvc.py`, append these entries inside the `CATALOG_RVC` dict (just before the final closing `}`):
 
 ```python
     # --- Pure i9 read-only map / cleaning-session data (#130) ---
@@ -174,9 +174,9 @@ Expected: PASS (no production change needed — this validates the existing extr
 - [ ] **Step 7: Lint + commit**
 
 ```bash
-uv run ruff check custom_components/electrolux/catalogs/catalog_rvc.py tests/test_catalog.py tests/test_sensor.py
-uv run black custom_components/electrolux/catalogs/catalog_rvc.py tests/test_catalog.py tests/test_sensor.py
-git add custom_components/electrolux/catalogs/catalog_rvc.py tests/test_catalog.py tests/test_sensor.py
+uv run ruff check custom_components/electrolux_custom/catalogs/catalog_rvc.py tests/test_catalog.py tests/test_sensor.py
+uv run black custom_components/electrolux_custom/catalogs/catalog_rvc.py tests/test_catalog.py tests/test_sensor.py
+git add custom_components/electrolux_custom/catalogs/catalog_rvc.py tests/test_catalog.py tests/test_sensor.py
 git commit -m "feat(catalog/rvc): add read-only map/session scalar sensors (#130)
 
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
@@ -187,8 +187,8 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 ### Task 2: Derived "map zone count" sensor
 
 **Files:**
-- Modify: `custom_components/electrolux/catalogs/catalog_rvc.py` (append 1 entry)
-- Modify: `custom_components/electrolux/sensor.py` (`native_value`, add a block after `value = self.extract_value()`)
+- Modify: `custom_components/electrolux_custom/catalogs/catalog_rvc.py` (append 1 entry)
+- Modify: `custom_components/electrolux_custom/sensor.py` (`native_value`, add a block after `value = self.extract_value()`)
 - Test: `tests/test_sensor.py` (`TestRvcMapZoneSensors`)
 
 **Interfaces:**
@@ -254,7 +254,7 @@ In `catalog_rvc.py`, append inside `CATALOG_RVC` (after the Task 1 block):
 
 - [ ] **Step 4: Add the `native_value` reduction**
 
-In `custom_components/electrolux/sensor.py`, in `ElectroluxSensor.native_value`, immediately after the line `value = self.extract_value()` (currently line 126), insert:
+In `custom_components/electrolux_custom/sensor.py`, in `ElectroluxSensor.native_value`, immediately after the line `value = self.extract_value()` (currently line 126), insert:
 
 ```python
         # RVC (#130): reduce the persistent-map zone list to a count
@@ -270,9 +270,9 @@ Expected: PASS (all 3).
 - [ ] **Step 6: Lint + commit**
 
 ```bash
-uv run ruff check custom_components/electrolux/catalogs/catalog_rvc.py custom_components/electrolux/sensor.py tests/test_sensor.py
-uv run black custom_components/electrolux/catalogs/catalog_rvc.py custom_components/electrolux/sensor.py tests/test_sensor.py
-git add custom_components/electrolux/catalogs/catalog_rvc.py custom_components/electrolux/sensor.py tests/test_sensor.py
+uv run ruff check custom_components/electrolux_custom/catalogs/catalog_rvc.py custom_components/electrolux_custom/sensor.py tests/test_sensor.py
+uv run black custom_components/electrolux_custom/catalogs/catalog_rvc.py custom_components/electrolux_custom/sensor.py tests/test_sensor.py
+git add custom_components/electrolux_custom/catalogs/catalog_rvc.py custom_components/electrolux_custom/sensor.py tests/test_sensor.py
 git commit -m "feat(sensor/rvc): add derived map zone count sensor (#130)
 
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
@@ -283,8 +283,8 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 ### Task 3: Derived "cleaning zone status" summary sensor
 
 **Files:**
-- Modify: `custom_components/electrolux/catalogs/catalog_rvc.py` (append 1 entry)
-- Modify: `custom_components/electrolux/sensor.py` (`native_value` + `extra_state_attributes`)
+- Modify: `custom_components/electrolux_custom/catalogs/catalog_rvc.py` (append 1 entry)
+- Modify: `custom_components/electrolux_custom/sensor.py` (`native_value` + `extra_state_attributes`)
 - Test: `tests/test_sensor.py` (`TestRvcMapZoneSensors`)
 
 **Interfaces:**
@@ -393,9 +393,9 @@ Expected: PASS (all 3).
 - [ ] **Step 7: Lint + commit**
 
 ```bash
-uv run ruff check custom_components/electrolux/catalogs/catalog_rvc.py custom_components/electrolux/sensor.py tests/test_sensor.py
-uv run black custom_components/electrolux/catalogs/catalog_rvc.py custom_components/electrolux/sensor.py tests/test_sensor.py
-git add custom_components/electrolux/catalogs/catalog_rvc.py custom_components/electrolux/sensor.py tests/test_sensor.py
+uv run ruff check custom_components/electrolux_custom/catalogs/catalog_rvc.py custom_components/electrolux_custom/sensor.py tests/test_sensor.py
+uv run black custom_components/electrolux_custom/catalogs/catalog_rvc.py custom_components/electrolux_custom/sensor.py tests/test_sensor.py
+git add custom_components/electrolux_custom/catalogs/catalog_rvc.py custom_components/electrolux_custom/sensor.py tests/test_sensor.py
 git commit -m "feat(sensor/rvc): add cleaning zone status summary sensor (#130)
 
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
@@ -414,14 +414,14 @@ Expected: all pass, no new failures.
 
 - [ ] **Step 2: Lint the whole change**
 
-Run: `uv run ruff check custom_components/electrolux tests && uv run black --check custom_components/electrolux tests`
+Run: `uv run ruff check custom_components/electrolux_custom tests && uv run black --check custom_components/electrolux_custom tests`
 Expected: clean.
 
 - [ ] **Step 3: Confirm entity count sanity (optional manual check)**
 
 Confirm the 7 new keys are present:
 
-Run: `uv run python -c "from custom_components.electrolux.catalogs.catalog_rvc import CATALOG_RVC; print([k for k in CATALOG_RVC if k in {'persistentMapsCreated/mapId','cleaningSession/sessionId','cleaningSession/completion','cleaningSession/areaCovered','mapData/robotPoseReliable','mapData/mapMatch/zones','cleaningSession/zoneStatus'}])"`
+Run: `uv run python -c "from custom_components.electrolux_custom.catalogs.catalog_rvc import CATALOG_RVC; print([k for k in CATALOG_RVC if k in {'persistentMapsCreated/mapId','cleaningSession/sessionId','cleaningSession/completion','cleaningSession/areaCovered','mapData/robotPoseReliable','mapData/mapMatch/zones','cleaningSession/zoneStatus'}])"`
 Expected: all 7 keys listed.
 
 ---

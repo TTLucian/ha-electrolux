@@ -2,7 +2,7 @@
 # See https://help.github.com/articles/about-codeowners/ for syntax.
 
 # Integration owner
-/custom_components/electrolux/ @TTLucian
+/custom_components/electrolux_custom/ @TTLucian
 
 # Default owner for everything else - tests, workflows, docs, translations.
 # Without this, a change to tests/ or .github/ has no reviewer assigned.

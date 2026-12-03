@@ -9,8 +9,8 @@ from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.electrolux.const import NUMBER
-from custom_components.electrolux.number import ElectroluxNumber
+from custom_components.electrolux_custom.const import NUMBER
+from custom_components.electrolux_custom.number import ElectroluxNumber
 
 # Real dishwasher capabilities (verbatim excerpt of samples/DW-911473025_00.json).
 # Program constraint dicts key their entries *namespaced* —
@@ -489,7 +489,7 @@ class TestElectroluxNumber:
 
         with (
             patch.object(entity, "_is_supported_by_program", return_value=True),
-            patch("custom_components.electrolux.number.format_command_for_appliance") as mock_format,
+            patch("custom_components.electrolux_custom.number.format_command_for_appliance") as mock_format,
             patch.object(entity, "coordinator") as mock_coord,
         ):
             mock_coord.async_request_refresh = AsyncMock()
@@ -634,7 +634,7 @@ class TestElectroluxNumber:
         write_mock = MagicMock()
         object.__setattr__(entity, "async_write_ha_state", write_mock)
 
-        with patch("custom_components.electrolux.number.format_command_for_appliance") as mock_format:
+        with patch("custom_components.electrolux_custom.number.format_command_for_appliance") as mock_format:
             mock_format.return_value = 1800  # 30 minutes in seconds
             await entity.async_set_native_value(30.0)  # 30 minutes
 
@@ -756,7 +756,7 @@ class TestGetCapabilityConstraint:
     """Tests for _get_capability_constraint helper function."""
 
     def _fn(self):
-        from custom_components.electrolux.number import _get_capability_constraint
+        from custom_components.electrolux_custom.number import _get_capability_constraint
 
         return _get_capability_constraint
 
@@ -902,7 +902,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
         entity._is_supported_by_program = MagicMock(return_value=True)
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=180.0,
         ):
             await entity.async_set_native_value(180.0)
@@ -945,9 +945,9 @@ class TestNumberAsyncSetNativeValueAdvanced:
         }
 
         with (
-            caplog.at_level("DEBUG", logger="custom_components.electrolux"),
+            caplog.at_level("DEBUG", logger="custom_components.electrolux_custom"),
             patch(
-                "custom_components.electrolux.number.format_command_for_appliance",
+                "custom_components.electrolux_custom.number.format_command_for_appliance",
                 return_value=50,
             ),
         ):
@@ -984,7 +984,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
                 return_value=mock_appliance,
             ),
             patch(
-                "custom_components.electrolux.number.format_command_for_appliance",
+                "custom_components.electrolux_custom.number.format_command_for_appliance",
                 return_value=3600,
             ),
         ):
@@ -1007,7 +1007,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
         entity._is_supported_by_program = MagicMock(return_value=True)
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=1,
         ):
             await entity.async_set_native_value(1.0)
@@ -1028,7 +1028,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
         entity._is_supported_by_program = MagicMock(return_value=True)
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=50,
         ):
             await entity.async_set_native_value(50.0)
@@ -1059,7 +1059,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
 
         with (
             patch(
-                "custom_components.electrolux.number.format_command_for_appliance",
+                "custom_components.electrolux_custom.number.format_command_for_appliance",
                 return_value=30,
             ),
             pytest.raises(HomeAssistantError, match="state is incomplete"),
@@ -1108,7 +1108,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
     @pytest.mark.asyncio
     async def test_set_native_value_authentication_error_handled(self, mock_coordinator):
         """AuthenticationError from API triggers coordinator.handle_authentication_error."""
-        from custom_components.electrolux.util import AuthenticationError
+        from custom_components.electrolux_custom.util import AuthenticationError
 
         entity = self._make_entity(mock_coordinator)
         entity._is_locked_by_program = MagicMock(return_value=False)
@@ -1118,11 +1118,11 @@ class TestNumberAsyncSetNativeValueAdvanced:
 
         with (
             patch(
-                "custom_components.electrolux.number.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.number.execute_command_with_error_handling",
                 side_effect=AuthenticationError("token expired"),
             ),
             patch(
-                "custom_components.electrolux.number.format_command_for_appliance",
+                "custom_components.electrolux_custom.number.format_command_for_appliance",
                 return_value=50,
             ),
             patch.object(entity, "coordinator", mock_coordinator),
@@ -1140,11 +1140,11 @@ class TestNumberAsyncSetNativeValueAdvanced:
 
         with (
             patch(
-                "custom_components.electrolux.number.execute_command_with_error_handling",
+                "custom_components.electrolux_custom.number.execute_command_with_error_handling",
                 side_effect=HomeAssistantError("command validation failed"),
             ),
             patch(
-                "custom_components.electrolux.number.format_command_for_appliance",
+                "custom_components.electrolux_custom.number.format_command_for_appliance",
                 return_value=50,
             ),
             pytest.raises(HomeAssistantError),
@@ -1175,8 +1175,8 @@ class TestNumberMissingCoverage:
         capability=None,
         unit=None,
     ):
-        from custom_components.electrolux.const import NUMBER
-        from custom_components.electrolux.number import ElectroluxNumber
+        from custom_components.electrolux_custom.const import NUMBER
+        from custom_components.electrolux_custom.number import ElectroluxNumber
 
         if capability is None:
             capability = {
@@ -1216,7 +1216,7 @@ class TestNumberMissingCoverage:
 
     def test_device_class_catalog_entry_number_device_class(self, mock_coordinator):
         """When catalog_entry.device_class is a NumberDeviceClass instance, it's returned (line 152)."""
-        from custom_components.electrolux.number import (
+        from custom_components.electrolux_custom.number import (
             NumberDeviceClass,
         )
 
@@ -1357,7 +1357,7 @@ class TestNumberMissingCoverage:
 
     def test_native_value_time_invalid_or_not_set_uses_min(self, mock_coordinator):
         """When capability default is TIME_INVALID_OR_NOT_SET, falls back to min (lines 229-230)."""
-        from custom_components.electrolux.const import TIME_INVALID_OR_NOT_SET
+        from custom_components.electrolux_custom.const import TIME_INVALID_OR_NOT_SET
 
         entity = self._make_entity(
             mock_coordinator,
@@ -1475,7 +1475,7 @@ class TestNumberMissingCoverage:
 
     def test_is_locked_by_program_food_probe_not_inserted(self, mock_coordinator):
         """Food probe entity locked when not inserted (line 321)."""
-        from custom_components.electrolux.const import FOOD_PROBE_STATE_NOT_INSERTED
+        from custom_components.electrolux_custom.const import FOOD_PROBE_STATE_NOT_INSERTED
 
         entity = self._make_entity(
             mock_coordinator,
@@ -1571,7 +1571,7 @@ class TestNumberMissingCoverage:
 
     def test_get_converted_constraint_target_temp_f_fallback(self, mock_coordinator):
         """targetTemperatureF falls back to TEMP_OVEN_MAX_F when no val (line 485)."""
-        from custom_components.electrolux.const import TEMP_OVEN_MAX_F
+        from custom_components.electrolux_custom.const import TEMP_OVEN_MAX_F
 
         # Capability has no max so _get_capability_constraint returns None → triggers fallback
         entity = self._make_entity(
@@ -1588,7 +1588,7 @@ class TestNumberMissingCoverage:
 
     def test_get_converted_constraint_food_probe_temp_c_fallback(self, mock_coordinator):
         """targetFoodProbeTemperatureC falls back to TEMP_PROBE_MAX_C (line 487)."""
-        from custom_components.electrolux.const import TEMP_PROBE_MAX_C
+        from custom_components.electrolux_custom.const import TEMP_PROBE_MAX_C
 
         # Capability has no max so _get_capability_constraint returns None → triggers fallback
         entity = self._make_entity(
@@ -1605,7 +1605,7 @@ class TestNumberMissingCoverage:
 
     def test_get_converted_constraint_food_probe_temp_f_fallback(self, mock_coordinator):
         """targetFoodProbeTemperatureF falls back to TEMP_PROBE_MAX_F (line 489)."""
-        from custom_components.electrolux.const import TEMP_PROBE_MAX_F
+        from custom_components.electrolux_custom.const import TEMP_PROBE_MAX_F
 
         # Capability has no max so _get_capability_constraint returns None → triggers fallback
         entity = self._make_entity(
@@ -1626,7 +1626,7 @@ class TestNumberMissingCoverage:
 
     def test_get_converted_constraint_step_for_temp_control_uses_oven_step(self, mock_coordinator):
         """Step for targetTemperatureC/F uses TEMP_OVEN_STEP (line 559)."""
-        from custom_components.electrolux.const import TEMP_OVEN_STEP
+        from custom_components.electrolux_custom.const import TEMP_OVEN_STEP
 
         entity = self._make_entity(
             mock_coordinator,
@@ -1645,7 +1645,7 @@ class TestNumberMissingCoverage:
 
     def test_get_converted_constraint_step_default_fallback(self, mock_coordinator):
         """Step for unknown attr with no val returns DEFAULT_NUMBER_STEP (line 566)."""
-        from custom_components.electrolux.const import DEFAULT_NUMBER_STEP
+        from custom_components.electrolux_custom.const import DEFAULT_NUMBER_STEP
 
         entity = self._make_entity(
             mock_coordinator,
@@ -1720,7 +1720,7 @@ class TestNumberMissingCoverage:
         }
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=1200,
         ):
             await entity.async_set_native_value(1200.0)
@@ -1751,7 +1751,7 @@ class TestNumberMissingCoverage:
         }
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=1200,
         ):
             await entity.async_set_native_value(1200.0)
@@ -1786,7 +1786,7 @@ class TestNumberMissingCoverage:
         }
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=60,
         ):
             await entity.async_set_native_value(60.0)
@@ -1802,7 +1802,7 @@ class TestNumberMissingCoverage:
         """available property delegates to super().available (line 780)."""
         from unittest.mock import PropertyMock
 
-        from custom_components.electrolux.entity import ElectroluxEntity
+        from custom_components.electrolux_custom.entity import ElectroluxEntity
 
         entity = self._make_entity(mock_coordinator)
         with patch.object(
@@ -1913,7 +1913,7 @@ class TestNumberMissingCoverage:
 
     def test_is_locked_food_probe_not_inserted_connected(self, mock_coordinator):
         """food probe locked when NOT_INSERTED and connected (line 321)."""
-        from custom_components.electrolux.const import FOOD_PROBE_STATE_NOT_INSERTED
+        from custom_components.electrolux_custom.const import FOOD_PROBE_STATE_NOT_INSERTED
 
         entity = self._make_entity(
             mock_coordinator,
@@ -2052,7 +2052,7 @@ class TestNumberMissingCoverage:
         """available delegates to super and can return False too (line 798)."""
         from unittest.mock import PropertyMock
 
-        from custom_components.electrolux.entity import ElectroluxEntity
+        from custom_components.electrolux_custom.entity import ElectroluxEntity
 
         entity = self._make_entity(mock_coordinator)
         with patch.object(
@@ -2154,7 +2154,7 @@ class TestNumberMissingCoverage:
     # Lines 504-506: step where val=None from program+capability fallback
     def test_get_converted_constraint_step_no_program_no_capability(self, mock_coordinator):
         """Step with no catalog, no program, no capability constraint uses DEFAULT_NUMBER_STEP (lines 504-506)."""
-        from custom_components.electrolux.const import DEFAULT_NUMBER_STEP
+        from custom_components.electrolux_custom.const import DEFAULT_NUMBER_STEP
 
         entity = self._make_entity(
             mock_coordinator,
@@ -2247,7 +2247,7 @@ class TestNumberMissingCoverage:
         Optimistic update on ``targetTemperatureC`` keeps the slider stable
         until SSE confirms.
         """
-        from custom_components.electrolux import number as number_module
+        from custom_components.electrolux_custom import number as number_module
 
         entity = self._make_entity(
             mock_coordinator,
@@ -2297,7 +2297,7 @@ class TestNumberMissingCoverage:
         """When ``targetTemperatureC`` is absent from reported state, the
         ``_f`` write does NOT redirect — the device populates F natively
         (e.g. F-locale oven) and should be written directly."""
-        from custom_components.electrolux import number as number_module
+        from custom_components.electrolux_custom import number as number_module
 
         entity = self._make_entity(
             mock_coordinator,
@@ -2356,7 +2356,7 @@ class TestNumberMissingCoverage:
         """No trigger-based disabled flag → fall through to base availability."""
         from unittest.mock import PropertyMock
 
-        from custom_components.electrolux.entity import ElectroluxEntity
+        from custom_components.electrolux_custom.entity import ElectroluxEntity
 
         entity = self._make_entity(
             mock_coordinator,
@@ -2438,7 +2438,7 @@ class TestNumberMissingCoverage:
         """available delegates to super().available (line 798) — returns True case."""
         from unittest.mock import PropertyMock
 
-        from custom_components.electrolux.entity import ElectroluxEntity
+        from custom_components.electrolux_custom.entity import ElectroluxEntity
 
         entity = self._make_entity(mock_coordinator)
         with patch.object(
@@ -2452,7 +2452,7 @@ class TestNumberMissingCoverage:
     # L217: native_value when locked AND unit=SECONDS → time conversion
     def test_native_value_locked_unit_seconds_converts_to_minutes(self, mock_coordinator):
         """L217: locked entity with UnitOfTime.SECONDS returns converted minutes."""
-        from custom_components.electrolux.number import ElectroluxNumber
+        from custom_components.electrolux_custom.number import ElectroluxNumber
 
         entity = ElectroluxNumber(
             coordinator=mock_coordinator,
@@ -2486,7 +2486,7 @@ class TestNumberMissingCoverage:
     # L390: native_unit_of_measurement with non-SECONDS unit
     def test_native_unit_non_seconds_returns_unit_directly(self, mock_coordinator):
         """L390: when unit != SECONDS, returns self.unit directly."""
-        from custom_components.electrolux.number import ElectroluxNumber
+        from custom_components.electrolux_custom.number import ElectroluxNumber
 
         entity = ElectroluxNumber(
             coordinator=mock_coordinator,
@@ -2514,7 +2514,7 @@ class TestNumberMissingCoverage:
     # L504-506: _get_converted_constraint("step") fallback to capability step
     def test_get_converted_constraint_step_from_capability(self, mock_coordinator):
         """L504-506: step with val=None falls back to _get_capability_constraint."""
-        from custom_components.electrolux.number import ElectroluxNumber
+        from custom_components.electrolux_custom.number import ElectroluxNumber
 
         cap_with_range = {
             "type": "number",
@@ -2624,7 +2624,7 @@ class TestUserSelectionsProgramUidGate:
         entity.appliance_status = {"properties": {"reported": {"userSelections": {"programUID": "ECO"}}}}
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=20,
         ):
             await entity.async_set_native_value(20.0)
@@ -2643,7 +2643,7 @@ class TestUserSelectionsProgramUidGate:
         with (
             caplog.at_level("WARNING"),
             patch(
-                "custom_components.electrolux.number.format_command_for_appliance",
+                "custom_components.electrolux_custom.number.format_command_for_appliance",
                 return_value=20,
             ),
         ):
@@ -2660,7 +2660,7 @@ class TestUserSelectionsProgramUidGate:
         entity.appliance_status = {"properties": {"reported": {"userSelections": {"programUID": "ECO"}}}}
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=20,
         ):
             await entity.async_set_native_value(20.0)
@@ -2683,7 +2683,7 @@ class TestUserSelectionsProgramUidGate:
         entity.appliance_status = {"properties": {"reported": {"userSelections": {"programUID": "ECO"}}}}
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=20,
         ):
             await entity.async_set_native_value(20.0)
@@ -2699,7 +2699,7 @@ class TestUserSelectionsProgramUidGate:
         entity.appliance_status = {"properties": {"reported": {"userSelections": {"programUID": "ECO"}}}}
 
         with patch(
-            "custom_components.electrolux.number.format_command_for_appliance",
+            "custom_components.electrolux_custom.number.format_command_for_appliance",
             return_value=20,
         ):
             await entity.async_set_native_value(20.0)

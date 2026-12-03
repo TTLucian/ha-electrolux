@@ -8,7 +8,7 @@ import pytest
 import voluptuous as vol
 from homeassistant.helpers import config_validation as cv
 
-from custom_components.electrolux.vacuum import SERVICE_START_ZONE_CLEANING_SCHEMA
+from custom_components.electrolux_custom.vacuum import SERVICE_START_ZONE_CLEANING_SCHEMA
 
 
 def test_zone_cleaning_schema_is_an_entity_service_schema():

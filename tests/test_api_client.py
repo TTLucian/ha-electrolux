@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 
-from custom_components.electrolux.api_client import (
+from custom_components.electrolux_custom.api_client import (
     ElectroluxApiClient,
     _SseStreamDropFilter,
     _TokenRefreshHandler,
@@ -26,8 +26,8 @@ from custom_components.electrolux.api_client import (
 def _make_client(hass=None, config_entry=None):
     """Create an ElectroluxApiClient with SDK internals mocked out."""
     with (
-        patch("custom_components.electrolux.api_client.ApplianceClient") as mock_sdk,
-        patch("custom_components.electrolux.api_client.ElectroluxTokenManager") as mock_tm,
+        patch("custom_components.electrolux_custom.api_client.ApplianceClient") as mock_sdk,
+        patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
     ):
         mock_tm_instance = MagicMock()
         mock_tm_instance.set_auth_error_callback = MagicMock()
@@ -46,8 +46,8 @@ def _make_client(hass=None, config_entry=None):
 class TestGetElectroluxSession:
     def test_returns_api_client_instance(self):
         with (
-            patch("custom_components.electrolux.api_client.ApplianceClient"),
-            patch("custom_components.electrolux.api_client.ElectroluxTokenManager") as mock_tm,
+            patch("custom_components.electrolux_custom.api_client.ApplianceClient"),
+            patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
         ):
             mock_tm.return_value = MagicMock()
             hass = MagicMock()
@@ -62,8 +62,8 @@ class TestGetElectroluxSession:
 
     def test_returns_client_without_hass(self):
         with (
-            patch("custom_components.electrolux.api_client.ApplianceClient"),
-            patch("custom_components.electrolux.api_client.ElectroluxTokenManager") as mock_tm,
+            patch("custom_components.electrolux_custom.api_client.ApplianceClient"),
+            patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
         ):
             mock_tm.return_value = MagicMock()
             session = get_electrolux_session("api_key", "token", "refresh")
@@ -393,8 +393,8 @@ class TestTokenRefreshHandlerEmit:
 class TestApiClientInit:
     def test_init_without_hass_no_handler_attached(self):
         with (
-            patch("custom_components.electrolux.api_client.ApplianceClient"),
-            patch("custom_components.electrolux.api_client.ElectroluxTokenManager") as mock_tm,
+            patch("custom_components.electrolux_custom.api_client.ApplianceClient"),
+            patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
         ):
             mock_tm.return_value = MagicMock()
             client = ElectroluxApiClient("key", "access", "refresh", hass=None)
@@ -404,9 +404,9 @@ class TestApiClientInit:
     def test_init_with_hass_attaches_handler(self):
         hass = MagicMock()
         with (
-            patch("custom_components.electrolux.api_client.ApplianceClient"),
-            patch("custom_components.electrolux.api_client.ElectroluxTokenManager") as mock_tm,
-            patch("custom_components.electrolux.api_client.logging.getLogger") as mock_get_logger,
+            patch("custom_components.electrolux_custom.api_client.ApplianceClient"),
+            patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
+            patch("custom_components.electrolux_custom.api_client.logging.getLogger") as mock_get_logger,
         ):
             mock_tm_instance = MagicMock()
             mock_tm_instance.set_auth_error_callback = MagicMock()
@@ -422,10 +422,10 @@ class TestApiClientInit:
         """Exception during handler attachment is caught and logged."""
         hass = MagicMock()
         with (
-            patch("custom_components.electrolux.api_client.ApplianceClient"),
-            patch("custom_components.electrolux.api_client.ElectroluxTokenManager") as mock_tm,
+            patch("custom_components.electrolux_custom.api_client.ApplianceClient"),
+            patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
             patch(
-                "custom_components.electrolux.api_client._TokenRefreshHandler",
+                "custom_components.electrolux_custom.api_client._TokenRefreshHandler",
                 side_effect=Exception("handler init error"),
             ),
         ):
@@ -519,7 +519,7 @@ class TestReportTokenRefreshError:
             captured["issue_id"] = issue_id
 
         monkeypatch.setattr(
-            "custom_components.electrolux.api_client.issue_registry.async_create_issue",
+            "custom_components.electrolux_custom.api_client.issue_registry.async_create_issue",
             fake_create_issue,
         )
         await client._report_token_refresh_error("token failed")
@@ -537,7 +537,7 @@ class TestReportTokenRefreshError:
             captured["issue_id"] = issue_id
 
         monkeypatch.setattr(
-            "custom_components.electrolux.api_client.issue_registry.async_create_issue",
+            "custom_components.electrolux_custom.api_client.issue_registry.async_create_issue",
             fake_create_issue,
         )
         await client._report_token_refresh_error("generic failure")
@@ -550,7 +550,7 @@ class TestReportTokenRefreshError:
         client = _make_client(hass=hass)
 
         monkeypatch.setattr(
-            "custom_components.electrolux.api_client.issue_registry.async_create_issue",
+            "custom_components.electrolux_custom.api_client.issue_registry.async_create_issue",
             MagicMock(side_effect=RuntimeError("issue registry failed")),
         )
         # Should not raise
@@ -820,7 +820,7 @@ class TestGetApplianceCapabilities:
             return _details
 
         with patch(
-            "custom_components.electrolux.api_client.safe_api_call",
+            "custom_components.electrolux_custom.api_client.safe_api_call",
             side_effect=_fake_safe_call_present,
         ):
             result = await client.get_appliance_capabilities("app1")
@@ -841,7 +841,7 @@ class TestGetApplianceCapabilities:
             return _details
 
         with patch(
-            "custom_components.electrolux.api_client.safe_api_call",
+            "custom_components.electrolux_custom.api_client.safe_api_call",
             side_effect=_fake_safe_call_no_cap,
         ):
             result = await client.get_appliance_capabilities("app1")
@@ -860,7 +860,7 @@ class TestGetApplianceCapabilities:
             return _details
 
         with patch(
-            "custom_components.electrolux.api_client.safe_api_call",
+            "custom_components.electrolux_custom.api_client.safe_api_call",
             side_effect=_fake_safe_call_no_attr,
         ):
             result = await client.get_appliance_capabilities("app1")
@@ -1046,7 +1046,7 @@ class TestWatchForApplianceStateUpdates:
             return MagicMock()
 
         with patch(
-            "custom_components.electrolux.api_client.asyncio.create_task",
+            "custom_components.electrolux_custom.api_client.asyncio.create_task",
             side_effect=_create_task_side_effect,
         ) as mock_create_task:
             captured_cb["cb"](task)
@@ -1249,7 +1249,7 @@ class TestRetryWithBackoffNetworkErrorFallback:
     @pytest.mark.asyncio
     async def test_negative_max_retries_raises_network_error(self):
         """L89: range(0) loop never runs → last_exception is None → NetworkError."""
-        from custom_components.electrolux.exceptions import NetworkError
+        from custom_components.electrolux_custom.exceptions import NetworkError
 
         async def dummy():
             return "unreachable"
@@ -1333,7 +1333,7 @@ class TestHandleSseFailureNoException:
             client.hass.async_create_task = MagicMock(return_value=fake_task)
 
         with patch(
-            "custom_components.electrolux.api_client.asyncio.create_task",
+            "custom_components.electrolux_custom.api_client.asyncio.create_task",
             return_value=fake_task,
         ):
             client._client.remove_all_listeners_by_appliance_id = MagicMock()

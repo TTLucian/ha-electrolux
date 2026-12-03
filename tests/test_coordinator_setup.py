@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.electrolux.models import Appliances
+from custom_components.electrolux_custom.models import Appliances
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -18,7 +18,7 @@ from custom_components.electrolux.models import Appliances
 
 def make_coordinator():
     """Build a coordinator stub with real asyncio.Lock and needed attributes."""
-    from custom_components.electrolux.coordinator import ElectroluxCoordinator
+    from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 
     with patch(
         "homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__",
@@ -255,7 +255,7 @@ class TestSetupSingleAppliance:
         # Patch Appliance constructor to raise KeyError on the first call
         call_count = 0
 
-        from custom_components.electrolux.models import Appliance
+        from custom_components.electrolux_custom.models import Appliance
 
         original_init = Appliance.__init__
 
@@ -284,7 +284,7 @@ class TestSetupSingleAppliance:
         # Make capabilities_task.result raise RuntimeError during processing
         # by patching asyncio.gather in the context of setup_single_appliance
         with patch(
-            "custom_components.electrolux.coordinator.ElectroluxLibraryEntity",
+            "custom_components.electrolux_custom.coordinator.ElectroluxLibraryEntity",
             side_effect=RuntimeError("unexpected SDK error"),
         ):
             await coord._setup_single_appliance(appliance_json())

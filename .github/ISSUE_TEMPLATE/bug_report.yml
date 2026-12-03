@@ -87,7 +87,7 @@ body:
       label: Diagnostics File (Very Helpful!). It's now required because none of you are uploading diagnostics, and it's really hard to fix bugs without them.
       description: |
         **This really helps fix bugs faster!** Download diagnostics:
-        Settings → Devices & Services → Electrolux → Select Device → Download Diagnostics
+        Settings → Devices & Services → Electrolux Custom → Select Device → Download Diagnostics
         
         **Privacy:** Sensitive data (API keys, tokens) is automatically redacted, but please double-check before uploading.
       placeholder: Drag and drop the diagnostics JSON file here
@@ -106,7 +106,7 @@ body:
         logger:
           default: info
           logs:
-            custom_components.electrolux: debug
+            custom_components.electrolux_custom: debug
         ```
         
         Then restart HA, reproduce the issue, filter by "electrolux" keyword and paste logs below.
