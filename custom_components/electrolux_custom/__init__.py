@@ -38,7 +38,6 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import FIRST_REFRESH_TIMEOUT, ElectroluxCoordinator
-from .registry_migration import async_migrate_legacy_registry
 from .util import get_electrolux_session
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
@@ -149,13 +148,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "async_setup_entry setup_entities completed - appliances configured: %d",
         appliances_count,
     )
-
-    migrated_registry_entries = async_migrate_legacy_registry(hass, entry, coordinator)
-    if migrated_registry_entries:
-        _LOGGER.info(
-            "Preserved %d existing entity/device registry records under the new domain",
-            migrated_registry_entries,
-        )
 
     _LOGGER.debug("Running initial data refresh")
     try:

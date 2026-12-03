@@ -170,21 +170,19 @@ If you installed integrations through the previous catalog before upgrading to H
 2. Copy it to your Home Assistant `custom_components` folder
 3. Restart Home Assistant
 
-### 🔄 Migrating from the legacy `electrolux` domain
+### 🔄 Fresh setup after the HA 2026.12 domain change
 
-Home Assistant 2026.12 includes an official Electrolux integration that uses the `electrolux` domain. The custom integration now uses `electrolux_custom`, shown in Home Assistant as **Electrolux Custom**, so both integrations can coexist.
+Home Assistant 2026.12 includes an official Electrolux integration that uses the `electrolux` domain. Electrolux Custom uses `electrolux_custom`, shown in Home Assistant as **Electrolux Custom**, so both integrations can coexist.
 
-Home Assistant does not provide a supported API for changing a config entry's domain. The custom integration therefore preserves entity and device registry records after you add the new entry:
+The custom integration does not transfer or migrate credentials and registry records from the old `electrolux` entry. Both integrations use Electrolux Developer credentials and refresh tokens; using one shared refresh-token pair in both entries can invalidate the other entry.
 
-1. Keep the legacy custom entry in place temporarily. Do not delete it before the new entry has loaded.
-2. Add **Electrolux Custom** and enter the same Electrolux Developer API credentials, including the same API key.
-3. Wait for the new entry and its appliances to load.
-4. The integration matches the old custom entry by API key and moves exact legacy entity/device registry records to `electrolux_custom`. Existing entity IDs and user registry customizations are preserved when a matching record is found.
-5. Confirm that the appliances and entities are working under **Electrolux Custom**.
-6. Remove the old custom entry that contains the API Key, Access Token, and Refresh Token fields. Do not remove an official Electrolux entry that uses the official integration's authentication flow.
-7. Restart Home Assistant.
+1. Remove or disable the old custom entry that used the `electrolux` domain.
+2. If you use only Electrolux Custom, keep fresh credentials for that entry.
+3. If you use both integrations, generate a separate API key/credential set for one integration or reauthorize each entry with credentials it owns independently.
+4. Add **Electrolux Custom** manually and enter its Electrolux Developer API key, access token, and refresh token.
+5. Restart Home Assistant if needed, then verify appliances, entities, dashboards, and automations.
 
-If you remove the legacy entry before adding and loading **Electrolux Custom**, Home Assistant no longer provides the old entry linkage needed for registry migration. The new integration will still work, but some entities may need new entity IDs or registry customization.
+A completely fresh setup may create new entity IDs and may require updating dashboards or automations. Do not delete entities individually to force migration; the supported setup process recreates them for the new entry.
 
 The internal domain uses an underscore because Home Assistant domains may contain lowercase letters, numbers, and underscores, but not hyphens. `electrolux-custom` is therefore presented as **Electrolux Custom**; its technical domain is `electrolux_custom`.
 
