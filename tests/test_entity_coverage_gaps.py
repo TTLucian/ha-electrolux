@@ -564,6 +564,23 @@ class TestApplyOptimisticUpdateGaps:
         write_mock.assert_called_once()
         assert entity.reported_state.get("targetTemperatureC") == 60
 
+    def test_records_command_authority_before_optimistic_write(self):
+        """A successful optimistic write protects its exact reported path."""
+        entity = make_entity(
+            entity_attr="Fanspeed",
+            reported={"Fanspeed": 2},
+        )
+
+        entity._apply_optimistic_update("Fanspeed", 4)
+
+        entity.coordinator._record_commanded_value.assert_called_once_with(
+            "TEST_APPLIANCE_123",
+            "Fanspeed",
+            2,
+            4,
+        )
+        assert entity.reported_state["Fanspeed"] == 4
+
     def test_no_write_ha_state_when_entity_id_not_set(self):
         """async_write_ha_state is NOT called when entity_id is empty."""
         entity = make_entity(reported={"targetTemperatureC": 50})

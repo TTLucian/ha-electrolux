@@ -84,6 +84,8 @@ SSE_ORDERED_PROPERTIES = frozenset(
         ApplianceDesyncAttribute.DOOR_LOCK.value,
         ApplianceDesyncAttribute.POWER_STATE.value,
         ApplianceDesyncAttribute.WORK_MODE.value,
+        "Workmode",
+        "Fanspeed",
         ApplianceDesyncAttribute.HOB_WORK_MODE.value,
         ApplianceDesyncAttribute.STATUS.value,
         ApplianceDesyncAttribute.ROBOT_STATUS.value,
@@ -106,6 +108,7 @@ SSE_ORDERED_PROPERTIES = frozenset(
         ApplianceDesyncAttribute.CONNECTIVITY_STATE.value,
     }
 )
+SSE_ORDERED_PROPERTY_NAMES = frozenset(name.casefold() for name in SSE_ORDERED_PROPERTIES)
 # Upper bound on remembered SSE values per property, so a chatty appliance cannot
 # grow the history without limit. Entries are normally pruned by age (the authority
 # window); this only caps the worst case. Three is the minimum that catches the
@@ -224,7 +227,7 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
         # lifecycle values, used to tell a REST snapshot that is merely old apart
         # from one carrying a genuinely new value (#233).
         self._sse_value_history: dict[str, dict[str, list[tuple[float, Any]]]] = {}
-        # userSelections values sent successfully but not yet reflected by REST.
+        # Reported values sent successfully but not yet reflected by REST.
         self._commanded_value_history: dict[str, dict[str, list[tuple[float, Any]]]] = {}
 
         # Real-time API & SSE stream diagnostic tracking
@@ -633,7 +636,7 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
         cloud reports ``upperOven/targetTemperatureC`` as a single key, and the
         scope list is written in flat form.
         """
-        return path.rsplit("/", 1)[-1] in SSE_ORDERED_PROPERTIES
+        return path.rsplit("/", 1)[-1].casefold() in SSE_ORDERED_PROPERTY_NAMES
 
     def _record_sse_values(self, appliance_id: str, values: dict[str, Any]) -> None:
         """Remember recently SSE-delivered lifecycle values for this appliance.
@@ -646,6 +649,13 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
         now = self.hass.loop.time()
         per_appliance = self._sse_value_history.setdefault(appliance_id, {})
         for prop, value in values.items():
+            command_history = self._commanded_value_history.get(appliance_id, {})
+            command_path = next((path for path in command_history if path.casefold() == prop.casefold()), None)
+            commanded = command_history.get(command_path, []) if command_path else []
+            if command_path is not None and commanded and value != commanded[-1][1]:
+                command_history.pop(command_path, None)
+                if not command_history:
+                    self._commanded_value_history.pop(appliance_id)
             if not self._is_ordered_property(prop):
                 continue
             history = per_appliance.setdefault(prop, [])
@@ -726,6 +736,25 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
                 )
         return retain
 
+    def _record_commanded_value(
+        self,
+        appliance_id: str,
+        path: str,
+        previous: Any,
+        commanded: Any,
+    ) -> None:
+        """Remember a successful command until REST or SSE confirms a value."""
+        now = self.hass.loop.time()
+        per_appliance = self._commanded_value_history.setdefault(appliance_id, {})
+        history = per_appliance.setdefault(path, [])
+        if not history or history[-1][1] != previous:
+            history.append((now, previous))
+        history.append((now, commanded))
+        while len(history) > 1 and now - history[1][0] > COMMAND_STATE_AUTHORITY_WINDOW:
+            history.pop(0)
+        if len(history) > COMMAND_VALUE_HISTORY_MAX:
+            del history[: len(history) - COMMAND_VALUE_HISTORY_MAX]
+
     def _record_commanded_user_selections(
         self,
         appliance_id: str,
@@ -733,21 +762,14 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
         commanded: dict[str, Any],
     ) -> None:
         """Remember the values in successful full-selection writes until REST confirms them."""
-        now = self.hass.loop.time()
-        per_appliance = self._commanded_value_history.setdefault(appliance_id, {})
         for key, value in commanded.items():
-            if key == "programUID":
-                continue
-            path = f"userSelections/{key}"
-            history = per_appliance.setdefault(path, [])
-            previous_value = previous.get(key)
-            if not history or history[-1][1] != previous_value:
-                history.append((now, previous_value))
-            history.append((now, value))
-            while len(history) > 1 and now - history[1][0] > COMMAND_STATE_AUTHORITY_WINDOW:
-                history.pop(0)
-            if len(history) > COMMAND_VALUE_HISTORY_MAX:
-                del history[: len(history) - COMMAND_VALUE_HISTORY_MAX]
+            if key != "programUID":
+                self._record_commanded_value(
+                    appliance_id,
+                    f"userSelections/{key}",
+                    previous.get(key),
+                    value,
+                )
 
     def _clear_commanded_user_selections(self, appliance_id: str) -> None:
         """Stop retaining selections from the program that was just changed."""
@@ -769,7 +791,7 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
         return None
 
     def _superseded_by_command(self, appliance_id: str, reported: dict[str, Any]) -> set[str]:
-        """Retain REST values that disagree with a recent full-selection write."""
+        """Retain REST values that disagree with a recent successful write."""
         per_appliance = self._commanded_value_history.get(appliance_id)
         if not per_appliance or not isinstance(reported, dict):
             return set()
