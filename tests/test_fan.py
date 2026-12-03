@@ -908,6 +908,10 @@ class TestSendCommand:
         """The custom Workmode optimistic path records the successful command."""
         fan = _make_fan(is_dam=False)
         fan.coordinator._record_commanded_value = MagicMock()
+    def test_apply_workmode_state_updates_siblings(self):
+        """A Workmode write refreshes entities sharing the reported state."""
+        fan = _make_fan(is_dam=False)
+        fan.coordinator.async_set_updated_data = MagicMock()
 
         fan._apply_workmode_state("Auto")
 
@@ -923,6 +927,12 @@ class TestSendCommand:
         """The custom Fanspeed optimistic path records the successful command."""
         fan = _make_fan(is_dam=False)
         fan.coordinator._record_commanded_value = MagicMock()
+        fan.coordinator.async_set_updated_data.assert_called_once_with(fan.coordinator.data)
+
+    def test_apply_fanspeed_state_updates_siblings(self):
+        """A Fanspeed write refreshes entities sharing the reported value."""
+        fan = _make_fan(is_dam=False)
+        fan.coordinator.async_set_updated_data = MagicMock()
 
         fan._apply_fanspeed_state(4)
 
@@ -933,6 +943,7 @@ class TestSendCommand:
             5,
             4,
         )
+        fan.coordinator.async_set_updated_data.assert_called_once_with(fan.coordinator.data)
 
 
 # ---------------------------------------------------------------------------

@@ -13,7 +13,7 @@ from homeassistant.const import (
     UnitOfTime,
 )
 
-from ..const import FAN
+from ..const import FAN, SENSOR
 from ..model import ElectroluxDevice
 
 CATALOG_AP = {
@@ -127,6 +127,18 @@ CATALOG_AP = {
         entity_category=None,
         entity_icon="mdi:fan",
         friendly_name="Fan Speed",
+    ),
+    # Dedicated read-only view of the reported speed. This remains available in
+    # Auto/Quiet/PowerOff modes, even when the writable Fanspeed control is locked.
+    "FanspeedState": ElectroluxDevice(
+        capability_info={"access": "read", "type": "number"},
+        state_path="Fanspeed",
+        device_class=None,
+        unit=None,
+        entity_category=None,
+        entity_icon="mdi:fan",
+        friendly_name="Fan Speed State",
+        entity_platform=SENSOR,
     ),
     # Fuji accepts the command as FanSpeed but reports the state as Fanspeed.
     # Prefer the advertised command key when both API spellings are present.

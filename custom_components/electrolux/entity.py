@@ -551,6 +551,7 @@ class ElectroluxEntity(CoordinatorEntity):
         if not isinstance(reported, dict):
             return
         applied = False
+        constraints_changed = False
 
         for trigger in triggers:
             if not isinstance(trigger, dict):
@@ -580,7 +581,11 @@ class ElectroluxEntity(CoordinatorEntity):
 
             action = trigger.get("action", {})
             for affected_key, action_def in action.items():
-                if not isinstance(action_def, dict) or "default" not in action_def:
+                if not isinstance(action_def, dict):
+                    continue
+                if "default" not in action_def:
+                    if affected_key != attr:
+                        constraints_changed = True
                     continue
                 triggered_value = action_def["default"]
                 # "$default" is a sentinel meaning "restore the program default" or
@@ -608,6 +613,8 @@ class ElectroluxEntity(CoordinatorEntity):
                 # _is_disabled_by_trigger handles availability/lockout via a
                 # separate code path against the same ``action_def``.
                 if action_def.keys() != {"default"}:
+                    if affected_key != attr:
+                        constraints_changed = True
                     _LOGGER.debug(
                         "Skipping trigger default for %s — action declares constraints, not a forced value",
                         affected_key,
@@ -656,10 +663,10 @@ class ElectroluxEntity(CoordinatorEntity):
                     triggered_value,
                 )
 
-        if applied:
-            # Notify the coordinator so sibling entities re-render with the
-            # updated reported values.  Passing coordinator.data back is a
-            # lightweight in-place update (same object reference).
+        if applied or constraints_changed:
+            # Notify the coordinator so sibling entities re-render with changed
+            # reported values or capability constraints. Passing coordinator.data
+            # back is a lightweight in-place update (same object reference).
             self.coordinator.async_set_updated_data(self.coordinator.data)
 
     def _is_disabled_by_trigger(self) -> bool:
