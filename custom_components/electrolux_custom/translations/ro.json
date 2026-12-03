@@ -661,7 +661,7 @@
             "cyclepersonalization_timemanagerlevel": {
                 "name": "Managerul timpului de personalizare a ciclului"
             },
-            "dwywdatatodryer_programuid": {
+            "DWYWdatatodryer_programuid": {
                 "name": "Dwyw date pentru programul de uscare UID"
             },
             "cleaningcommand": {
@@ -1481,7 +1481,7 @@
                 "name": "Starea actualizării stației"
             },
             "upgradestate": {
-                "name": "Stare de upgrade"
+                "name": "Stare de actualizare"
             },
             "selectedroomid": {
                 "name": "Id-ul camerei selectate"
@@ -1493,10 +1493,10 @@
                 "name": "Utilizarea maximă a sacului de stație"
             },
             "dndstarttime": {
-                "name": "Dnd ora de începere"
+                "name": "Nu deranja ora de începere"
             },
             "dndendtime": {
-                "name": "Dnd ora de sfârșit"
+                "name": "Nu deranja ora de sfârșit"
             },
             "datamodelversion": {
                 "name": "Versiunea modelului de date"
@@ -1520,10 +1520,10 @@
                 "name": "Nivelul volumului vocii"
             },
             "mapid": {
-                "name": "Id hartă persistent"
+                "name": "ID hartă persistent"
             },
             "sessionid": {
-                "name": "Id sesiune de curățare"
+                "name": "ID sesiune de curățare"
             },
             "completion": {
                 "name": "Finalizare curățenie"
@@ -1553,7 +1553,7 @@
                 "name": "Stare de conectivitate"
             },
             "executionstate": {
-                "name": "Statul de executare"
+                "name": "Starea de executare"
             },
             "docktype": {
                 "name": "Tip dock"
@@ -1586,7 +1586,7 @@
                 "name": "Dimensiune Y"
             },
             "hobcoil": {
-                "name": "bobină"
+                "name": "Bobină"
             },
             "appliancefeatureeudwywstep2": {
                 "name": "Caracteristica UE Dwyw etapa 2"
