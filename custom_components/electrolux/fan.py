@@ -541,6 +541,7 @@ class ElectroluxFan(ElectroluxEntity, FanEntity):
             self._reported_state_cache["Workmode"] = mode
             if self.entity_id:
                 self.async_write_ha_state()
+            self.coordinator.async_set_updated_data(self.coordinator.data)
 
     def _apply_fanspeed_state(self, speed: int) -> None:
         """Optimistically write Fanspeed to the shared reported state."""
@@ -555,6 +556,7 @@ class ElectroluxFan(ElectroluxEntity, FanEntity):
             self._reported_state_cache["Fanspeed"] = speed
             if self.entity_id:
                 self.async_write_ha_state()
+            self.coordinator.async_set_updated_data(self.coordinator.data)
 
     def _apply_appliance_state(self, state: str) -> None:
         """Optimistically update the reported appliance power state."""

@@ -709,6 +709,44 @@ class TestApplyOptimisticUpdateGaps:
         # Coordinator must be notified so sibling switch entities re-render
         set_updated_mock.assert_called_once()
 
+    def test_constraint_only_trigger_notifies_sibling_entities(self):
+        """Workmode-style constraint actions refresh affected sibling controls."""
+        reported = {"Workmode": "Manual", "Fanspeed": 3}
+        capabilities = {
+            "Workmode": {
+                "access": "readwrite",
+                "type": "string",
+                "triggers": [
+                    {
+                        "action": {
+                            "Fanspeed": {
+                                "disabled": True,
+                                "min": 3,
+                                "max": 3,
+                            }
+                        },
+                        "condition": {
+                            "operand_1": "value",
+                            "operand_2": "Auto",
+                            "operator": "eq",
+                        },
+                    }
+                ],
+            }
+        }
+        entity = make_entity(
+            entity_attr="Workmode",
+            reported=reported,
+            capability=capabilities["Workmode"],
+        )
+        entity.coordinator.data["appliances"].get_appliance("TEST_APPLIANCE_123").data.capabilities = capabilities
+        entity.coordinator.async_set_updated_data = MagicMock()
+
+        entity._apply_optimistic_update("Workmode", "Auto")
+
+        assert reported == {"Workmode": "Auto", "Fanspeed": 3}
+        entity.coordinator.async_set_updated_data.assert_called_once_with(entity.coordinator.data)
+
     def test_trigger_does_not_fire_when_condition_not_met(self):
         """Setting extraPowerOption=False does NOT trigger the glassCareOption reset."""
         reported = {
@@ -824,10 +862,10 @@ class TestApplyOptimisticUpdateGaps:
 
         entity._apply_triggered_updates("mode", "COOL")
 
-        # Live value preserved — no phantom 16
+        # Live value is preserved — no phantom 16 is written.
         assert reported["targetTemperatureC"] == 28
-        # Coordinator was not notified because no write happened
-        set_updated_mock.assert_not_called()
+        # Constraint evaluation changed, so sibling controls must re-render.
+        set_updated_mock.assert_called_once_with(entity.coordinator.data)
 
     def test_trigger_skips_default_when_disabled_constraint_declared(self):
         """Issue #70: FANONLY trigger locks targetTemperatureC; default still skipped.
@@ -882,9 +920,9 @@ class TestApplyOptimisticUpdateGaps:
 
         entity._apply_triggered_updates("mode", "FANONLY")
 
-        # Live value preserved
+        # Live value is preserved while siblings refresh the new lock state.
         assert reported["targetTemperatureC"] == 28
-        set_updated_mock.assert_not_called()
+        set_updated_mock.assert_called_once_with(entity.coordinator.data)
 
     def test_trigger_integrates_via_apply_optimistic_update(self):
         """_apply_optimistic_update calls _apply_triggered_updates transparently."""
