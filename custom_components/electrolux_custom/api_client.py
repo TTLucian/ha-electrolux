@@ -150,42 +150,6 @@ async def safe_api_call(
         raise HomeAssistantError(f"Operation failed: {operation_name}. Check logs for details.") from ex
 
 
-class _TokenRefreshHandler(logging.Handler):
-    """Logging handler to detect token refresh failures and report to HA issue registry."""
-
-    def __init__(self, client: ElectroluxApiClient, hass: HomeAssistant) -> None:
-        super().__init__()
-        self._client = client
-        self._hass = hass
-
-    def emit(self, record: logging.LogRecord) -> None:
-        try:
-            msg = self.format(record)
-            lmsg = msg.lower()
-            # Only match messages indicating PERMANENT token refresh failure (not normal expiration)
-            # The SDK handles normal access token expiration automatically
-            permanent_token_error_indicators = [
-                "refresh token is invalid",
-                "invalid grant",
-                "invalid refresh token",
-                "refresh token expired",
-            ]
-            is_permanent_token_error = any(indicator in lmsg for indicator in permanent_token_error_indicators)
-
-            if is_permanent_token_error:
-                try:
-                    # Schedule the async reauth on the HA event loop from this
-                    # (possibly off-loop) log emission context.
-                    self._hass.loop.call_soon_threadsafe(
-                        self._hass.async_create_task,
-                        self._client._trigger_reauth(msg),
-                    )
-                except Exception:
-                    _LOGGER.exception("Failed to schedule token refresh issue creation")
-        except Exception:
-            _LOGGER.exception("TokenRefreshHandler emit failed")
-
-
 class _SseStreamDropFilter(logging.Filter):
     """Downgrade expected SSE stream drops reported by the SDK from ERROR to WARNING (#343).
 
@@ -260,8 +224,6 @@ class ElectroluxApiClient:
         # Set auth error callback to trigger reauthentication
         self._token_manager.set_auth_error_callback(self._trigger_reauth)
         self._client = ApplianceClient(self._token_manager)
-        self._token_handler = None  # Track handler
-        self._token_logger = None  # Track logger
         self._sse_log_filter = None  # Track SSE log level filter
         self._sse_log_logger = None  # Track logger the SSE filter is attached to
         self._sse_task: asyncio.Task[Any] | None = None  # Track SSE background task
@@ -270,16 +232,6 @@ class ElectroluxApiClient:
         # waits and then replaces it. Prevents duplicate events / double full-state
         # resyncs that appear when start_background_tasks fires more than once.
         self._sse_start_lock: asyncio.Lock = asyncio.Lock()
-
-        # Attach token refresh handler to surface token refresh failures as HA issues
-        if hass:
-            try:
-                self._token_handler = _TokenRefreshHandler(self, hass)
-                self._token_handler.setLevel(logging.ERROR)
-                self._token_logger = logging.getLogger("electrolux_group_developer_sdk.auth.token_manager")
-                self._token_logger.addHandler(self._token_handler)
-            except Exception:
-                _LOGGER.exception("Failed to attach token refresh logger handler")
 
         # Downgrade the SDK's expected SSE stream-drop reports from ERROR to
         # WARNING so a server-side disconnect does not read as a failure (#343).
@@ -667,13 +619,7 @@ class ElectroluxApiClient:
         # 1. Stop the SSE stream
         await self.disconnect_websocket()
 
-        # 2. Remove the logging handler to prevent leaks
-        if self._token_handler and self._token_logger:
-            self._token_logger.removeHandler(self._token_handler)
-            self._token_handler = None
-            self._token_logger = None
-
-        # 3. Remove the SSE log level filter (#343)
+        # 2. Remove the SSE log level filter (#343)
         if self._sse_log_filter and self._sse_log_logger:
             self._sse_log_logger.removeFilter(self._sse_log_filter)
             self._sse_log_filter = None

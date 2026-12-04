@@ -459,6 +459,7 @@ class TestReauthFlow:
     async def test_reauth_shows_form(self):
         flow = ElectroluxStatusFlowHandler()
         flow.hass = Mock()
+        flow.context = {"source": "reauth", "entry_id": "test_entry"}
         flow._errors = {}
         mock_entry = Mock()
         mock_entry.entry_id = "test_entry"
@@ -468,9 +469,9 @@ class TestReauthFlow:
             "access_token": "old_access_12345678901234567",
             "refresh_token": "old_refresh_12345678901234567",
         }
-        flow._reauth_entry = mock_entry
+        flow.hass.config_entries.async_get_known_entry.return_value = mock_entry
 
-        result = await flow.async_step_reauth(mock_entry)
+        result = await flow.async_step_reauth(mock_entry.data)
 
         assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
         assert result["step_id"] == "reauth_validate"  # type: ignore[typeddict-item]

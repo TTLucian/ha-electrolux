@@ -12,7 +12,6 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from custom_components.electrolux_custom.api_client import (
     ElectroluxApiClient,
     _SseStreamDropFilter,
-    _TokenRefreshHandler,
     get_electrolux_session,
     retry_with_backoff,
     safe_api_call,
@@ -313,80 +312,7 @@ class TestSafeApiCall:
 
 
 # ---------------------------------------------------------------------------
-# _TokenRefreshHandler.emit
-# ---------------------------------------------------------------------------
-
-
-class TestTokenRefreshHandlerEmit:
-    def _make_handler(self, hass=None):
-        client = MagicMock()
-        client._trigger_reauth = MagicMock(return_value=None)
-        if hass is None:
-            hass = MagicMock()
-            hass.loop = MagicMock()
-            hass.loop.call_soon_threadsafe = MagicMock()
-        return _TokenRefreshHandler(client, hass), client, hass
-
-    def _make_record(self, message: str) -> logging.LogRecord:
-        record = logging.LogRecord(
-            name="test",
-            level=logging.ERROR,
-            pathname="",
-            lineno=0,
-            msg=message,
-            args=(),
-            exc_info=None,
-        )
-        return record
-
-    def test_permanent_error_schedules_reauth(self):
-        handler, _client, hass = self._make_handler()
-        record = self._make_record("Refresh token is invalid")
-        handler.emit(record)
-        hass.loop.call_soon_threadsafe.assert_called_once()
-
-    def test_invalid_grant_schedules_reauth(self):
-        handler, _client, hass = self._make_handler()
-        record = self._make_record("invalid grant received from server")
-        handler.emit(record)
-        hass.loop.call_soon_threadsafe.assert_called_once()
-
-    def test_invalid_refresh_token_schedules_reauth(self):
-        handler, _client, hass = self._make_handler()
-        record = self._make_record("invalid refresh token provided")
-        handler.emit(record)
-        hass.loop.call_soon_threadsafe.assert_called_once()
-
-    def test_refresh_token_expired_schedules_reauth(self):
-        handler, _client, hass = self._make_handler()
-        record = self._make_record("refresh token expired")
-        handler.emit(record)
-        hass.loop.call_soon_threadsafe.assert_called_once()
-
-    def test_non_permanent_error_does_not_schedule_reauth(self):
-        handler, _client, hass = self._make_handler()
-        record = self._make_record("Some other error occurred")
-        handler.emit(record)
-        hass.loop.call_soon_threadsafe.assert_not_called()
-
-    def test_exception_in_emit_is_swallowed(self):
-        handler, _client, hass = self._make_handler()
-        # Make call_soon_threadsafe raise
-        hass.loop.call_soon_threadsafe.side_effect = RuntimeError("loop error")
-        record = self._make_record("Refresh token is invalid")
-        # Should not raise
-        handler.emit(record)
-
-    def test_exception_in_format_is_swallowed(self):
-        handler, _client, _hass = self._make_handler()
-        record = self._make_record("Refresh token is invalid")
-        # Make format raise
-        with patch.object(handler, "format", side_effect=Exception("format error")):
-            handler.emit(record)  # Should not raise
-
-
-# ---------------------------------------------------------------------------
-# ElectroluxApiClient.__init__ with hass (handler attachment)
+# ElectroluxApiClient.__init__ with hass
 # ---------------------------------------------------------------------------
 
 
@@ -398,10 +324,9 @@ class TestApiClientInit:
         ):
             mock_tm.return_value = MagicMock()
             client = ElectroluxApiClient("key", "access", "refresh", hass=None)
-        assert client._token_handler is None
-        assert client._token_logger is None
+        mock_tm.return_value.set_auth_error_callback.assert_called_once_with(client._trigger_reauth)
 
-    def test_init_with_hass_attaches_handler(self):
+    def test_init_with_hass_does_not_attach_global_token_handler(self):
         hass = MagicMock()
         with (
             patch("custom_components.electrolux_custom.api_client.ApplianceClient"),
@@ -415,25 +340,22 @@ class TestApiClientInit:
             mock_logger_instance = MagicMock()
             mock_get_logger.return_value = mock_logger_instance
             client = ElectroluxApiClient("key", "access", "refresh", hass=hass)
-        assert client._token_handler is not None
-        assert client._token_logger is not None
+        mock_logger_instance.addHandler.assert_not_called()
+        assert client.config_entry is None
 
-    def test_init_hass_handler_attach_exception_logged(self):
-        """Exception during handler attachment is caught and logged."""
+    def test_init_with_hass_configures_only_its_token_manager_callback(self):
+        """An SDK logger used by all Electrolux clients must not trigger this entry."""
         hass = MagicMock()
         with (
             patch("custom_components.electrolux_custom.api_client.ApplianceClient"),
             patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
-            patch(
-                "custom_components.electrolux_custom.api_client._TokenRefreshHandler",
-                side_effect=Exception("handler init error"),
-            ),
+            patch("custom_components.electrolux_custom.api_client.logging.getLogger") as mock_get_logger,
         ):
-            mock_tm.return_value = MagicMock()
-            # Should not raise
+            token_manager = MagicMock()
+            mock_tm.return_value = token_manager
             client = ElectroluxApiClient("key", "access", "refresh", hass=hass)
-        # Handler attachment failed, so both remain None
-        assert client._token_handler is None
+        token_manager.set_auth_error_callback.assert_called_once_with(client._trigger_reauth)
+        mock_get_logger.return_value.addHandler.assert_not_called()
 
     def test_set_token_update_callback(self):
         client = _make_client()
@@ -1213,28 +1135,19 @@ class TestGetUserMetadata:
 
 class TestClose:
     @pytest.mark.asyncio
-    async def test_close_disconnects_and_removes_handler(self):
+    async def test_close_disconnects(self):
         hass = MagicMock()
         client = _make_client(hass=hass)
         client.disconnect_websocket = AsyncMock()
-        mock_logger = MagicMock()
-        mock_handler = MagicMock()
-        client._token_logger = mock_logger
-        client._token_handler = mock_handler
 
         await client.close()
 
         client.disconnect_websocket.assert_called_once()
-        mock_logger.removeHandler.assert_called_once_with(mock_handler)
-        assert client._token_handler is None
-        assert client._token_logger is None
 
     @pytest.mark.asyncio
     async def test_close_without_handler_is_safe(self):
         client = _make_client()
         client.disconnect_websocket = AsyncMock()
-        client._token_handler = None
-        client._token_logger = None
 
         await client.close()  # Should not raise
         client.disconnect_websocket.assert_called_once()
