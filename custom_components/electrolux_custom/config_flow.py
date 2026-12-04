@@ -2,6 +2,7 @@
 
 import logging
 import time
+from collections.abc import Mapping
 from typing import Any, cast
 
 import jwt
@@ -209,20 +210,21 @@ class ElectroluxStatusFlowHandler(ConfigFlow, domain=DOMAIN):  # type: ignore[ca
 
         return await self._show_config_form(user_input)
 
-    async def async_step_reauth(self, entry: ConfigEntry) -> ConfigFlowResult:
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         """Handle configuration by re-auth."""
+        entry = self._get_reauth_entry()
         _LOGGER.warning(f"Reauth flow initiated for entry {entry.entry_id} (title: {entry.title})")
-        # Store the entry for later use
-        self._reauth_entry = entry
         _LOGGER.info("Displaying reauth form to user")
         return await self.async_step_reauth_validate()
 
     def _get_reauth_entry(self) -> ConfigEntry:
         """Get the reauth entry."""
         entry = getattr(self, "_reauth_entry", None)
-        if entry is None:
+        if entry is not None:
+            return cast(ConfigEntry, entry)
+        if "entry_id" not in self.context:
             raise RuntimeError("No reauth entry available")
-        return entry
+        return super()._get_reauth_entry()
 
     async def _validate_reauth_input(self, user_input: UserInput | dict[str, Any]) -> ConfigFlowResult | None:
         """Validate user input for reauth."""
