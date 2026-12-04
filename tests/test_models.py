@@ -1057,6 +1057,51 @@ class TestApplianceSetup:
         assert speed_entities[0].capability["min"] == 1
         assert speed_entities[0].catalog_entry.state_path == "Fanspeed"
 
+    def test_setup_maps_ca_flap_position_enum_to_numeric_state(self):
+        """CA reports flapPosition as an index for its POSITION_n select values."""
+        from custom_components.electrolux_custom.select import ElectroluxSelect
+
+        state = {
+            "properties": {
+                "reported": {
+                    "applianceInfo": {"applianceType": "CA"},
+                    "connectivityState": "connected",
+                    "flapPosition": 0,
+                }
+            }
+        }
+        app = Appliance(
+            coordinator=_make_coordinator(),
+            name="Test CA Air Conditioner",
+            pnc_id="CA_PNC",
+            brand="Electrolux",
+            model="910280692",
+            state=state,
+            appliance_type="CA",
+        )
+        data = self._make_data(
+            {
+                "flapPosition": {
+                    "access": "readwrite",
+                    "type": "number",
+                    "values": {f"POSITION_{index}": {} for index in range(7)},
+                }
+            },
+            reported=state["properties"]["reported"],
+        )
+
+        app.setup(data)
+
+        flap_entities = [entity for entity in app.entities if entity.entity_attr == "flapPosition"]
+        assert len(flap_entities) == 1
+        flap_select = flap_entities[0]
+        assert isinstance(flap_select, ElectroluxSelect)
+        assert flap_select.catalog_entry is not None
+        assert flap_select.catalog_entry.value_mapping[0] == "POSITION_0"
+        flap_select.reported_state = state["properties"]["reported"]
+        assert flap_select.current_option == "Position 0"
+        assert "0" not in flap_select.options
+
     def test_setup_uses_advertised_fanspeed_for_purea9(self):
         """A9 advertises Fanspeed only and must not get Fuji's FanSpeed command alias."""
         state = {

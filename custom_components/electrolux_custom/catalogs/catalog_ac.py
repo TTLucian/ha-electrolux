@@ -140,6 +140,19 @@ CATALOG_AC: dict[str, ElectroluxDevice] = {
         entity_category=None,
         entity_icon="mdi:arrow-up-down",
     ),
+    # CA reports flapPosition as an index while the capability names each value
+    # POSITION_n. Map both directions through the select entity.
+    "flapPosition": ElectroluxDevice(
+        capability_info={
+            "access": "readwrite",
+            "type": "number",
+        },
+        device_class=None,
+        unit=None,
+        entity_category=None,
+        entity_icon="mdi:fan-chevron-down",
+        value_mapping={index: f"POSITION_{index}" for index in range(7)},
+    ),
     # Humidity control (if supported)
     "targetHumidity": ElectroluxDevice(
         capability_info={
