@@ -714,6 +714,142 @@ class TestSelectCurrentOption:
         # current_option should map "RAW_VAL" → "OPTION1" → find label "Option 1"
         assert entity.current_option == "Option 1"
 
+    def test_numeric_enum_current_option_uses_mapped_value(self, mock_coordinator):
+        """CA flapPosition reports an index but advertises POSITION_n values."""
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+
+        capability = {
+            "access": "readwrite",
+            "type": "number",
+            "values": {f"POSITION_{index}": {} for index in range(7)},
+        }
+        entity = ElectroluxSelect(
+            coordinator=mock_coordinator,
+            capability=capability,
+            name="Air conditioner",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id="CA_PNC",
+            entity_type=SELECT,
+            entity_name="flapPosition",
+            entity_attr="flapPosition",
+            entity_source=None,
+            unit=None,
+            device_class="",
+            entity_category=EntityCategory.CONFIG,
+            icon="mdi:fan-chevron-down",
+            catalog_entry=CATALOG_AC["flapPosition"],
+        )
+        entity.hass = mock_coordinator.hass
+        entity.reported_state = {"flapPosition": 0}
+
+        assert entity.current_option == "Position 0"
+        assert "0" not in entity.options
+
+    def test_numeric_enum_string_current_option_uses_mapped_value(self, mock_coordinator):
+        """Stringified numeric API values use the same enum mapping."""
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+
+        capability = {
+            "access": "readwrite",
+            "type": "number",
+            "values": {f"POSITION_{index}": {} for index in range(7)},
+        }
+        entity = ElectroluxSelect(
+            coordinator=mock_coordinator,
+            capability=capability,
+            name="Air conditioner",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id="CA_PNC",
+            entity_type=SELECT,
+            entity_name="flapPosition",
+            entity_attr="flapPosition",
+            entity_source=None,
+            unit=None,
+            device_class="",
+            entity_category=EntityCategory.CONFIG,
+            icon="mdi:fan-chevron-down",
+            catalog_entry=CATALOG_AC["flapPosition"],
+        )
+        entity.reported_state = {"flapPosition": "1"}
+
+        assert entity.current_option == "Position 1"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("index", range(7))
+    async def test_numeric_enum_command_sends_number(self, mock_coordinator, index: int):
+        """CA flapPosition commands must use the numeric value, not POSITION_n."""
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+
+        capability = {
+            "access": "readwrite",
+            "type": "number",
+            "values": {f"POSITION_{index}": {} for index in range(7)},
+        }
+        entity = ElectroluxSelect(
+            coordinator=mock_coordinator,
+            capability=capability,
+            name="Air conditioner",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id="CA_PNC",
+            entity_type=SELECT,
+            entity_name="flapPosition",
+            entity_attr="flapPosition",
+            entity_source=None,
+            unit=None,
+            device_class="",
+            entity_category=EntityCategory.CONFIG,
+            icon="mdi:fan-chevron-down",
+            catalog_entry=CATALOG_AC["flapPosition"],
+        )
+        entity.hass = mock_coordinator.hass
+        entity.reported_state = {"flapPosition": 0, "connectivityState": "connected"}
+        entity.api = MagicMock()
+        entity._rate_limit_command = AsyncMock()
+        entity._apply_optimistic_update = MagicMock()
+
+        with patch(
+            "custom_components.electrolux_custom.select.execute_command_with_error_handling",
+            new_callable=AsyncMock,
+        ) as execute:
+            await entity.async_select_option(f"Position {index}")
+
+        assert execute.call_args.args[2] == {"flapPosition": index}
+
+    @pytest.mark.asyncio
+    async def test_numeric_enum_does_not_restore_stale_numeric_option(self, mock_coordinator):
+        """Upgrade removes a persisted "0" discovery superseded by POSITION_0."""
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+
+        capability = {
+            "access": "readwrite",
+            "type": "number",
+            "values": {f"POSITION_{index}": {} for index in range(7)},
+        }
+        entity = ElectroluxSelect(
+            coordinator=mock_coordinator,
+            capability=capability,
+            name="Air conditioner",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id="CA_PNC",
+            entity_type=SELECT,
+            entity_name="flapPosition",
+            entity_attr="flapPosition",
+            entity_source=None,
+            unit=None,
+            device_class="",
+            entity_category=EntityCategory.CONFIG,
+            icon="mdi:fan-chevron-down",
+            catalog_entry=CATALOG_AC["flapPosition"],
+        )
+        entity.hass = mock_coordinator.hass
+        backing = {"0": "0"}
+        entity._get_discovered_store = MagicMock(return_value=_FakeStore(backing))
+
+        await entity._async_restore_discovered_programs()
+
+        assert "0" not in entity.options
+        assert backing == {}
+
     def test_current_option_discovers_and_persists_unknown_value(self, mock_coordinator, mock_capability):
         """Unknown runtime values should become available options and persist."""
         mock_coordinator.config_entry.data = {"api_key": "test-api-key"}

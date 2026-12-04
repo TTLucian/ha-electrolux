@@ -625,6 +625,9 @@
       "fanspeedsetting": {
         "name": "Fan speed"
       },
+      "flapposition": {
+        "name": "Flap position"
+      },
       "hoodfiltergreaseindication": {
         "name": "Grease Filter Indication"
       },

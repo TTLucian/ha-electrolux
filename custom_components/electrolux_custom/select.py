@@ -278,8 +278,20 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
         if not isinstance(data, dict):
             return
         self._discovered_data = dict(data)
+        cleaned_data = dict(self._discovered_data)
 
         for label, value in self._discovered_data.items():
+            mapped_value = self._mapped_option_value(value)
+            if mapped_value != value and mapped_value in self.options_list.values():
+                _LOGGER.debug(
+                    "Discarding stale discovered option %s for %s; it maps to %s",
+                    value,
+                    self.entity_attr,
+                    mapped_value,
+                )
+                cleaned_data.pop(label, None)
+                continue
+
             # Only restore values not already provided by capabilities;
             # capabilities take precedence and are not "discovered".
             if value not in self.options_list.values():
@@ -290,6 +302,9 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
                     value,
                     self.entity_attr,
                 )
+        if cleaned_data != self._discovered_data:
+            self._discovered_data = cleaned_data
+            self._discovered_store.async_delay_save(lambda: self._discovered_data)
 
     def _persist_discovered_program(self, value: str, label: str) -> None:
         """Persist a newly-discovered program value to the entity store.
@@ -340,6 +355,44 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
             value = f"{value} °F"
         return str(value)
 
+    def _mapped_option_value(self, value: Any) -> Any:
+        """Map a reported raw value to its catalog-defined option value."""
+        if not self.catalog_entry or not self.catalog_entry.value_mapping or isinstance(value, bool):
+            return value
+
+        mapping = self.catalog_entry.value_mapping
+        try:
+            if value in mapping:
+                return mapping[value]
+        except TypeError:
+            return value
+
+        string_value = str(value)
+        for raw_value, option_value in mapping.items():
+            if str(raw_value) == string_value:
+                return option_value
+        return value
+
+    def _raw_numeric_option_value(self, value: Any) -> Any:
+        """Map a numeric-capability option value back to its raw command value."""
+        if (
+            str(self.capability.get("type", "")).lower() not in {"number", "float", "integer", "int"}
+            or not self.catalog_entry
+            or not self.catalog_entry.value_mapping
+        ):
+            return value
+
+        option_value = str(value).casefold()
+        for raw_value, mapped_value in self.catalog_entry.value_mapping.items():
+            if str(mapped_value).casefold() != option_value:
+                continue
+            try:
+                float(raw_value)
+            except TypeError, ValueError:
+                continue
+            return raw_value
+        return value
+
     @property
     def current_option(self) -> str:
         """Return the current option."""
@@ -356,10 +409,9 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
             return ""
 
         if self.catalog_entry and self.catalog_entry.value_mapping:
-            mapping = self.catalog_entry.value_mapping
-            _LOGGER.debug("Mapping %s: %s to %s", self.json_path, value, mapping)
-            if value in mapping:
-                value = mapping.get(value, value)
+            mapped_value = self._mapped_option_value(value)
+            _LOGGER.debug("Mapping %s: %s to %s", self.json_path, value, mapped_value)
+            value = mapped_value
 
         label = None
         if value is not None:
@@ -473,6 +525,7 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
 
         # Rate limit commands
         await self._rate_limit_command()
+        value = self._raw_numeric_option_value(value)
 
         if (
             isinstance(self.unit, UnitOfTemperature)
