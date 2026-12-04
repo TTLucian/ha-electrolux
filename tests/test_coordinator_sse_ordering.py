@@ -13,14 +13,20 @@ suppressed for up to the 6-hourly refresh.
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from datetime import datetime
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.electrolux_custom import coordinator as coord_mod
+from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 from custom_components.electrolux_custom.const import CONF_API_KEY
 from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
 from custom_components.electrolux_custom.models import Appliance, Appliances, _get_nested_value
+from custom_components.electrolux_custom.number import ElectroluxNumber
+from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
 PNC = "dw1"
 
@@ -286,6 +292,69 @@ class TestCommandedSelectionOrdering:
 
 
 class TestCommandedTopLevelOrdering:
+    @pytest.mark.asyncio
+    async def test_fanspeed_number_updates_sensor_before_duplicate_sse(self) -> None:
+        """A successful number write publishes the shared speed without waiting for SSE."""
+        coord, _ = _make_coordinator()
+        state: dict[str, Any] = {"properties": {"reported": {"Workmode": "Manual", "Fanspeed": 2}}}
+        appliance = Appliance(
+            coordinator=coord,
+            name="Purifier",
+            pnc_id=PNC,
+            brand="Electrolux",
+            model="PUREA9",
+            appliance_type="PUREA9",
+            state=state,
+        )
+        _wire(coord, appliance)
+        capability = {"access": "readwrite", "type": "number", "min": 1, "max": 9, "step": 1}
+        appliance.setup(
+            ElectroluxLibraryEntity(
+                name="Purifier",
+                status="connected",
+                state=state,
+                appliance_info={},
+                capabilities={"Fanspeed": capability},
+            )
+        )
+        number = next(e for e in appliance.entities if isinstance(e, ElectroluxNumber) and e.entity_attr == "Fanspeed")
+        sensor = next(
+            e for e in appliance.entities if isinstance(e, ElectroluxSensor) and e.entity_attr == "FanspeedState"
+        )
+        published: list[datetime | int | float | str | None] = []
+        number._rate_limit_command = AsyncMock()
+        object.__setattr__(
+            sensor, "async_write_ha_state", MagicMock(side_effect=lambda: published.append(sensor.native_value))
+        )
+        coord.async_set_updated_data = MagicMock(side_effect=lambda _data: sensor._handle_coordinator_update())
+
+        with patch(
+            "custom_components.electrolux_custom.number.execute_command_with_error_handling",
+            new_callable=AsyncMock,
+        ) as send_command:
+            send_command.side_effect = HomeAssistantError("Command rejected")
+            with pytest.raises(HomeAssistantError, match="Command rejected"):
+                await number.async_set_native_value(5)
+            assert published == []
+            assert sensor.native_value == 2
+            send_command.side_effect = None
+            await number.async_set_native_value(5)
+
+        assert send_command.call_args.args[2] == {"Fanspeed": 5}
+        assert published == [5]
+
+        coord._process_incremental_update(
+            {"applianceId": PNC, "property": "Fanspeed", "value": 5},
+            coord._appliances_cache,
+        )
+        assert published == [5]
+
+        coord._process_incremental_update(
+            {"applianceId": PNC, "property": "Fanspeed", "value": 3},
+            coord._appliances_cache,
+        )
+        assert published == [5, 3]
+
     def test_workmode_survives_stale_rest_without_sse_confirmation(self):
         coord, clock = _make_coordinator()
         appliance = _make_appliance({"Workmode": "Manual", "Fanspeed": 2})
