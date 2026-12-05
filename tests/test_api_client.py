@@ -19,6 +19,7 @@ from custom_components.electrolux_custom.api_client import (
     retry_with_backoff,
     safe_api_call,
 )
+from custom_components.electrolux_custom.const import USER_AGENT
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -46,6 +47,21 @@ def _make_client(hass=None, config_entry=None):
 
 
 class TestGetElectroluxSession:
+    def test_initializes_sdk_with_external_user_agent(self):
+        with (
+            patch("custom_components.electrolux_custom.api_client.ApplianceClient") as mock_sdk,
+            patch("custom_components.electrolux_custom.api_client.ElectroluxTokenManager") as mock_tm,
+        ):
+            token_manager = MagicMock()
+            mock_tm.return_value = token_manager
+
+            ElectroluxApiClient("api_key", "access_token", "refresh_token")
+
+        mock_sdk.assert_called_once_with(
+            token_manager=token_manager,
+            external_user_agent=USER_AGENT,
+        )
+
     def test_returns_api_client_instance(self):
         with (
             patch("custom_components.electrolux_custom.api_client.ApplianceClient"),
