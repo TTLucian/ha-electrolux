@@ -14,6 +14,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.const import EntityCategory, Platform
+from homeassistant.helpers.entity import CalculatedState
 
 from custom_components.electrolux_custom.model import ElectroluxDevice
 from custom_components.electrolux_custom.number import ElectroluxNumber
@@ -76,6 +77,97 @@ def make_entity(
     )
     entity.hass = coordinator.hass
     return entity
+
+
+class TestStateWriteDeduplication:
+    """State writes are skipped when the published representation is unchanged."""
+
+    def test_duplicate_state_and_attributes_are_not_published(self) -> None:
+        entity = make_entity(use_sensor=True)
+        entity.entity_id = "sensor.test_entity"
+        calculated = CalculatedState("20", {"unit_of_measurement": "°C"})
+
+        with (
+            patch.object(entity.hass.states, "get", return_value=MagicMock()),
+            patch.object(entity, "_async_calculate_state", return_value=calculated),
+            patch("homeassistant.helpers.entity.Entity._async_write_ha_state") as write_state,
+        ):
+            entity._async_write_ha_state()
+            entity._async_write_ha_state()
+
+        write_state.assert_called_once()
+
+    def test_attribute_change_is_published(self) -> None:
+        entity = make_entity(use_sensor=True)
+        entity.entity_id = "sensor.test_entity"
+
+        with (
+            patch.object(entity.hass.states, "get", return_value=MagicMock()),
+            patch.object(
+                entity,
+                "_async_calculate_state",
+                side_effect=[
+                    CalculatedState("20", {"options": ["manual"]}),
+                    CalculatedState("20", {"options": ["manual", "auto"]}),
+                ],
+            ),
+            patch("homeassistant.helpers.entity.Entity._async_write_ha_state") as write_state,
+        ):
+            entity._async_write_ha_state()
+            entity._async_write_ha_state()
+
+        assert write_state.call_count == 2
+
+    def test_mutable_attribute_snapshot_is_independent(self) -> None:
+        entity = make_entity(use_sensor=True)
+        entity.entity_id = "sensor.test_entity"
+        attributes = {"options": ["manual"]}
+
+        with (
+            patch.object(entity.hass.states, "get", return_value=MagicMock()),
+            patch.object(
+                entity,
+                "_async_calculate_state",
+                side_effect=lambda: CalculatedState("20", attributes),
+            ),
+            patch("homeassistant.helpers.entity.Entity._async_write_ha_state") as write_state,
+        ):
+            entity._async_write_ha_state()
+            attributes["options"].append("auto")
+            entity._async_write_ha_state()
+
+        assert write_state.call_count == 2
+
+    def test_force_update_preserves_repeated_publications(self) -> None:
+        entity = make_entity(use_sensor=True)
+        entity.entity_id = "sensor.test_entity"
+        entity._attr_force_update = True
+        calculated = CalculatedState("20", {})
+
+        with (
+            patch.object(entity.hass.states, "get", return_value=MagicMock()),
+            patch.object(entity, "_async_calculate_state", return_value=calculated),
+            patch("homeassistant.helpers.entity.Entity._async_write_ha_state") as write_state,
+        ):
+            entity._async_write_ha_state()
+            entity._async_write_ha_state()
+
+        assert write_state.call_count == 2
+
+    def test_missing_state_entry_is_republished(self) -> None:
+        entity = make_entity(use_sensor=True)
+        entity.entity_id = "sensor.test_entity"
+        calculated = CalculatedState("20", {})
+
+        with (
+            patch.object(entity.hass.states, "get", return_value=None),
+            patch.object(entity, "_async_calculate_state", return_value=calculated),
+            patch("homeassistant.helpers.entity.Entity._async_write_ha_state") as write_state,
+        ):
+            entity._async_write_ha_state()
+            entity._async_write_ha_state()
+
+        assert write_state.call_count == 2
 
 
 class TestMaintenanceEntityIndex:

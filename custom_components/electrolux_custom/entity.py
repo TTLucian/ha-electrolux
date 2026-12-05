@@ -4,11 +4,12 @@ import hashlib
 import logging
 import re
 import time
+from copy import deepcopy
 from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -185,6 +186,7 @@ class ElectroluxEntity(CoordinatorEntity):
         self.unit = unit
         self._state_class = state_class
         self.capability = capability
+        self._last_published_state: tuple[str, dict[str, Any]] | None = None
 
         # Performance cache: reported_state updated by coordinator
         # Initialize cache from appliance_status if available
@@ -314,11 +316,26 @@ class ElectroluxEntity(CoordinatorEntity):
         """Confirm if device should be polled."""
         return False
 
+    @callback
+    def _async_write_ha_state(self) -> None:
+        """Write only when the published state or attributes changed."""
+        calculated = self._async_calculate_state()
+        signature = (calculated.state, deepcopy(calculated.attributes))
+        state_exists = (
+            self.hass is not None and self.entity_id is not None and self.hass.states.get(self.entity_id) is not None
+        )
+
+        if not self.force_update and state_exists and signature == self._last_published_state:
+            return
+
+        super()._async_write_ha_state()
+        self._last_published_state = signature
+
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator.
 
-        State updates arrive via SSE streaming with sub-second latency,
-        so no optimistic caching is needed.
+        State updates arrive via SSE streaming with sub-second latency. The
+        entity write hook suppresses unchanged Home Assistant state/attributes.
         """
         if self.coordinator.data is None:
             return
