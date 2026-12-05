@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.components.vacuum.const import VacuumActivity, VacuumEntityFeature
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from custom_components.electrolux_custom.const import VACUUM
 from custom_components.electrolux_custom.vacuum import ElectroluxVacuum
@@ -1167,6 +1168,21 @@ _BASEMENT_MAP: dict[str, Any] = {
     "name": "Basement",
     "zones": [{"id": "zone-laundry", "name": "Laundry", "zoneType": "clean", "powerMode": 1}],
 }
+_GROUND_FLOOR_MEMORY_MAP: dict[str, Any] = {
+    "id": "10",
+    "name": "Ground floor",
+    "currentMap": True,
+    "rooms": [
+        {"id": "11", "name": "Kitchen"},
+        {"id": "12", "name": "Hall"},
+    ],
+}
+_BASEMENT_MEMORY_MAP: dict[str, Any] = {
+    "id": "20",
+    "name": "Basement",
+    "currentMap": False,
+    "rooms": [{"id": "21", "name": "Laundry"}],
+}
 
 
 def _make_area_vacuum(maps: list[dict[str, Any]] | None = None, flat_capability: bool = True) -> ElectroluxVacuum:
@@ -1185,18 +1201,253 @@ def _make_area_vacuum(maps: list[dict[str, Any]] | None = None, flat_capability:
     return vacuum
 
 
+def _make_memory_area_vacuum(
+    appliance_type: str = "Gordias",
+    maps: list[Any] | None = None,
+    room_cleaning: bool = True,
+) -> ElectroluxVacuum:
+    """Modern vacuum with the memory-map command capabilities."""
+    vacuum = _make_modern_vacuum(appliance_type=appliance_type)
+    capabilities: dict[str, Any] = {}
+    if room_cleaning:
+        capabilities = {
+            "mapCommand": {"access": "readwrite", "type": "custom"},
+            "mapId": {"access": "readwrite", "type": "custom"},
+            "type": {"access": "readwrite", "type": "custom"},
+            "roomInfo": {"access": "readwrite", "type": "custom"},
+            "roomInfo/roomId": {"access": "readwrite", "type": "custom"},
+            "vacuumMode": {
+                "access": "readwrite",
+                "type": "string",
+                "values": {
+                    "quiet": {},
+                    "energySaving": {},
+                    "standard": {},
+                    "powerful": {},
+                },
+            },
+            "waterPumpRate": {
+                "access": "readwrite",
+                "type": "string",
+                "values": {
+                    "off": {},
+                    "low": {},
+                    "medium": {},
+                    "high": {},
+                },
+            },
+        }
+    vacuum.get_appliance.data.get_capability = lambda key: capabilities.get(key)
+    vacuum.reported_state["waterPumpRate"] = "medium"
+    vacuum.reported_state["mopInstalled"] = True
+    vacuum.api.get_memory_maps = AsyncMock(
+        return_value=maps if maps is not None else [_GROUND_FLOOR_MEMORY_MAP, _BASEMENT_MEMORY_MAP]
+    )
+    return vacuum
+
+
+class TestElectroluxVacuumMemoryMapCleanArea:
+    @pytest.mark.parametrize("appliance_type", ["Gordias", "Cybele"])
+    def test_clean_area_supported_when_room_capabilities_exist(self, appliance_type):
+        vacuum = _make_memory_area_vacuum(appliance_type=appliance_type)
+
+        assert vacuum.supported_features & VacuumEntityFeature.CLEAN_AREA
+
+    def test_clean_area_not_supported_without_room_capabilities(self):
+        vacuum = _make_memory_area_vacuum(room_cleaning=False)
+
+        assert not vacuum.supported_features & VacuumEntityFeature.CLEAN_AREA
+
+    @pytest.mark.parametrize(
+        "capability",
+        [
+            {"access": "read", "type": "custom"},
+            {"access": "readwrite", "type": "custom", "disabled": True},
+            {"access": "readwrite", "type": "string"},
+        ],
+    )
+    def test_clean_area_not_supported_for_unusable_command_capability(self, capability):
+        vacuum = _make_memory_area_vacuum()
+        original = vacuum.get_appliance.data.get_capability
+        vacuum.get_appliance.data.get_capability = lambda key: capability if key == "mapCommand" else original(key)
+
+        assert not vacuum.supported_features & VacuumEntityFeature.CLEAN_AREA
+
+    def test_700series_does_not_advertise_room_cleaning_without_model_evidence(self):
+        vacuum = _make_memory_area_vacuum(appliance_type="700series")
+
+        assert not vacuum.supported_features & VacuumEntityFeature.CLEAN_AREA
+
+    @pytest.mark.asyncio
+    async def test_get_segments_lists_rooms_from_all_memory_maps(self):
+        segments = await _make_memory_area_vacuum().async_get_segments()
+
+        assert [(s.id, s.name, s.group) for s in segments] == [
+            ("10:11", "Kitchen", "Ground floor"),
+            ("10:12", "Hall", "Ground floor"),
+            ("20:21", "Laundry", "Basement"),
+        ]
+
+    @pytest.mark.asyncio
+    async def test_get_segments_skips_malformed_maps_and_rooms(self):
+        vacuum = _make_memory_area_vacuum(
+            maps=[
+                {"id": "not-a-number", "currentMap": True, "rooms": [{"id": "11", "name": "Kitchen"}]},
+                {
+                    "id": "10",
+                    "name": None,
+                    "currentMap": False,
+                    "rooms": [
+                        {"id": "bad", "name": "Bad"},
+                        {"id": 12.5, "name": "Partial"},
+                        {"id": "12", "name": ""},
+                        None,
+                    ],
+                },
+                "junk",
+            ]
+        )
+
+        segments = await vacuum.async_get_segments()
+
+        assert [(s.id, s.name, s.group) for s in segments] == [("10:12", "12", None)]
+
+    @pytest.mark.asyncio
+    async def test_gordias_clean_segments_uses_current_map_and_reported_settings(self):
+        vacuum = _make_memory_area_vacuum(appliance_type="Gordias")
+        vacuum.reported_state["vacuumMode"] = "powerful"
+        vacuum.reported_state["waterPumpRate"] = "medium"
+
+        with patch(
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
+            new=AsyncMock(),
+        ) as mock_execute:
+            await vacuum.async_clean_segments(["10:11", "20:21", "10:12"])
+
+        call = mock_execute.await_args
+        assert call is not None
+        assert call.args[2] == {
+            "mapCommand": "selectRoomsClean",
+            "mapId": 10,
+            "type": 1,
+            "roomInfo": [
+                {
+                    "roomId": 11,
+                    "sweepMode": 0,
+                    "vacuumMode": "powerful",
+                    "waterPumpRate": "medium",
+                    "numberOfCleaningRepetitions": 1,
+                },
+                {
+                    "roomId": 12,
+                    "sweepMode": 0,
+                    "vacuumMode": "powerful",
+                    "waterPumpRate": "medium",
+                    "numberOfCleaningRepetitions": 1,
+                },
+            ],
+        }
+        assert call.args[3] == "mapCommand"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("mop_installed", [False, None])
+    async def test_gordias_without_confirmed_mop_sends_water_off(self, mop_installed):
+        vacuum = _make_memory_area_vacuum(appliance_type="Gordias")
+        if mop_installed is None:
+            del vacuum.reported_state["mopInstalled"]
+        else:
+            vacuum.reported_state["mopInstalled"] = mop_installed
+
+        with patch(
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
+            new=AsyncMock(),
+        ) as mock_execute:
+            await vacuum.async_clean_segments(["10:11"])
+
+        call = mock_execute.await_args
+        assert call is not None
+        assert call.args[2]["roomInfo"][0]["waterPumpRate"] == "off"
+
+    @pytest.mark.asyncio
+    async def test_cybele_clean_segments_uses_global_settings_payload(self):
+        vacuum = _make_memory_area_vacuum(appliance_type="Cybele")
+
+        with patch(
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
+            new=AsyncMock(),
+        ) as mock_execute:
+            await vacuum.async_clean_segments(["10:11", "20:21"])
+
+        call = mock_execute.await_args
+        assert call is not None
+        assert call.args[2] == {
+            "mapCommand": "selectRoomsClean",
+            "mapId": 10,
+            "type": 0,
+            "roomInfo": [{"roomId": 11}],
+        }
+
+    @pytest.mark.asyncio
+    async def test_clean_segments_raises_when_current_map_is_missing(self):
+        vacuum = _make_memory_area_vacuum(maps=[{"id": "10", "name": "Ground floor", "currentMap": False, "rooms": []}])
+
+        with (
+            patch(
+                "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
+                new=AsyncMock(),
+            ) as mock_execute,
+            pytest.raises(ServiceValidationError, match="No current vacuum map"),
+        ):
+            await vacuum.async_clean_segments(["10:11"])
+
+        mock_execute.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_clean_segments_ignores_rooms_from_other_maps(self):
+        vacuum = _make_memory_area_vacuum()
+
+        with patch(
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
+            new=AsyncMock(),
+        ) as mock_execute:
+            await vacuum.async_clean_segments(["20:21"])
+
+        mock_execute.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_clean_segments_ignores_unknown_rooms_on_current_map(self):
+        vacuum = _make_memory_area_vacuum()
+
+        with patch(
+            "custom_components.electrolux_custom.vacuum.execute_command_with_error_handling",
+            new=AsyncMock(),
+        ) as mock_execute:
+            await vacuum.async_clean_segments(["10:99"])
+
+        mock_execute.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("segment_id", ["11", ":11", "10:", "map:11"])
+    async def test_clean_segments_rejects_malformed_memory_segment(self, segment_id):
+        vacuum = _make_memory_area_vacuum()
+
+        with pytest.raises(HomeAssistantError, match="Invalid vacuum area"):
+            await vacuum.async_clean_segments([segment_id])
+
+    @pytest.mark.asyncio
+    async def test_clean_segments_requires_room_capability(self):
+        vacuum = _make_memory_area_vacuum(room_cleaning=False)
+
+        with pytest.raises(HomeAssistantError, match="not supported"):
+            await vacuum.async_clean_segments(["10:11"])
+
+
 class TestElectroluxVacuumCleanArea:
     def test_clean_area_supported_with_flattened_custom_play_capability(self):
         assert _make_area_vacuum().supported_features & VacuumEntityFeature.CLEAN_AREA
 
     def test_clean_area_not_supported_without_custom_play(self):
         vacuum = _make_area_vacuum(flat_capability=False)
-
-        assert not vacuum.supported_features & VacuumEntityFeature.CLEAN_AREA
-
-    def test_clean_area_not_supported_on_modern_vacuum(self):
-        vacuum = _make_modern_vacuum(appliance_type="Gordias")
-        vacuum.get_appliance.data.get_capability = lambda key: {"access": "readwrite"}
 
         assert not vacuum.supported_features & VacuumEntityFeature.CLEAN_AREA
 
