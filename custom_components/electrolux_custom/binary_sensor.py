@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import BINARY_SENSOR, DOMAIN
 from .coordinator import ElectroluxCoordinator
+from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
 from .util import get_capability, string_to_boolean
 
@@ -93,17 +94,22 @@ async def async_setup_entry(
         ),
     ]
 
-    if appliances := coordinator.data.get("appliances", None):
-        for appliance_id, appliance in appliances.appliances.items():
-            appliance_entities = [entity for entity in appliance.entities if entity.entity_type == BINARY_SENSOR]
-            _LOGGER.debug(
-                "Electrolux add %d BINARY_SENSOR entities to registry for appliance %s",
-                len(appliance_entities),
-                appliance_id,
-            )
-            entities.extend(appliance_entities)
+    def _build_entities(appliance: Any) -> list[Any]:
+        appliance_entities = [entity for entity in appliance.entities if entity.entity_type == BINARY_SENSOR]
+        _LOGGER.debug(
+            "Electrolux add %d BINARY_SENSOR entities to registry for appliance %s",
+            len(appliance_entities),
+            appliance.pnc_id,
+        )
+        return appliance_entities
 
-    async_add_entities(entities)
+    async_setup_appliance_entities(
+        hass,
+        entry,
+        async_add_entities,
+        _build_entities,
+        additional_initial_entities=entities,
+    )
 
 
 class ElectroluxBinarySensor(ElectroluxEntity, BinarySensorEntity):

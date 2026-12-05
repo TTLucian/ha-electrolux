@@ -598,6 +598,21 @@ class TestCleanupRemovedAppliances:
 
         coordinator.async_set_updated_data.assert_called_once_with(coordinator.data)
 
+    async def test_removal_clears_sse_listener(self, coordinator, mock_api):
+        mock_api.get_appliances_list.return_value = [{"applianceId": "APP002"}]
+        coordinator.data = {
+            "appliances": _make_appliances(
+                {
+                    "APP001": {"connectivityState": "connected"},
+                    "APP002": {"connectivityState": "connected"},
+                }
+            )
+        }
+
+        await coordinator.cleanup_removed_appliances()
+
+        mock_api.remove_appliance_listeners.assert_called_once_with("APP001")
+
     async def test_all_missing_are_offline_no_removal(self, coordinator, mock_api):
         """cleanup_removed_appliances doesn't remove or notify when all missing apps are offline."""
         mock_api.get_appliances_list.return_value = [{"applianceId": "APP002"}]

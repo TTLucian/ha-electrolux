@@ -14,6 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN, SWITCH
 from .coordinator import ElectroluxCoordinator
+from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
 from .util import (
     AuthenticationError,
@@ -94,48 +95,46 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Configure switch platform."""
-    coordinator = entry.runtime_data
-    if appliances := coordinator.data.get("appliances", None):
-        for appliance_id, appliance in appliances.appliances.items():
-            entities = [entity for entity in appliance.entities if entity.entity_type == SWITCH]
 
-            filtered_switches: list[Any] = []
-            reported_data = appliance.reported_state or {}
+    def _build_entities(appliance: Any) -> list[Any]:
+        entities = [entity for entity in appliance.entities if entity.entity_type == SWITCH]
+        filtered_switches: list[Any] = []
+        reported_data = appliance.reported_state or {}
 
-            for entity in entities:
-                # Filter out phantom/ghost capabilities (Issue #55)
-                # If a property path or capability key is absent from the reported state,
-                # the appliance hardware does not support it (e.g., Pod wash, AutoDose).
-                # Write-only caps (access == "write") are exempt: they never appear in
-                # reported state by design, so absence is not evidence of non-support.
-                # So are command caps whose state comes from elsewhere via
-                # state_mapping: executeCommand is never reported by any appliance, and
-                # the cloud reports it "readwrite" rather than "write" on several
-                # models, which this filter would otherwise drop. Only catalog_dh
-                # declares that mapping, so this restores dehumidifier power control
-                # only - air conditioners are deliberately left alone because their
-                # climate entity already provides it (#277).
-                if entity.json_path and not _reported_path_exists(reported_data, entity.json_path, entity.entity_attr):
-                    cap_access = entity.capability.get("access") if entity.capability else None
-                    if cap_access != "write" and not _has_live_state_mapping(entity, reported_data):
-                        _LOGGER.debug(
-                            "Skipping phantom switch entity %s for appliance %s (not present in reported state)",
-                            entity.entity_attr,
-                            appliance_id,
-                        )
-                        continue
+        for entity in entities:
+            # Filter out phantom/ghost capabilities (Issue #55)
+            # If a property path or capability key is absent from the reported state,
+            # the appliance hardware does not support it (e.g., Pod wash, AutoDose).
+            # Write-only caps (access == "write") are exempt: they never appear in
+            # reported state by design, so absence is not evidence of non-support.
+            # So are command caps whose state comes from elsewhere via
+            # state_mapping: executeCommand is never reported by any appliance, and
+            # the cloud reports it "readwrite" rather than "write" on several
+            # models, which this filter would otherwise drop. Only catalog_dh
+            # declares that mapping, so this restores dehumidifier power control
+            # only - air conditioners are deliberately left alone because their
+            # climate entity already provides it (#277).
+            if entity.json_path and not _reported_path_exists(reported_data, entity.json_path, entity.entity_attr):
+                cap_access = entity.capability.get("access") if entity.capability else None
+                if cap_access != "write" and not _has_live_state_mapping(entity, reported_data):
+                    _LOGGER.debug(
+                        "Skipping phantom switch entity %s for appliance %s (not present in reported state)",
+                        entity.entity_attr,
+                        appliance.pnc_id,
+                    )
+                    continue
 
-                filtered_switches.append(entity)
+            filtered_switches.append(entity)
 
-            _LOGGER.debug(
-                "Electrolux add %d SWITCH entities to registry for appliance %s (filtered from %d)",
-                len(filtered_switches),
-                appliance_id,
-                len(entities),
-            )
+        _LOGGER.debug(
+            "Electrolux add %d SWITCH entities to registry for appliance %s (filtered from %d)",
+            len(filtered_switches),
+            appliance.pnc_id,
+            len(entities),
+        )
+        return filtered_switches
 
-            if filtered_switches:
-                async_add_entities(filtered_switches)
+    async_setup_appliance_entities(hass, entry, async_add_entities, _build_entities)
 
 
 class ElectroluxSwitch(ElectroluxEntity, SwitchEntity):

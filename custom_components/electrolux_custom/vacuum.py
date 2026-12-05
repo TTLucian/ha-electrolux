@@ -19,6 +19,7 @@ from homeassistant.helpers.entity_platform import (
 )
 
 from .const import DOMAIN, VACUUM
+from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
 from .util import execute_command_with_error_handling
 
@@ -157,34 +158,35 @@ async def async_setup_entry(
 ) -> None:
     """Configure vacuum platform."""
     coordinator = entry.runtime_data
-    if appliances := coordinator.data.get("appliances", None):
-        entities = []
-        for appliance_id, appliance in appliances.appliances.items():
-            if appliance.appliance_type in _RVC_TYPES:
-                entity = ElectroluxVacuum(
-                    coordinator=coordinator,
-                    name=appliance.name,
-                    config_entry=entry,
-                    pnc_id=appliance.pnc_id,
-                    entity_type=VACUUM,
-                    entity_name="vacuum",
-                    entity_attr="vacuum",
-                    entity_source=None,
-                    capability={},
-                    unit=None,
-                    device_class=None,
-                    entity_category=None,
-                    icon="mdi:robot-vacuum",
-                    catalog_entry=None,
-                    appliance_type=appliance.appliance_type,
-                )
-                entities.append(entity)
-                _LOGGER.debug(
-                    "Electrolux created VACUUM entity for appliance %s (type: %s)",
-                    appliance_id,
-                    appliance.appliance_type,
-                )
-        async_add_entities(entities)
+
+    def _build_entities(appliance: Any) -> list[Any]:
+        if appliance.appliance_type not in _RVC_TYPES:
+            return []
+        entity = ElectroluxVacuum(
+            coordinator=coordinator,
+            name=appliance.name,
+            config_entry=entry,
+            pnc_id=appliance.pnc_id,
+            entity_type=VACUUM,
+            entity_name="vacuum",
+            entity_attr="vacuum",
+            entity_source=None,
+            capability={},
+            unit=None,
+            device_class=None,
+            entity_category=None,
+            icon="mdi:robot-vacuum",
+            catalog_entry=None,
+            appliance_type=appliance.appliance_type,
+        )
+        _LOGGER.debug(
+            "Electrolux created VACUUM entity for appliance %s (type: %s)",
+            appliance.pnc_id,
+            appliance.appliance_type,
+        )
+        return [entity]
+
+    async_setup_appliance_entities(hass, entry, async_add_entities, _build_entities, add_empty_initial=True)
 
     platform = async_get_current_platform()
     platform.async_register_entity_service(

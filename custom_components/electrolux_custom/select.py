@@ -15,6 +15,7 @@ from homeassistant.helpers.storage import Store
 from .api import _filter_numeric_sentinel_values
 from .const import DOMAIN, SELECT
 from .coordinator import ElectroluxCoordinator
+from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
 from .model import ElectroluxDevice
 from .util import (
@@ -45,33 +46,35 @@ async def async_setup_entry(
 ) -> None:
     """Configure select platform."""
     coordinator = entry.runtime_data
-    if appliances := coordinator.data.get("appliances", None):
-        for appliance_id, appliance in appliances.appliances.items():
-            entities = [entity for entity in appliance.entities if entity.entity_type == SELECT]
-            _LOGGER.debug(
-                "Electrolux add %d SELECT entities to registry for appliance %s",
-                len(entities),
-                appliance_id,
-            )
-            if appliance.appliance_type in _PUREI9_TYPES:
-                entities.append(
-                    ElectroluxRvcModeSelect(
-                        coordinator=coordinator,
-                        name=appliance.name,
-                        config_entry=entry,
-                        pnc_id=appliance.pnc_id,
-                        entity_type=SELECT,
-                        entity_name="rvcMode",
-                        entity_attr="rvcMode",
-                        entity_source=None,
-                        capability={},
-                        unit=None,
-                        device_class=None,
-                        entity_category=None,
-                        icon="mdi:fan",
-                    )
+
+    def _build_entities(appliance: Any) -> list[Any]:
+        entities = [entity for entity in appliance.entities if entity.entity_type == SELECT]
+        _LOGGER.debug(
+            "Electrolux add %d SELECT entities to registry for appliance %s",
+            len(entities),
+            appliance.pnc_id,
+        )
+        if appliance.appliance_type in _PUREI9_TYPES:
+            entities.append(
+                ElectroluxRvcModeSelect(
+                    coordinator=coordinator,
+                    name=appliance.name,
+                    config_entry=entry,
+                    pnc_id=appliance.pnc_id,
+                    entity_type=SELECT,
+                    entity_name="rvcMode",
+                    entity_attr="rvcMode",
+                    entity_source=None,
+                    capability={},
+                    unit=None,
+                    device_class=None,
+                    entity_category=None,
+                    icon="mdi:fan",
                 )
-            async_add_entities(entities)
+            )
+        return entities
+
+    async_setup_appliance_entities(hass, entry, async_add_entities, _build_entities, add_empty_initial=True)
 
 
 # PUREi9 cleaning mode, "Läge" in the Electrolux app. The PUREi9.2 reports

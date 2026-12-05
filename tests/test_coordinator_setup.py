@@ -387,8 +387,8 @@ class TestListenWebsocket:
         coord.api.watch_for_appliance_state_updates.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_empty_appliance_ids_returns_early(self):
-        """When appliances have no ids, returns without SSE setup."""
+    async def test_empty_appliance_ids_keep_stream_open_for_discovery(self):
+        """An account-wide SSE stream starts even before the first appliance exists."""
         coord = make_coordinator()
         mock_appliances = MagicMock()
         mock_appliances.get_appliance_ids.return_value = []
@@ -397,7 +397,10 @@ class TestListenWebsocket:
 
         await coord.listen_websocket()
 
-        coord.api.watch_for_appliance_state_updates.assert_not_called()
+        coord.api.watch_for_appliance_state_updates.assert_awaited_once()
+        await_args = coord.api.watch_for_appliance_state_updates.await_args
+        assert await_args is not None
+        assert await_args.args[0] == []
 
     @pytest.mark.asyncio
     async def test_sse_setup_calls_watch_for_appliance_state_updates(self):

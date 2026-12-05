@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timedelta
+from typing import Any
 
 from homeassistant.components.image import ImageEntity
 from homeassistant.config_entries import ConfigEntry
@@ -14,6 +15,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .const import IMAGE
+from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
 from .map_render import render_maps_svg
 
@@ -32,8 +34,11 @@ async def async_setup_entry(
 ) -> None:
     """Configure the image platform."""
     coordinator = entry.runtime_data
-    if appliances := coordinator.data.get("appliances", None):
-        entities = [
+
+    def _build_entities(appliance: Any) -> list[Any]:
+        if appliance.appliance_type not in _PUREI9_TYPES:
+            return []
+        return [
             ElectroluxMapImage(
                 hass,
                 coordinator=coordinator,
@@ -50,10 +55,9 @@ async def async_setup_entry(
                 entity_category=None,
                 icon="mdi:map",
             )
-            for appliance in appliances.appliances.values()
-            if appliance.appliance_type in _PUREI9_TYPES
         ]
-        async_add_entities(entities)
+
+    async_setup_appliance_entities(hass, entry, async_add_entities, _build_entities, add_empty_initial=True)
 
 
 class ElectroluxMapImage(ElectroluxEntity, ImageEntity):

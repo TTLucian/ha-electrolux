@@ -22,6 +22,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import ElectroluxLibraryEntity
 from .auth_errors import is_auth_error, is_forbidden_resource_error
 from .const import DOMAIN, TIME_ENTITIES_TO_UPDATE, ApplianceDesyncAttribute
+from .discovery import new_appliance_signal
 from .models import Appliance, Appliances, ApplianceState, _get_nested_value, _has_nested_key
 from .util import (
     AuthenticationError,
@@ -213,6 +214,7 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
         self._pending_capability_retry: set[str] = (
             set()
         )  # Appliances that need capability re-fetch (initial fetch failed)
+        self._appliance_discovery_lock = asyncio.Lock()
         self._capability_retry_task: asyncio.Task | None = None
         self._last_sse_resync_time = 0.0
         self._pending_sse_resync_task: asyncio.Task | None = None
@@ -1266,6 +1268,80 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
         finally:
             self._pending_sse_resync_task = None
 
+    async def _discover_new_appliances(
+        self,
+        appliances_list: list[dict[str, Any]] | None = None,
+    ) -> list[str]:
+        """Set up appliances added to the account after the config entry loaded."""
+        config_entry = getattr(self, "config_entry", None)
+        if config_entry is None:
+            return []
+
+        discovery_lock = getattr(self, "_appliance_discovery_lock", None)
+        if discovery_lock is None:
+            discovery_lock = self._appliance_discovery_lock = asyncio.Lock()
+
+        async with discovery_lock:
+            if appliances_list is None:
+                try:
+                    appliances_list = await self.api.get_appliances_list()
+                except asyncio.CancelledError:
+                    raise
+                except Exception as ex:
+                    _LOGGER.warning("Failed to check for newly added appliances: %s", ex)
+                    return []
+
+            if not isinstance(appliances_list, list) or not appliances_list:
+                return []
+            if self.data is None:
+                return []
+            appliances = self.data.get("appliances")
+            if appliances is None:
+                return []
+
+            existing_ids = set(appliances.appliances)
+            new_appliances: dict[str, dict[str, Any]] = {}
+            for appliance_json in appliances_list:
+                if not isinstance(appliance_json, dict):
+                    continue
+                appliance_id = appliance_json.get("applianceId")
+                if isinstance(appliance_id, str) and appliance_id and appliance_id not in existing_ids:
+                    new_appliances[appliance_id] = appliance_json
+
+            added_ids: list[str] = []
+            for appliance_id, appliance_json in new_appliances.items():
+                try:
+                    await self._setup_single_appliance(appliance_json)
+                except asyncio.CancelledError:
+                    raise
+                except Exception as ex:
+                    _LOGGER.warning("Failed to set up newly added appliance %s: %s", appliance_id, ex)
+                    continue
+
+                appliance = appliances.get_appliance(appliance_id)
+                if appliance is None:
+                    _LOGGER.warning(
+                        "New appliance %s was not added because its setup did not produce an appliance object",
+                        appliance_id,
+                    )
+                    continue
+
+                try:
+                    self.api.add_appliance_listener(appliance_id, self.incoming_data)
+                except Exception as ex:
+                    _LOGGER.warning("Failed to register SSE listener for new appliance %s: %s", appliance_id, ex)
+
+                async_dispatcher_send(
+                    self.hass,
+                    new_appliance_signal(config_entry.entry_id),
+                    appliance,
+                )
+                added_ids.append(appliance_id)
+
+            if added_ids:
+                _LOGGER.info("Added %d newly discovered appliance(s): %s", len(added_ids), ", ".join(added_ids))
+            return added_ids
+
     async def _on_sse_connected(self) -> None:
         """Handle actual SSE connection events, including internal SDK reconnects."""
         pending_retry = getattr(self, "_sse_retry_task", None)
@@ -1307,6 +1383,7 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
                 self._consecutive_sse_restarts,
             )
         self._sse_data_received_since_connect = False
+        await self._discover_new_appliances()
         elapsed = now - self._last_sse_resync_time
 
         if elapsed >= SSE_RESYNC_DEBOUNCE:
@@ -1348,15 +1425,20 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
             _LOGGER.warning("No coordinator data available, skipping SSE setup")
             return
         appliances: Any = self.data.get("appliances", None)
-        if not appliances:
+        if appliances is None:
             _LOGGER.warning("No appliance data available, skipping SSE setup")
             return
 
         ids = appliances.get_appliance_ids()
-        _LOGGER.debug("Electrolux listen_websocket for appliances %s", ",".join(ids))
-        if ids is None or len(ids) == 0:
-            _LOGGER.debug("No appliances to listen for, skipping SSE setup")
-            return
+        if not isinstance(ids, list):
+            ids = []
+        _LOGGER.debug(
+            "Electrolux listen_websocket for %d appliance(s): %s",
+            len(ids),
+            ",".join(ids),
+        )
+        if not ids:
+            _LOGGER.debug("No known appliances yet; keeping the account stream open for runtime discovery")
 
         # watch_for_appliance_state_updates in util.py handles kill-before-restart safely
         try:
@@ -2812,6 +2894,10 @@ class ElectroluxCoordinator(DataUpdateCoordinator):
 
                     # Clean up tracking dictionaries to prevent memory leaks
                     for appliance_id in truly_removed_ids:
+                        try:
+                            self.api.remove_appliance_listeners(appliance_id)
+                        except Exception as ex:
+                            _LOGGER.warning("Failed to remove SSE listeners for appliance %s: %s", appliance_id, ex)
                         # Clean up update time tracking
                         self._last_update_times.pop(appliance_id, None)
                         # Clean up connectivity tracking

@@ -10,6 +10,7 @@ from homeassistant.const import __version__ as HA_VERSION
 NAME = "Electrolux Custom"
 DOMAIN = "electrolux_custom"
 USER_AGENT = f"HomeAssistant/{HA_VERSION} ElectroluxCustom"
+NEW_APPLIANCE_SIGNAL = f"{DOMAIN}_new_appliance"
 
 # Platforms
 BINARY_SENSOR = Platform.BINARY_SENSOR
