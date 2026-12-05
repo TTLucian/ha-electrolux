@@ -614,8 +614,15 @@ class ElectroluxApiClient:
         # Return mock metadata since the new API doesn't expose this
         return {"userId": "mock_user"}
 
-    async def execute_appliance_command(self, appliance_id, command):
-        """Execute a command on an appliance."""
+    async def execute_appliance_command(self, appliance_id: str, command: dict[str, Any]) -> Any:
+        """Execute a command on an appliance.
+
+        The SDK adds the DAM ``commands`` envelope for appliance IDs beginning
+        with ``1:``. Platform builders must pass only the inner command.
+        """
+        if appliance_id.startswith("1:") and "commands" in command:
+            raise ValueError("DAM command is already wrapped; pass the inner command only")
+
         # Use the ApplianceClient's send_command method
         return await self._handle_api_call(
             self._client.send_command(appliance_id, command),

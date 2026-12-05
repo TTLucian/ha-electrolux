@@ -724,7 +724,7 @@ class TestSendCommand:
         assert cmd_arg == {"Workmode": "Auto"}
 
     @pytest.mark.asyncio
-    async def test_send_command_dam_appliance_wraps_in_commands(self):
+    async def test_send_command_dam_appliance_builds_inner_command(self):
         fan = _make_fan(is_dam=True, entity_source=None)
         fan.api = MagicMock()
         fan._apply_optimistic_update = MagicMock()
@@ -743,13 +743,12 @@ class TestSendCommand:
             await fan._send_command("Workmode", "Auto", cap)
 
         cmd_arg = mock_exec.call_args[0][2]
-        assert "commands" in cmd_arg
-        assert cmd_arg["commands"][0] == {"Workmode": "Auto"}
+        assert cmd_arg == {"Workmode": "Auto"}
 
     @pytest.mark.asyncio
     async def test_send_command_dam_with_entity_source(self):
         # entity_source="someSource", attr_name="nestedMode" is NOT a top-level cap
-        # → should wrap: {"someSource": {"nestedMode": "Auto"}} in commands
+        # → should nest: {"someSource": {"nestedMode": "Auto"}}
         fan = _make_fan(is_dam=True, entity_source="someSource")
         fan.api = MagicMock()
         # Coordinator has Fanspeed and Workmode but NOT "nestedMode" — that's the point
@@ -769,9 +768,7 @@ class TestSendCommand:
             await fan._send_command("nestedMode", "Auto", cap)
 
         cmd_arg = mock_exec.call_args[0][2]
-        inner = cmd_arg["commands"][0]
-        assert "someSource" in inner
-        assert inner["someSource"] == {"nestedMode": "Auto"}
+        assert cmd_arg == {"someSource": {"nestedMode": "Auto"}}
 
     @pytest.mark.asyncio
     async def test_send_command_purifier_workmode_fan_flat_command(self):
@@ -1086,7 +1083,7 @@ class TestFanMissingCoverage:
 
     @pytest.mark.asyncio
     async def test_send_command_dam_user_selections_path(self):
-        """Lines 387-393 — DAM appliance with userSelections entity_source wraps command."""
+        """DAM appliance with userSelections entity_source builds the inner command."""
         fan = _make_fan(is_dam=True, entity_source="userSelections")
         fan.appliance_status["properties"]["reported"]["userSelections"] = {  # type: ignore[index]
             "programUID": "PROG_001"
@@ -1108,11 +1105,12 @@ class TestFanMissingCoverage:
             await fan._send_command("Workmode", "Auto", cap)
 
         cmd_arg = mock_exec.call_args[0][2]
-        assert "commands" in cmd_arg
-        inner = cmd_arg["commands"][0]
-        assert "userSelections" in inner
-        assert inner["userSelections"]["programUID"] == "PROG_001"
-        assert inner["userSelections"]["Workmode"] == "Auto"
+        assert cmd_arg == {
+            "userSelections": {
+                "programUID": "PROG_001",
+                "Workmode": "Auto",
+            }
+        }
 
     # ── lines 421-423: _send_command re-raises non-auth exceptions ────────────
 
@@ -1191,10 +1189,7 @@ class TestSendCommandDamEntitySourceCapabilityFound:
             await fan._send_command("Fanspeed", 7, cap)
 
         cmd_arg = mock_exec.call_args[0][2]
-        # DAM wraps in {"commands": [...]}, inner command should be flat {attr_name: value}
-        assert "commands" in cmd_arg
-        inner = cmd_arg["commands"][0]
-        assert inner == {"Fanspeed": 7}
+        assert cmd_arg == {"Fanspeed": 7}
 
 
 # ---------------------------------------------------------------------------

@@ -636,10 +636,6 @@ class ElectroluxFan(ElectroluxEntity, FanEntity):
         else:
             command = {attr_name: command_value}
 
-        # Wrap DAM commands in the required format
-        if self.is_dam_appliance:
-            command = {"commands": [command]}
-
         _LOGGER.debug("Electrolux fan sending command for %s: %s", attr_name, command_value)
 
         try:

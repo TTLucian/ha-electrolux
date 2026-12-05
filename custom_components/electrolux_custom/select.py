@@ -656,10 +656,6 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
             else:
                 command = {self.entity_attr: formatted_value}
 
-        # Wrap DAM commands in the required format
-        if self.is_dam_appliance:
-            command = {"commands": [command]}  # type: ignore[dict-item]
-
         _LOGGER.debug("Electrolux select option %s", command)
         try:
             result = await execute_command_with_error_handling(

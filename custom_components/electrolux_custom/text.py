@@ -210,10 +210,6 @@ class ElectroluxText(ElectroluxEntity, TextEntity):
         else:
             command = {self.entity_attr: value}
 
-        # Wrap DAM commands in the required format
-        if self.is_dam_appliance:
-            command = {"commands": [command]}
-
         _LOGGER.debug("Electrolux set text value %s", command)
         try:
             await execute_command_with_error_handling(

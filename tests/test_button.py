@@ -241,7 +241,7 @@ class TestElectroluxButton:
         await entity.async_press()
 
         entity.api.execute_appliance_command.assert_called_once_with(
-            "1:TEST_PNC", {"commands": [{"airConditioner": {"testAttr": "PRESS"}}]}
+            "1:TEST_PNC", {"airConditioner": {"testAttr": "PRESS"}}
         )
 
     @pytest.mark.asyncio
@@ -1459,7 +1459,7 @@ class TestButtonSendCommandPaths:
 
     @pytest.mark.asyncio
     async def test_send_command_dam_no_entity_source(self, mock_coordinator, mock_capability):
-        """Test DAM appliance with no entity_source wraps command in commands list."""
+        """Test DAM appliance with no entity_source builds a flat inner command."""
         entity = self._make_button(mock_coordinator, mock_capability, pnc_id="1:TEST_PNC")
         entity.appliance_status = {"properties": {"reported": {"connectivityState": "connected"}}}
         entity._reported_state_cache = {"connectivityState": "connected"}
@@ -1468,9 +1468,7 @@ class TestButtonSendCommandPaths:
 
         await entity.send_command()
 
-        entity.api.execute_appliance_command.assert_called_once_with(
-            "1:TEST_PNC", {"commands": [{"testAttr": "START"}]}
-        )
+        entity.api.execute_appliance_command.assert_called_once_with("1:TEST_PNC", {"testAttr": "START"})
 
     @pytest.mark.asyncio
     async def test_send_command_dam_user_selections_with_program_uid(self, mock_coordinator, mock_capability):
@@ -1501,14 +1499,10 @@ class TestButtonSendCommandPaths:
         entity.api.execute_appliance_command.assert_called_once_with(
             "1:TEST_PNC",
             {
-                "commands": [
-                    {
-                        "userSelections": {
-                            "programUID": "COTTON_90",
-                            "testAttr": "START",
-                        }
-                    }
-                ]
+                "userSelections": {
+                    "programUID": "COTTON_90",
+                    "testAttr": "START",
+                }
             },
         )
 

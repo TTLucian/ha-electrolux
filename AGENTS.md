@@ -276,6 +276,58 @@ Edit the specific line with the editor tool or a targeted `sed`. If a bulk edit
 is genuinely needed, verify with `git diff --stat` that the change is
 proportional - check the stat *before* committing, not after.
 
+## Command payload construction - the SDK owns the DAM envelope
+
+Keep the inner command and the final HTTP body as separate concepts.
+
+- Entity/platform code builds the inner command only.
+- `ElectroluxApiClient.execute_appliance_command()` passes that inner command
+  to the pinned Electrolux SDK.
+- The SDK adds the outer `{"commands": [...]}` envelope when the appliance ID
+  starts with `1:`.
+- Entity/platform code must never add `commands` before calling
+  `execute_appliance_command()`. `api_client.py` rejects pre-wrapped DAM bodies
+  to prevent a nested `{"commands": [{"commands": [...]}]}` request.
+
+For example, a DAM climate platform passes:
+
+```json
+{ "airConditioner": { "targetTemperatureC": 24 } }
+```
+
+The final HTTP request made by the SDK is:
+
+```json
+{
+  "commands": [
+    { "airConditioner": { "targetTemperatureC": 24 } }
+  ]
+}
+```
+
+Legacy appliance IDs do not receive this envelope. Their inner command is also
+their final HTTP body.
+
+Preserve the existing command-shape rules:
+
+- program-level `userSelections` writes include the current `programUID`;
+- explicitly classified appliance-level `userSelections` writes remain bare;
+- compartment properties stay nested under `fridge`, `freezer`, `airConditioner`,
+  `hobHood`, and similar sub-objects;
+- legacy and DAM paths must be tested separately.
+
+When a future operation requires an ordered list of DAM command objects, put
+that support in the API-client boundary. Do not reintroduce platform-level
+wrapping or bypass the SDK without a final-request-body test.
+
+For command-logic PRs, verify:
+
+1. the entity/platform sends the correct inner command;
+2. a request-boundary test captures the SDK final body;
+3. DAM contains exactly one `commands` array;
+4. legacy contains no `commands` wrapper;
+5. `programUID` and compartment nesting are unchanged.
+
 ## Home Assistant version pinning
 
 `uv.lock` pins Home Assistant to a **stable** release, which is what most users

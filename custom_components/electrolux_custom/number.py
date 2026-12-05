@@ -703,11 +703,11 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
                 value,
                 c_target,
             )
-            # AC commands are wrapped under the literal ``airConditioner`` key
-            # for DAM appliances (matches climate.py's hard-coded wrapper).
+            # DAM AC commands remain nested under ``airConditioner``. The SDK
+            # adds the outer command envelope when it sends the request.
             command: dict[str, Any] = {"targetTemperatureC": formatted}
             if self.is_dam_appliance:
-                command = {"commands": [{"airConditioner": command}]}
+                command = {"airConditioner": command}
             await execute_command_with_error_handling(
                 self.api,
                 self.pnc_id,
@@ -763,8 +763,7 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         # Save old cached value for rollback BEFORE sse update
         old_cached_value = command_value
 
-        # Build the command. For legacy appliances, send simple top-level properties.
-        # For DAM appliances, use appropriate wrapping.
+        # Build the inner command. The SDK adds the DAM command envelope.
         if not self.is_dam_appliance:
             # Legacy appliances: send as top-level property, but respect entity_source
             # when the capability key has a slash (e.g. userSelections/antiCreaseValue).
@@ -862,10 +861,6 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
             command = {self.entity_source: {self.entity_attr: formatted_value}}
         else:
             command = {self.entity_attr: formatted_value}
-
-        # Wrap DAM commands in the required format
-        if self.is_dam_appliance:
-            command = {"commands": [command]}  # type: ignore[dict-item]
 
         appliance = self.get_appliance
         appliance_data = getattr(appliance, "data", None)

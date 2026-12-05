@@ -7,6 +7,9 @@ import logging
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from electrolux_group_developer_sdk.client.appliance_client import (
+    ApplianceClient,
+)
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 
 from custom_components.electrolux_custom.api_client import (
@@ -1113,6 +1116,75 @@ class TestExecuteApplianceCommand:
 
         with pytest.raises(ConfigEntryAuthFailed):
             await client.execute_appliance_command("app1", {"temp": 180})
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("appliance_id", "inner_command", "wire_body"),
+        [
+            (
+                "1:TEST_PNC",
+                {
+                    "airConditioner": {
+                        "targetTemperatureC": 24.0,
+                    }
+                },
+                {
+                    "commands": [
+                        {
+                            "airConditioner": {
+                                "targetTemperatureC": 24.0,
+                            }
+                        }
+                    ]
+                },
+            ),
+            (
+                "TEST_PNC",
+                {
+                    "targetTemperatureC": 24.0,
+                },
+                {
+                    "targetTemperatureC": 24.0,
+                },
+            ),
+        ],
+    )
+    async def test_final_request_wraps_dam_command_once(
+        self,
+        appliance_id: str,
+        inner_command: dict,
+        wire_body: dict,
+    ):
+        """The SDK owns the DAM envelope at the final request boundary."""
+        client = _make_client()
+        sdk_client = ApplianceClient.__new__(ApplianceClient)
+        request_bodies: list[dict] = []
+
+        async def capture_request(method: str, url: str, json_body: dict | None = None):
+            if json_body is not None:
+                request_bodies.append(json_body)
+            return {"status": "ok"}
+
+        setattr(sdk_client, "_send_authorized_request", capture_request)
+        client._client = sdk_client
+
+        await client.execute_appliance_command(appliance_id, inner_command)
+
+        assert request_bodies == [wire_body]
+
+    @pytest.mark.asyncio
+    async def test_rejects_pre_wrapped_dam_command(self):
+        """Platform code cannot accidentally double-wrap a DAM command."""
+        client = _make_client()
+        client._client.send_command = AsyncMock()
+
+        with pytest.raises(ValueError, match="inner command only"):
+            await client.execute_appliance_command(
+                "1:TEST_PNC",
+                {"commands": [{"airConditioner": {"targetTemperatureC": 24.0}}]},
+            )
+
+        client._client.send_command.assert_not_called()
 
 
 # ---------------------------------------------------------------------------

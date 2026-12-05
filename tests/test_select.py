@@ -1043,7 +1043,7 @@ class TestSelectAsyncSelectOptionAdvanced:
 
     @pytest.mark.asyncio
     async def test_dam_with_entity_source_not_user_selections(self, mock_coordinator, mock_capability):
-        """Test DAM appliance with non-userSelections entity_source wraps command correctly."""
+        """Test DAM appliance with non-userSelections entity_source nests the command."""
         entity = self._make_select(
             mock_coordinator,
             mock_capability,
@@ -1059,12 +1059,12 @@ class TestSelectAsyncSelectOptionAdvanced:
 
         entity.api.execute_appliance_command.assert_called_once_with(  # type: ignore[union-attr]
             "1:TEST_PNC",
-            {"commands": [{"airConditioner": {"testAttr": "OPTION1"}}]},
+            {"airConditioner": {"testAttr": "OPTION1"}},
         )
 
     @pytest.mark.asyncio
     async def test_dam_with_user_selections_and_program_uid(self, mock_coordinator, mock_capability):
-        """Test DAM appliance with userSelections wraps command with programUID."""
+        """Test DAM appliance with userSelections includes programUID."""
         entity = self._make_select(
             mock_coordinator,
             mock_capability,
@@ -1092,7 +1092,7 @@ class TestSelectAsyncSelectOptionAdvanced:
 
         entity.api.execute_appliance_command.assert_called_once_with(  # type: ignore[union-attr]
             "1:TEST_PNC",
-            {"commands": [{"userSelections": {"programUID": "COTTON", "testAttr": "OPTION1"}}]},
+            {"userSelections": {"programUID": "COTTON", "testAttr": "OPTION1"}},
         )
 
     @pytest.mark.asyncio
@@ -1150,12 +1150,12 @@ class TestSelectAsyncSelectOptionAdvanced:
 
         entity.api.execute_appliance_command.assert_called_once_with(  # type: ignore[union-attr]
             "1:TEST_PNC",
-            {"commands": [{"userSelections": {"programUID": "COTTON", "program": "OPTION1"}}]},
+            {"userSelections": {"programUID": "COTTON", "program": "OPTION1"}},
         )
 
     @pytest.mark.asyncio
     async def test_dam_no_source_no_program_entity_attr(self, mock_coordinator, mock_capability):
-        """Test DAM appliance with entity_attr != 'program' and no source wraps command simply."""
+        """Test DAM appliance with no source builds a flat inner command."""
         entity = self._make_select(
             mock_coordinator,
             mock_capability,
@@ -1172,7 +1172,7 @@ class TestSelectAsyncSelectOptionAdvanced:
 
         entity.api.execute_appliance_command.assert_called_once_with(  # type: ignore[union-attr]
             "1:TEST_PNC",
-            {"commands": [{"fanMode": "OPTION1"}]},
+            {"fanMode": "OPTION1"},
         )
 
     @pytest.mark.asyncio
@@ -1199,7 +1199,7 @@ class TestSelectAsyncSelectOptionAdvanced:
 
         entity.api.execute_appliance_command.assert_called_once_with(  # type: ignore[union-attr]
             "1:TEST_PNC",
-            {"commands": [{"program": "OPTION1"}]},
+            {"program": "OPTION1"},
         )
 
     @pytest.mark.asyncio
@@ -2257,7 +2257,7 @@ class TestDiscoveredPrograms:
 
         call_args = api.execute_appliance_command.call_args
         _, command = call_args[0]
-        assert command == {"commands": [{"userSelections": {"autoDoorOpener": "A"}}]}
+        assert command == {"userSelections": {"autoDoorOpener": "A"}}
 
     @pytest.mark.asyncio
     async def test_select_option_appliance_level_key_omits_program_uid(self, mock_coordinator):
