@@ -404,6 +404,7 @@ This integration works with Electrolux and Electrolux-owned brands (AEG, Frigida
 - *Verbier only:* Humidification toggle, target humidity, louver swing, quiet fan schedule, AQI light, water tray level alert, humidification filter tracking, dual filter NFC tag sensors
 
 **💧 Dehumidifiers** (`DH`, `Husky`)
+- Native Home Assistant dehumidifier entity with power, current humidity, target humidity and operating mode control
 - Humidity monitoring and target humidity control
 - Running and stop time scheduling
 - Clean air mode, fan speed and operating mode selection

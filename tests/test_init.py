@@ -48,6 +48,7 @@ def test_platforms_defined():
         "text",
         "climate",
         "fan",
+        "humidifier",
         "image",
         "vacuum",
     ]

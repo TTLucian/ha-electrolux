@@ -183,6 +183,7 @@ class TestCoordinatorDiscovery:
         "button",
         "climate",
         "fan",
+        "humidifier",
         "image",
         "number",
         "select",
