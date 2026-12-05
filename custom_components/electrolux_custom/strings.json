@@ -447,6 +447,20 @@
         "name": "Dehumidifier"
       }
     },
+    "light": {
+      "hood_light": {
+        "name": "Hood light"
+      },
+      "cavity_light": {
+        "name": "Cavity light"
+      },
+      "upper_oven_cavity_light": {
+        "name": "Upper oven light"
+      },
+      "lower_oven_cavity_light": {
+        "name": "Lower oven light"
+      }
+    },
     "number": {
       "starttime": {
         "name": "Delayed start"

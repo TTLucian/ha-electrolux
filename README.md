@@ -265,6 +265,7 @@ This integration works with Electrolux and Electrolux-owned brands (AEG, Frigida
 ### 🏷️ Device Types
 
 **🍳 Ovens**
+- Native cavity-light control
 - AEG AssistedCooking series
 - Real-time temperature monitoring
 - Program control and status
@@ -274,6 +275,7 @@ This integration works with Electrolux and Electrolux-owned brands (AEG, Frigida
 - Delayed start and timers
 
 **🍲 Structured Ovens (SO)** ✨ NEW v3.3.4
+- Native upper/lower cavity-light controls where advertised
 - AEG Structured Ovens
 - Electrolux Structured Ovens
 - **Full dedicated implementation with 40+ entities**
@@ -427,6 +429,7 @@ This integration works with Electrolux and Electrolux-owned brands (AEG, Frigida
 
 **💨 Range Hoods** (`HD`)
 - Fan level control
+- Native hood light with brightness and colour-temperature control
 - Light intensity, colour temperature and human-centric light
 - Charcoal and grease filter timers, enable flags and cleaning indications
 - Auto switch-off event, sound volume and target duration
