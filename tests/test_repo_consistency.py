@@ -177,18 +177,20 @@ class TestManifestMatchesLockedRuntimeDependencies:
         package = "electrolux-group-developer-sdk"
         locked = _locked_versions()[package]
         requirements = _load_json(MANIFEST).get("requirements", [])
-        expected = f"{package}=={locked}"
+        expected_manifest = f"{package}>={locked}"
         homeassistant_requirement = _homeassistant_electrolux_sdk_requirement()
+        expected_homeassistant = f"{package}=={locked}"
 
         matching = [requirement for requirement in requirements if requirement.startswith(f"{package}")]
-        assert matching == [expected], (
+        assert matching == [expected_manifest], (
             f"manifest.json resolves {matching or 'no SDK requirement'}, but uv.lock "
-            f"resolves {package} {locked}. Pin the manifest to {expected!r} so "
-            "HACS installs the version CI and local tests actually exercise."
+            f"resolves {package} {locked}. Set the manifest minimum to "
+            f"{expected_manifest!r}. Home Assistant rejects exact pins for packages "
+            "that Core already installs."
         )
-        assert homeassistant_requirement == expected, (
+        assert homeassistant_requirement == expected_homeassistant, (
             f"Home Assistant pins {homeassistant_requirement!r}, but this integration "
-            f"and uv.lock use {expected!r}. Align the repository SDK pin with the "
+            f"and uv.lock use {locked!r}. Align the repository SDK lock with the "
             "version required by the locked Home Assistant release."
         )
 
