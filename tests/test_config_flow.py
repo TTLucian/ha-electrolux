@@ -9,6 +9,7 @@ from custom_components.electrolux_custom.config_flow import (
     ElectroluxRepairFlow,
     ElectroluxStatusFlowHandler,
     ElectroluxStatusOptionsFlowHandler,
+    _extract_account_id,
     _extract_token_expiry,
     _mask_token,
     _validate_credentials,
@@ -18,6 +19,16 @@ from custom_components.electrolux_custom.config_flow import (
 from custom_components.electrolux_custom.repairs import (
     async_create_fix_flow as async_create_repairs_fix_flow,
 )
+
+
+def _access_token(subject: str) -> str:
+    """Build an unsigned test JWT with a stable account subject."""
+    import base64
+    import json
+
+    header = base64.urlsafe_b64encode(b'{"alg":"HS256"}').decode().rstrip("=")
+    payload = base64.urlsafe_b64encode(json.dumps({"sub": subject, "exp": 9999999999}).encode()).decode().rstrip("=")
+    return f"{header}.{payload}.sig"
 
 
 def test_config_flow_class():
@@ -284,6 +295,42 @@ class TestRepairFlow:
             assert "errors" in result
             assert result["errors"]["base"] == "invalid_auth"  # type: ignore[index]
 
+    @pytest.mark.asyncio
+    async def test_repair_rejects_different_account(self):
+        flow = ElectroluxRepairFlow()
+        flow.context = {"issue_id": "invalid_refresh_token_test_entry"}  # type: ignore[typeddict-item]
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        mock_entry = Mock(
+            entry_id="test_entry",
+            unique_id="account-one",
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        flow.hass.config_entries.async_get_entry.return_value = mock_entry
+        flow.hass.config_entries.async_entries.return_value = [mock_entry]
+
+        with (
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue") as delete_issue,
+        ):
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_init(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-two"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
+
+        assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
+        assert result["errors"]["base"] == "account_mismatch"  # type: ignore[index]
+        flow.hass.config_entries.async_update_entry.assert_not_called()
+        flow.hass.config_entries.async_reload.assert_not_called()
+        delete_issue.assert_not_called()
+
 
 class TestConfigFlowAbort:
     """Test config flow abort scenarios."""
@@ -310,6 +357,92 @@ class TestConfigFlowAbort:
         }
 
         result = await flow.async_step_user(user_input)
+
+        assert result["type"] == data_entry_flow.FlowResultType.ABORT  # type: ignore[typeddict-item]
+        assert result["reason"] == "already_configured_account"  # type: ignore[typeddict-item]
+
+
+class TestAccountIdentitySetup:
+    @pytest.mark.asyncio
+    async def test_same_api_key_can_be_used_by_different_accounts(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        flow.hass.config_entries.flow.async_progress_by_handler.return_value = []
+        flow.hass.config_entries.async_entry_for_domain_unique_id.return_value = None
+        flow.context = {}
+        existing = Mock(
+            unique_id="account-one",
+            data={
+                "api_key": "shared_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        flow._async_current_entries = Mock(return_value=[existing])
+
+        user_input = {
+            "api_key": "shared_api_key_123456",
+            "access_token": _access_token("account-two"),
+            "refresh_token": "refresh_token_1234567890",
+        }
+
+        with patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session:
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_user(user_input)
+
+        assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY  # type: ignore[typeddict-item]
+        assert flow.unique_id == "account-two"
+
+    @pytest.mark.asyncio
+    async def test_same_account_with_different_api_key_is_rejected(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        existing = Mock(
+            unique_id="account-one",
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        flow._async_current_entries = Mock(return_value=[existing])
+
+        with patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session:
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_user(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-one"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
+
+        assert result["type"] == data_entry_flow.FlowResultType.ABORT  # type: ignore[typeddict-item]
+        assert result["reason"] == "already_configured_account"  # type: ignore[typeddict-item]
+
+    @pytest.mark.asyncio
+    async def test_legacy_entry_token_prevents_duplicate_account(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        existing = Mock(
+            unique_id=None,
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        flow._async_current_entries = Mock(return_value=[existing])
+
+        with patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session:
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_user(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-one"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
 
         assert result["type"] == data_entry_flow.FlowResultType.ABORT  # type: ignore[typeddict-item]
         assert result["reason"] == "already_configured_account"  # type: ignore[typeddict-item]
@@ -400,6 +533,29 @@ class TestExtractTokenExpiry:
         token = f"{header}.{payload}.sig"
         result = _extract_token_expiry(token)
         assert result == 9999999999
+
+
+class TestExtractAccountId:
+    def test_returns_subject_from_valid_jwt(self):
+        assert _extract_account_id(_access_token("account-one")) == "account-one"
+
+    def test_returns_none_for_invalid_or_missing_subject(self):
+        assert _extract_account_id("not.a.jwt") is None
+        assert _extract_account_id(None) is None
+
+
+def test_account_identity_messages_exist_in_source_and_english():
+    import json
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parent.parent / "custom_components" / "electrolux_custom"
+    for filename in ("strings.json", "translations/en.json"):
+        data = json.loads((folder / filename).read_text(encoding="utf-8"))
+        assert {"account_mismatch", "already_configured_account"} <= data["config"]["error"].keys()
+        assert data["config"]["abort"]["already_configured_account"]
+        assert {"account_mismatch", "already_configured_account"} <= data["options"]["error"].keys()
+        issue_errors = data["issues"]["invalid_refresh_token"]["fix_flow"]["error"]
+        assert {"account_mismatch", "already_configured_account"} <= issue_errors.keys()
 
 
 class TestCredentialValidationRotation:
@@ -547,6 +703,161 @@ class TestReauthFlow:
         assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
         assert result["errors"]["base"] == "invalid_auth"  # type: ignore[index]
 
+    @pytest.mark.asyncio
+    async def test_reauth_rejects_credentials_for_a_different_account(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        flow._errors = {}
+        mock_entry = Mock(
+            entry_id="test_entry",
+            unique_id="account-one",
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        flow._reauth_entry = mock_entry
+        flow.hass.config_entries.async_entries.return_value = [mock_entry]
+
+        with (
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch.object(
+                flow,
+                "async_update_reload_and_abort",
+                return_value={"type": "abort"},
+            ) as update,
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue") as delete_issue,
+        ):
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_reauth_validate(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-two"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
+
+        assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
+        assert result["errors"]["base"] == "account_mismatch"  # type: ignore[index]
+        update.assert_not_called()
+        delete_issue.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_reauth_migrates_legacy_entry_only_after_matching_subjects(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        flow._errors = {}
+        mock_entry = Mock(
+            entry_id="test_entry",
+            unique_id=None,
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        flow._reauth_entry = mock_entry
+        flow.hass.config_entries.async_entries.return_value = [mock_entry]
+
+        with (
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue"),
+            patch.object(
+                flow,
+                "async_update_reload_and_abort",
+                return_value={"type": "abort"},
+            ) as update,
+        ):
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_reauth_validate(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-one"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
+
+        assert result["type"] == "abort"  # type: ignore[literal-required]
+        assert update.call_args.kwargs["unique_id"] == "account-one"
+
+    @pytest.mark.asyncio
+    async def test_reauth_does_not_migrate_an_unverifiable_legacy_entry(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        flow._errors = {}
+        mock_entry = Mock(
+            entry_id="test_entry",
+            unique_id=None,
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": "opaque_old_token_1234567890",
+            },
+        )
+        flow._reauth_entry = mock_entry
+        flow.hass.config_entries.async_entries.return_value = [mock_entry]
+
+        with (
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue"),
+            patch.object(
+                flow,
+                "async_update_reload_and_abort",
+                return_value={"type": "abort"},
+            ) as update,
+        ):
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_reauth_validate(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-one"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
+
+        assert result["type"] == "abort"  # type: ignore[literal-required]
+        assert "unique_id" not in update.call_args.kwargs
+
+    @pytest.mark.asyncio
+    async def test_reauth_does_not_migrate_into_an_owned_identity(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        flow._errors = {}
+        mock_entry = Mock(
+            entry_id="legacy-entry",
+            unique_id=None,
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        owner = Mock(entry_id="owner-entry", unique_id="account-one", data={})
+        flow._reauth_entry = mock_entry
+        flow.hass.config_entries.async_entries.return_value = [mock_entry, owner]
+
+        with (
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch.object(
+                flow,
+                "async_update_reload_and_abort",
+                return_value={"type": "abort"},
+            ) as update,
+        ):
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_reauth_validate(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-one"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
+
+        assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
+        assert result["errors"]["base"] == "already_configured_account"  # type: ignore[index]
+        update.assert_not_called()
+
     def test_get_reauth_entry_raises_when_missing(self):
         flow = ElectroluxStatusFlowHandler()
         with pytest.raises(RuntimeError):
@@ -683,6 +994,47 @@ class TestReconfigureFlow:
 
         assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
         assert result["errors"]["base"] == "invalid_auth"  # type: ignore[index]
+
+    @pytest.mark.asyncio
+    async def test_reconfigure_rejects_different_account(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        flow._errors = {}
+        flow.context = {"entry_id": "test_entry"}  # type: ignore[assignment]
+        mock_entry = Mock(
+            entry_id="test_entry",
+            unique_id="account-one",
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        flow.hass.config_entries.async_get_entry.return_value = mock_entry
+        flow.hass.config_entries.async_entries.return_value = [mock_entry]
+
+        with (
+            patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session,
+            patch.object(
+                flow,
+                "async_update_reload_and_abort",
+                return_value={"type": "abort"},
+            ) as update,
+            patch("custom_components.electrolux_custom.config_flow.ir.async_delete_issue") as delete_issue,
+        ):
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_reconfigure(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-two"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
+
+        assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
+        assert result["errors"]["base"] == "account_mismatch"  # type: ignore[index]
+        update.assert_not_called()
+        delete_issue.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_reconfigure_aborts_when_entry_not_found(self):
@@ -823,6 +1175,37 @@ class TestOptionsFlowHandler:
 
         assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
         assert result["errors"]["base"] == "invalid_auth"  # type: ignore[index]
+
+    @pytest.mark.asyncio
+    async def test_options_rejects_different_account(self):
+        entry = Mock(
+            entry_id="entry_123",
+            unique_id="account-one",
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+                "refresh_token": "old_refresh_1234567890",
+            },
+            options={},
+        )
+        flow = ElectroluxStatusOptionsFlowHandler(entry)
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = [entry]
+
+        with patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session:
+            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
+            result = await flow.async_step_user(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-two"),
+                    "refresh_token": "refresh_token_1234567890",
+                }
+            )
+
+        assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
+        assert result["errors"]["base"] == "account_mismatch"  # type: ignore[index]
+        flow.hass.config_entries.async_update_entry.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_options_schema_omits_tokens_for_security(self):
