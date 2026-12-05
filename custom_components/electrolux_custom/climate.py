@@ -18,6 +18,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import CLIMATE
+from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
 from .util import execute_command_with_error_handling, format_command_for_appliance
 
@@ -38,58 +39,60 @@ async def async_setup_entry(
 ) -> None:
     """Configure climate platform."""
     coordinator = entry.runtime_data
-    if appliances := coordinator.data.get("appliances", None):
-        entities = []
-        for appliance_id, appliance in appliances.appliances.items():
-            if appliance.appliance_type in (
-                "AC",
-                "CA",
-                "Azul",
-                "Panther",
-                "Bogong",
-                "Telica",
-            ):
-                capabilities_dict = {}
-                if appliance.data and hasattr(appliance.data, "capabilities"):
-                    all_caps = appliance.data.capabilities or {}
-                    climate_attrs = [
-                        "mode",
-                        "fanSpeedSetting",
-                        "fanMode",
-                        "verticalSwing",
-                        "horizontalSwing",
-                        "swingMode",
-                        "targetTemperatureC",
-                        "targetTemperatureF",
-                        "executeCommand",
-                    ]
-                    for attr in climate_attrs:
-                        if attr in all_caps:
-                            capabilities_dict[attr] = all_caps[attr]
 
-                climate_entity = ElectroluxClimate(
-                    coordinator=coordinator,
-                    name=appliance.name,
-                    config_entry=entry,
-                    pnc_id=appliance.pnc_id,
-                    entity_type=CLIMATE,
-                    entity_name="climate",
-                    entity_attr="climate",
-                    entity_source=None,
-                    capability=capabilities_dict,
-                    unit=None,
-                    device_class=None,
-                    entity_category=None,
-                    icon="mdi:air-conditioner",
-                    catalog_entry=None,
-                )
-                entities.append(climate_entity)
-                _LOGGER.debug(
-                    "Electrolux created CLIMATE entity for appliance %s with capabilities: %s",
-                    appliance_id,
-                    list(capabilities_dict.keys()),
-                )
-        async_add_entities(entities)
+    def _build_entities(appliance: Any) -> list[Any]:
+        if appliance.appliance_type not in (
+            "AC",
+            "CA",
+            "Azul",
+            "Panther",
+            "Bogong",
+            "Telica",
+        ):
+            return []
+
+        capabilities_dict = {}
+        if appliance.data and hasattr(appliance.data, "capabilities"):
+            all_caps = appliance.data.capabilities or {}
+            climate_attrs = [
+                "mode",
+                "fanSpeedSetting",
+                "fanMode",
+                "verticalSwing",
+                "horizontalSwing",
+                "swingMode",
+                "targetTemperatureC",
+                "targetTemperatureF",
+                "executeCommand",
+            ]
+            for attr in climate_attrs:
+                if attr in all_caps:
+                    capabilities_dict[attr] = all_caps[attr]
+
+        climate_entity = ElectroluxClimate(
+            coordinator=coordinator,
+            name=appliance.name,
+            config_entry=entry,
+            pnc_id=appliance.pnc_id,
+            entity_type=CLIMATE,
+            entity_name="climate",
+            entity_attr="climate",
+            entity_source=None,
+            capability=capabilities_dict,
+            unit=None,
+            device_class=None,
+            entity_category=None,
+            icon="mdi:air-conditioner",
+            catalog_entry=None,
+        )
+        _LOGGER.debug(
+            "Electrolux created CLIMATE entity for appliance %s with capabilities: %s",
+            appliance.pnc_id,
+            list(capabilities_dict.keys()),
+        )
+        return [climate_entity]
+
+    async_setup_appliance_entities(hass, entry, async_add_entities, _build_entities, add_empty_initial=True)
 
 
 class ElectroluxClimate(ElectroluxEntity, ClimateEntity, RestoreEntity):

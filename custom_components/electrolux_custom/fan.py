@@ -45,6 +45,7 @@ from homeassistant.util.percentage import (
 
 from .const import DOMAIN, FAN
 from .coordinator import ElectroluxCoordinator
+from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
 from .util import (
     AuthenticationError,
@@ -62,16 +63,17 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Configure fan platform."""
-    coordinator = entry.runtime_data
-    if appliances := coordinator.data.get("appliances", None):
-        for appliance_id, appliance in appliances.appliances.items():
-            entities = [entity for entity in appliance.entities if entity.entity_type == FAN]
-            _LOGGER.debug(
-                "Electrolux add %d FAN entities to registry for appliance %s",
-                len(entities),
-                appliance_id,
-            )
-            async_add_entities(entities)
+
+    def _build_entities(appliance: Any) -> list[Any]:
+        entities = [entity for entity in appliance.entities if entity.entity_type == FAN]
+        _LOGGER.debug(
+            "Electrolux add %d FAN entities to registry for appliance %s",
+            len(entities),
+            appliance.pnc_id,
+        )
+        return entities
+
+    async_setup_appliance_entities(hass, entry, async_add_entities, _build_entities, add_empty_initial=True)
 
 
 class ElectroluxFan(ElectroluxEntity, FanEntity):

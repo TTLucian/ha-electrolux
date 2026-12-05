@@ -322,6 +322,17 @@ class TestCanRestartSse:
         assert coordinator._last_sse_restart_log_count == 5
 
     @pytest.mark.asyncio
+    async def test_on_sse_connected_checks_for_new_appliances(self, coordinator):
+        coordinator._discover_new_appliances = AsyncMock()
+        coordinator._perform_sse_resync = AsyncMock()
+        coordinator._last_sse_resync_time = 0.0
+        coordinator.hass.loop.time.return_value = 1000.0
+
+        await coordinator._on_sse_connected()
+
+        coordinator._discover_new_appliances.assert_awaited_once()
+
+    @pytest.mark.asyncio
     async def test_check_sse_stall_triggers_restart_and_increments_counter(self, coordinator):
         coordinator._last_sse_message_time = 500.0
         coordinator._last_sse_restart_time = 0.0

@@ -1626,6 +1626,24 @@ class TestGetInteractiveMaps:
         assert await client.get_interactive_maps("rvc1") == []
 
 
+class TestApplianceListeners:
+    def test_add_replaces_existing_listener_registration(self):
+        client = _make_client()
+        callback = MagicMock()
+
+        client.add_appliance_listener("rvc1", callback)
+
+        client._client.remove_all_listeners_by_appliance_id.assert_called_once_with("rvc1")
+        client._client.add_listener.assert_called_once_with("rvc1", callback)
+
+    def test_remove_clears_appliance_listeners(self):
+        client = _make_client()
+
+        client.remove_appliance_listeners("rvc1")
+
+        client._client.remove_all_listeners_by_appliance_id.assert_called_once_with("rvc1")
+
+
 # ---------------------------------------------------------------------------
 # get_memory_maps
 # ---------------------------------------------------------------------------

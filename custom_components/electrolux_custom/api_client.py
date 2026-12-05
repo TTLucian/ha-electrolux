@@ -473,6 +473,15 @@ class ElectroluxApiClient:
         )
         return [item for item in result if isinstance(item, dict)] if isinstance(result, list) else []
 
+    def add_appliance_listener(self, appliance_id: str, callback: Callable[[dict[str, Any]], None]) -> None:
+        """Register one SSE listener for an appliance discovered at runtime."""
+        self._client.remove_all_listeners_by_appliance_id(appliance_id)
+        self._client.add_listener(appliance_id, callback)
+
+    def remove_appliance_listeners(self, appliance_id: str) -> None:
+        """Remove SSE listeners when an appliance leaves the account."""
+        self._client.remove_all_listeners_by_appliance_id(appliance_id)
+
     async def get_appliance_capabilities(self, appliance_id):
         """Get appliance capabilities."""
 

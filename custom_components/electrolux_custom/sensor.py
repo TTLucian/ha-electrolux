@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .cleaning_session import create_last_cleaning_sensors
 from .const import SENSOR, TIME_INVALID_SENTINEL
+from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
 from .util import get_capability, sanitize_nul_string, time_seconds_to_minutes
 
@@ -26,44 +27,46 @@ async def async_setup_entry(
 ) -> None:
     """Configure sensor platform."""
     coordinator = entry.runtime_data
-    if appliances := coordinator.data.get("appliances", None):
-        for appliance_id, appliance in appliances.appliances.items():
-            entities = [entity for entity in appliance.entities if entity.entity_type == SENSOR]
-            # Filter out fPPN_ prefixed sensor entities when a matching non-fPPN entity
-            # exists anywhere in the appliance (any platform).  fPPN keys are firmware
-            # push-notification IDs, not live sensor data; the real entity (which may be
-            # a binary_sensor, not a sensor) already covers the same attribute.
-            all_entity_attrs = {e.entity_attr for e in appliance.entities}
-            filtered: list[Any] = []
-            for entity in entities:
-                entity_attr_lower = entity.entity_attr.lower()
-                if entity_attr_lower.startswith("fppn"):
-                    base_attr = entity_attr_lower.replace("fppn_", "").replace("fppn", "").strip("_")
-                    base_attrs_to_try = {base_attr}
-                    for prefix_len in (2, 3, 4):
-                        if len(base_attr) > prefix_len:
-                            base_attrs_to_try.add(base_attr[prefix_len:])
-                    has_matching_base = any(
-                        other_attr.lower().replace("fppn_", "").replace("fppn", "").strip("_") in base_attrs_to_try
-                        for other_attr in all_entity_attrs
-                        if not other_attr.lower().startswith("fppn")
+
+    def _build_entities(appliance: Any) -> list[Any]:
+        entities = [entity for entity in appliance.entities if entity.entity_type == SENSOR]
+        # Filter out fPPN_ prefixed sensor entities when a matching non-fPPN entity
+        # exists anywhere in the appliance (any platform).  fPPN keys are firmware
+        # push-notification IDs, not live sensor data; the real entity (which may be
+        # a binary_sensor, not a sensor) already covers the same attribute.
+        all_entity_attrs = {e.entity_attr for e in appliance.entities}
+        filtered: list[Any] = []
+        for entity in entities:
+            entity_attr_lower = entity.entity_attr.lower()
+            if entity_attr_lower.startswith("fppn"):
+                base_attr = entity_attr_lower.replace("fppn_", "").replace("fppn", "").strip("_")
+                base_attrs_to_try = {base_attr}
+                for prefix_len in (2, 3, 4):
+                    if len(base_attr) > prefix_len:
+                        base_attrs_to_try.add(base_attr[prefix_len:])
+                has_matching_base = any(
+                    other_attr.lower().replace("fppn_", "").replace("fppn", "").strip("_") in base_attrs_to_try
+                    for other_attr in all_entity_attrs
+                    if not other_attr.lower().startswith("fppn")
+                )
+                if has_matching_base:
+                    _LOGGER.debug(
+                        "Skipping duplicate fPPN sensor %s for appliance %s (base entity exists)",
+                        entity.entity_attr,
+                        appliance.pnc_id,
                     )
-                    if has_matching_base:
-                        _LOGGER.debug(
-                            "Skipping duplicate fPPN sensor %s for appliance %s (base entity exists)",
-                            entity.entity_attr,
-                            appliance_id,
-                        )
-                        continue
-                filtered.append(entity)
-            if appliance.appliance_type == "PUREi9":
-                filtered.extend(create_last_cleaning_sensors(coordinator, entry, appliance))
-            _LOGGER.debug(
-                "Electrolux add %d SENSOR entities to registry for appliance %s",
-                len(filtered),
-                appliance_id,
-            )
-            async_add_entities(filtered)
+                    continue
+            filtered.append(entity)
+        if appliance.appliance_type == "PUREi9":
+            filtered.extend(create_last_cleaning_sensors(coordinator, entry, appliance))
+        _LOGGER.debug(
+            "Electrolux add %d SENSOR entities to registry for appliance %s",
+            len(filtered),
+            appliance.pnc_id,
+        )
+        return filtered
+
+    async_setup_appliance_entities(hass, entry, async_add_entities, _build_entities, add_empty_initial=True)
 
 
 class ElectroluxSensor(ElectroluxEntity, SensorEntity):
