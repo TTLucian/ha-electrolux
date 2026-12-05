@@ -110,6 +110,8 @@ agreeing. It is the reason this repository is not quietly drifting:
 - the pre-commit mypy scope must cover every directory CI type-checks.
 - CI must run ruff over the whole repository.
 - the locked Home Assistant must not be a pre-release.
+- the manifest SDK requirement must exactly match `uv.lock`, so Home Assistant
+  installs the same Electrolux SDK version CI tested.
 
 If one of these fires, fix the configuration it is pointing at. Do not delete
 the test.

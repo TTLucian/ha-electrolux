@@ -4,10 +4,12 @@ from enum import StrEnum
 from typing import Literal
 
 from homeassistant.const import EntityCategory, Platform
+from homeassistant.const import __version__ as HA_VERSION
 
 # Base component constants
 NAME = "Electrolux Custom"
 DOMAIN = "electrolux_custom"
+USER_AGENT = f"HomeAssistant/{HA_VERSION} ElectroluxCustom"
 
 # Platforms
 BINARY_SENSOR = Platform.BINARY_SENSOR

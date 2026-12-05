@@ -7,6 +7,8 @@ repositories that share this tooling:
   0.16.9 / 2.3.1, so the hooks could pass on things CI rejected.
 * pre-commit scoped its python hooks to the component directory alone while
   CI also checked tests/, so nothing in tests/ was checked locally.
+* the runtime manifest allowed a different Electrolux SDK than uv.lock, so
+  Home Assistant could install a version CI never exercised.
 * dependabot proposed a Home Assistant pre-release that the declared version
   range happily accepts.
 
@@ -16,6 +18,7 @@ These tests are that comparison.
 
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -30,6 +33,7 @@ UV_LOCK = REPO_ROOT / "uv.lock"
 PRE_COMMIT = REPO_ROOT / ".pre-commit-config.yaml"
 CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
 AGENTS_MD = REPO_ROOT / "AGENTS.md"
+MANIFEST = REPO_ROOT / "custom_components" / "electrolux_custom" / "manifest.json"
 
 
 def _load_toml(path: Path) -> dict:
@@ -45,6 +49,11 @@ def _load_yaml(path: Path) -> dict:
     # yaml.safe_load is typed Any; annotate so the return type is honest.
     with path.open(encoding="utf-8") as handle:
         data: dict = yaml.safe_load(handle)
+    return data
+
+
+def _load_json(path: Path) -> dict:
+    data: dict = json.loads(path.read_text(encoding="utf-8"))
     return data
 
 
@@ -143,6 +152,23 @@ class TestPreCommitMatchesLockedToolVersions:
             f"Bump the rev in .pre-commit-config.yaml to v{locked}, or the hook will "
             f"check something CI never runs. Dependabot does not edit this file, "
             f"so re-check it after merging any dependabot bump."
+        )
+
+
+class TestManifestMatchesLockedRuntimeDependencies:
+    """Home Assistant installs manifest requirements independently of uv."""
+
+    def test_electrolux_sdk_requirement_matches_uv_lock(self) -> None:
+        package = "electrolux-group-developer-sdk"
+        locked = _locked_versions()[package]
+        requirements = _load_json(MANIFEST).get("requirements", [])
+        expected = f"{package}=={locked}"
+
+        matching = [requirement for requirement in requirements if requirement.startswith(f"{package}")]
+        assert matching == [expected], (
+            f"manifest.json resolves {matching or 'no SDK requirement'}, but uv.lock "
+            f"resolves {package} {locked}. Pin the manifest to {expected!r} so "
+            "HACS installs the version CI and local tests actually exercise."
         )
 
 
