@@ -442,6 +442,11 @@
         "name": "Air purifier"
       }
     },
+    "humidifier": {
+      "dehumidifier": {
+        "name": "Dehumidifier"
+      }
+    },
     "number": {
       "starttime": {
         "name": "Delayed start"

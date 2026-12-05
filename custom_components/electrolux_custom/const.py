@@ -18,6 +18,7 @@ BUTTON = Platform.BUTTON
 CLIMATE = Platform.CLIMATE
 FAN = Platform.FAN
 IMAGE = Platform.IMAGE
+HUMIDIFIER = Platform.HUMIDIFIER
 NUMBER = Platform.NUMBER
 SELECT = Platform.SELECT
 SENSOR = Platform.SENSOR
@@ -29,6 +30,7 @@ PLATFORMS = [
     BUTTON,
     CLIMATE,
     FAN,
+    HUMIDIFIER,
     IMAGE,
     NUMBER,
     SELECT,

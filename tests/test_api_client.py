@@ -1209,6 +1209,21 @@ class TestExecuteApplianceCommand:
                     "roomInfo": [{"roomId": 11}],
                 },
             ),
+            (
+                "DH_PNC",
+                {"executeCommand": "ON"},
+                {"executeCommand": "ON"},
+            ),
+            (
+                "DH_PNC",
+                {"targetHumidity": 55},
+                {"targetHumidity": 55},
+            ),
+            (
+                "HUSKY_PNC",
+                {"mode": "DRY"},
+                {"mode": "DRY"},
+            ),
         ],
     )
     async def test_final_request_wraps_dam_command_once(
