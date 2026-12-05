@@ -95,6 +95,9 @@
     "command_not_accepted": {
       "message": "Command not accepted by appliance. Check that the appliance supports this operation."
     },
+    "command_not_supported_by_model": {
+      "message": "Cannot change {attr}: the Electrolux Developer API does not currently support this command for model {model}."
+    },
     "command_rate_limited": {
       "message": "Too many commands sent. Please wait a moment and try again."
     },

@@ -749,6 +749,28 @@ class TestApiClientDiagnosticHook:
 
         mock_coordinator.record_api_failure.assert_called_once_with(status_code=503, error=str(err))
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("status", [406, 500])
+    async def test_command_failure_does_not_disconnect_api_health(self, status):
+        """Command validation/backend errors do not mean the API gateway is down."""
+        coordinator = _make_coordinator()
+        client = _make_client(coordinator)
+        error = aiohttp.ClientResponseError(
+            request_info=MagicMock(),
+            history=(),
+            status=status,
+            message="Command failed",
+        )
+        client._client.send_command = AsyncMock(side_effect=error)
+
+        with pytest.raises(aiohttp.ClientResponseError):
+            await client.execute_appliance_command("CA_PNC", {"flapPosition": 2})
+
+        assert coordinator.api_connected is True
+        assert coordinator.consecutive_api_failures == 0
+        assert coordinator.last_api_status_code == 200
+        assert coordinator.last_api_error is None
+
 
 @pytest.mark.asyncio
 async def test_async_setup_entry_adds_service_diagnostic_sensors(mock_coordinator, mock_appliance, mock_config_entry):

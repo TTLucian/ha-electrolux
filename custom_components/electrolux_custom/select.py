@@ -33,6 +33,9 @@ DISCOVERED_PROGRAMS_KEY = "electrolux_discovered_programs"
 STORAGE_VERSION = 1
 # Debounce window (seconds) for coalescing discovered-program writes to disk
 DISCOVERED_SAVE_DELAY = 10
+# These CA models report numeric flap positions, but the Developer API crashes
+# with HTTP 500 for every flapPosition write tested on the real appliances.
+_CA_FLAP_POSITION_WRITE_BLOCKED_MODELS = frozenset({"910280692", "910280694"})
 
 
 async def async_setup_entry(
@@ -393,6 +396,21 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
             return raw_value
         return value
 
+    def _ca_flap_position_write_blocked_model(self) -> str | None:
+        """Return the model when CA flap writes are known to fail server-side."""
+        if self.entity_attr != "flapPosition":
+            return None
+
+        appliance = self.get_appliance
+        model = str(getattr(appliance, "model", "") or "").partition("_")[0]
+        if model in _CA_FLAP_POSITION_WRITE_BLOCKED_MODELS:
+            return model
+
+        pnc_model = self.pnc_id.removeprefix("1:").partition("_")[0]
+        if pnc_model in _CA_FLAP_POSITION_WRITE_BLOCKED_MODELS:
+            return pnc_model
+        return None
+
     @property
     def current_option(self) -> str:
         """Return the current option."""
@@ -474,6 +492,15 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Change the selected option."""
+        if model := self._ca_flap_position_write_blocked_model():
+            raise HomeAssistantError(
+                f"Cannot change flapPosition: the Electrolux Developer API does not "
+                f"currently support this command for model {model}.",
+                translation_domain=DOMAIN,
+                translation_key="command_not_supported_by_model",
+                translation_placeholders={"attr": "flapPosition", "model": model},
+            )
+
         # CONFIG entities (persistent settings) are not program-dependent, skip check
         # Other entities need program support check
         if self._entity_category != EntityCategory.CONFIG:
@@ -691,6 +718,10 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
         Returns:
             list[str]: Filtered list of selectable option labels
         """
+        if self._ca_flap_position_write_blocked_model():
+            current = self.current_option
+            return [current] if current else []
+
         # Start with all available options
         all_options = list(self.options_list.keys())
 
