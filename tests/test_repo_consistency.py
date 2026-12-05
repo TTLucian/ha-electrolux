@@ -22,10 +22,13 @@ import importlib.util
 import json
 import re
 import tomllib
+from importlib.metadata import requires
 from pathlib import Path
 
 import pytest
 import yaml
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +36,7 @@ PYPROJECT = REPO_ROOT / "pyproject.toml"
 UV_LOCK = REPO_ROOT / "uv.lock"
 PRE_COMMIT = REPO_ROOT / ".pre-commit-config.yaml"
 CI_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "ci.yml"
+DEPENDABOT = REPO_ROOT / ".github" / "dependabot.yml"
 AGENTS_MD = REPO_ROOT / "AGENTS.md"
 MANIFEST = REPO_ROOT / "custom_components" / "electrolux_custom" / "manifest.json"
 
@@ -90,6 +94,24 @@ def _homeassistant_electrolux_sdk_requirement() -> str:
         for requirement in manifest["requirements"]
         if requirement.startswith("electrolux-group-developer-sdk")
     )
+
+
+def _homeassistant_exact_core_requirements() -> dict[str, str]:
+    """Return package versions Home Assistant pins with ``==``."""
+    exact: dict[str, str] = {}
+    for raw_requirement in requires("homeassistant") or []:
+        requirement = Requirement(raw_requirement)
+        for specifier in requirement.specifier:
+            if specifier.operator == "==":
+                exact[str(canonicalize_name(requirement.name))] = specifier.version
+    return exact
+
+
+def _project_dependency_names() -> set[str]:
+    """Return all direct dependency names from the project dependency groups."""
+    project = _load_toml(PYPROJECT)
+    groups = project.get("dependency-groups", {})
+    return {str(canonicalize_name(Requirement(requirement).name)) for group in groups.values() for requirement in group}
 
 
 def _ci_mypy_dirs() -> set[str]:
@@ -192,6 +214,55 @@ class TestManifestMatchesLockedRuntimeDependencies:
             f"Home Assistant pins {homeassistant_requirement!r}, but this integration "
             f"and uv.lock use {locked!r}. Align the repository SDK lock with the "
             "version required by the locked Home Assistant release."
+        )
+
+
+class TestDependabotFollowsHomeAssistantRuntimeDependencies:
+    """Core-owned runtime packages must not receive independent bumps."""
+
+    def test_core_owned_dependencies_are_ignored_independently(self) -> None:
+        config = _load_yaml(DEPENDABOT)
+        uv_update = next(update for update in config["updates"] if update["package-ecosystem"] == "uv")
+        ignored = {entry["dependency-name"] for entry in uv_update.get("ignore", [])}
+        groups = uv_update.get("groups", {})
+
+        core_owned = _project_dependency_names() & _homeassistant_exact_core_requirements().keys()
+        core_owned.add("electrolux-group-developer-sdk")
+        missing_ignores = core_owned - ignored
+
+        assert not missing_ignores, (
+            "Dependabot may open standalone updates for runtime packages whose "
+            "versions Home Assistant owns: " + ", ".join(sorted(missing_ignores))
+        )
+        assert "homeassistant" in groups["framework"]["patterns"], (
+            "Home Assistant must remain part of the coordinated uv framework update."
+        )
+        assert uv_update.get("cooldown", {}).get("default-days") == 7, (
+            "The uv updater needs a 7-day cooldown so newly published HA/harness "
+            "pairs cannot be resolved before their dependent releases settle."
+        )
+        grouped_core_patterns = [
+            (group_name, pattern)
+            for group_name, group in groups.items()
+            for pattern in group.get("patterns", [])
+            if canonicalize_name(pattern) in core_owned
+        ]
+        assert not grouped_core_patterns, (
+            f"Core-owned dependencies must not receive a separate grouped update: {grouped_core_patterns}"
+        )
+
+    def test_locked_core_owned_dependencies_match_homeassistant(self) -> None:
+        locked: dict[str, str] = {str(canonicalize_name(name)): version for name, version in _locked_versions().items()}
+        homeassistant_pins = _homeassistant_exact_core_requirements()
+        shared = _project_dependency_names() & homeassistant_pins.keys()
+
+        mismatches = {
+            package: (locked.get(package), homeassistant_pins[package])
+            for package in shared
+            if locked.get(package) != homeassistant_pins[package]
+        }
+        assert not mismatches, (
+            f"uv.lock does not use the versions required by Home Assistant for shared dependencies: {mismatches}"
         )
 
 
