@@ -8,6 +8,8 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 6
     versioning-strategy: increase
     labels:
@@ -15,23 +17,20 @@ updates:
       - "python"
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # Core exact-pins these shared runtime dependencies. Standalone bumps
+      # cannot resolve to a version newer than Home Assistant supports. Let a
+      # Home Assistant update move them to Core's tested versions instead.
+      - dependency-name: "aiohttp"
+      - dependency-name: "electrolux-group-developer-sdk"
+      - dependency-name: "pyjwt"
     groups:
-      # The dependency that ships to users and talks to the appliance cloud,
-      # where one exists. Isolated so it gets reviewed and tested on its own -
-      # a change here can alter what commands the integration sends. The
-      # pattern matches nothing in repositories with no runtime SDK, which is
-      # harmless.
-      runtime:
-        patterns:
-          - "*-developer-sdk"
-      # Framework and async libraries: broad blast radius, but no behaviour of
-      # our own, so they can move together.
+      # Framework and async libraries move together with Home Assistant. The
+      # repository must follow the versions Core resolves.
       framework:
         patterns:
           - "homeassistant"
-          - "aiohttp"
           - "pydantic"
-          - "pyjwt"
           - "deep_translator"
           - "pytest-homeassistant-custom-component"
       # Developer tooling only - nothing here reaches a user's install.

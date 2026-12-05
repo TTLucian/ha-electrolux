@@ -16,7 +16,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers import issue_registry
 
 from .auth_errors import is_auth_error
-from .const import DOMAIN
+from .const import DOMAIN, USER_AGENT
 from .exceptions import NetworkError
 from .token_manager import ElectroluxTokenManager
 
@@ -223,7 +223,10 @@ class ElectroluxApiClient:
         self._token_manager = ElectroluxTokenManager(access_token, refresh_token, api_key)
         # Set auth error callback to trigger reauthentication
         self._token_manager.set_auth_error_callback(self._trigger_reauth)
-        self._client = ApplianceClient(self._token_manager)
+        self._client = ApplianceClient(
+            token_manager=self._token_manager,
+            external_user_agent=USER_AGENT,
+        )
         self._sse_log_filter = None  # Track SSE log level filter
         self._sse_log_logger = None  # Track logger the SSE filter is attached to
         self._sse_task: asyncio.Task[Any] | None = None  # Track SSE background task

@@ -110,6 +110,9 @@ agreeing. It is the reason this repository is not quietly drifting:
 - the pre-commit mypy scope must cover every directory CI type-checks.
 - CI must run ruff over the whole repository.
 - the locked Home Assistant must not be a pre-release.
+- the manifest SDK minimum must match the version in `uv.lock` and Home
+  Assistant's exact SDK pin. `manifest.json` uses `>=`; the lockfile uses `==`
+  so CI is reproducible without conflicting with Core requirements.
 
 If one of these fires, fix the configuration it is pointing at. Do not delete
 the test.
@@ -349,7 +352,7 @@ CI derives the Python version from the locked Home Assistant rather than a
 hard-coded number, so it follows Dependabot automatically. `.python-version`
 covers local development; the two agree because both track the lock.
 
-``.github/dependabot.yml` opens a weekly pull request for the `uv` ecosystem, so a newer stable release arrives as a reviewable diff rather than going stale unnoticed. Updates are split into groups (`runtime`, `framework`, `tooling`) because a single group puts a risky bump in the same PR as safe ones, and one blocked update stalls everything behind it. A 7-day cooldown is set because Home Assistant and its test harness pin each other exactly, so a build created the moment something publishes routinely resolves to a pair that will not install together.
+``.github/dependabot.yml` opens a weekly pull request for the `uv` ecosystem, so a newer stable release arrives as a reviewable diff rather than going stale unnoticed. Updates are split into `framework` and `tooling`: Home Assistant, Pydantic and other framework libraries move together, while development tools stay isolated. Packages exact-pinned by Home Assistant, currently `aiohttp`, `pyjwt`, and the Electrolux SDK, are ignored as standalone Dependabot updates. Their locked versions follow Home Assistant; when a Home Assistant update changes one of them, update any direct exact constraints and the custom manifest minimum in the same PR. Repository drift guards enforce the match. A 7-day cooldown is set because Home Assistant and its test harness pin each other exactly, so a build created the moment something publishes routinely resolves to a pair that will not install together.
 
 The weekly `Dependency freshness` job (`.github/scripts/check_dependency_freshness.py`) is the backstop for when such a PR is never opened or never merged. It runs on schedule and manual dispatch only, not on every push.`
 
