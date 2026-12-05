@@ -18,6 +18,7 @@ These tests are that comparison.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import tomllib
@@ -75,6 +76,20 @@ def _ci_text() -> str:
 
 def _agents_text() -> str:
     return AGENTS_MD.read_text(encoding="utf-8")
+
+
+def _homeassistant_electrolux_sdk_requirement() -> str:
+    """Return Home Assistant's pinned Electrolux SDK requirement."""
+    spec = importlib.util.find_spec("homeassistant.components.electrolux")
+    if spec is None or spec.origin is None:
+        raise AssertionError("Home Assistant's Electrolux integration is unavailable")
+
+    manifest = _load_json(Path(spec.origin).with_name("manifest.json"))
+    return next(
+        requirement
+        for requirement in manifest["requirements"]
+        if requirement.startswith("electrolux-group-developer-sdk")
+    )
 
 
 def _ci_mypy_dirs() -> set[str]:
@@ -156,19 +171,25 @@ class TestPreCommitMatchesLockedToolVersions:
 
 
 class TestManifestMatchesLockedRuntimeDependencies:
-    """Home Assistant installs manifest requirements independently of uv."""
+    """HA and this integration must install one SDK version."""
 
-    def test_electrolux_sdk_requirement_matches_uv_lock(self) -> None:
+    def test_electrolux_sdk_requirement_matches_ha_and_uv_lock(self) -> None:
         package = "electrolux-group-developer-sdk"
         locked = _locked_versions()[package]
         requirements = _load_json(MANIFEST).get("requirements", [])
         expected = f"{package}=={locked}"
+        homeassistant_requirement = _homeassistant_electrolux_sdk_requirement()
 
         matching = [requirement for requirement in requirements if requirement.startswith(f"{package}")]
         assert matching == [expected], (
             f"manifest.json resolves {matching or 'no SDK requirement'}, but uv.lock "
             f"resolves {package} {locked}. Pin the manifest to {expected!r} so "
             "HACS installs the version CI and local tests actually exercise."
+        )
+        assert homeassistant_requirement == expected, (
+            f"Home Assistant pins {homeassistant_requirement!r}, but this integration "
+            f"and uv.lock use {expected!r}. Align the repository SDK pin with the "
+            "version required by the locked Home Assistant release."
         )
 
 
