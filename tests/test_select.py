@@ -816,6 +816,66 @@ class TestSelectCurrentOption:
         assert execute.call_args.args[2] == {"flapPosition": index}
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("model", ["910280692", "910280694"])
+    async def test_verified_ca_flap_position_is_read_only(self, mock_coordinator, model: str):
+        """Known CA models retain flap state but reject unsupported API writes."""
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+
+        appliance = MagicMock()
+        appliance.model = model
+        appliance.appliance_type = "CA"
+        appliance.state = {
+            "properties": {
+                "reported": {
+                    "flapPosition": 3,
+                    "connectivityState": "connected",
+                }
+            }
+        }
+        mock_coordinator.data = {"appliances": MagicMock()}
+        mock_coordinator.data["appliances"].get_appliance.return_value = appliance
+        capability = {
+            "access": "readwrite",
+            "type": "number",
+            "values": {f"POSITION_{index}": {} for index in range(7)},
+        }
+        entity = ElectroluxSelect(
+            coordinator=mock_coordinator,
+            capability=capability,
+            name="Air conditioner",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id=f"{model}_00:test",
+            entity_type=SELECT,
+            entity_name="flapPosition",
+            entity_attr="flapPosition",
+            entity_source=None,
+            unit=None,
+            device_class="",
+            entity_category=EntityCategory.CONFIG,
+            icon="mdi:fan-chevron-down",
+            catalog_entry=CATALOG_AC["flapPosition"],
+        )
+        entity.hass = mock_coordinator.hass
+        entity.reported_state = appliance.state["properties"]["reported"]
+        entity.api = MagicMock()
+        entity._rate_limit_command = AsyncMock()
+
+        assert entity.current_option == "Position 3"
+        assert entity.options == ["Position 3"]
+
+        with (
+            patch(
+                "custom_components.electrolux_custom.select.execute_command_with_error_handling",
+                new_callable=AsyncMock,
+            ) as execute,
+            pytest.raises(HomeAssistantError, match="does not currently support"),
+        ):
+            await entity.async_select_option("Position 4")
+
+        execute.assert_not_awaited()
+        entity._rate_limit_command.assert_not_awaited()
+
+    @pytest.mark.asyncio
     async def test_numeric_enum_does_not_restore_stale_numeric_option(self, mock_coordinator):
         """Upgrade removes a persisted "0" discovery superseded by POSITION_0."""
         from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC

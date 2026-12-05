@@ -316,7 +316,12 @@ class ElectroluxApiClient:
         except Exception:
             _LOGGER.exception("Failed to create token refresh issue in Home Assistant")
 
-    async def _handle_api_call(self, coro):
+    async def _handle_api_call(
+        self,
+        coro: Awaitable[Any],
+        *,
+        affects_api_health: bool = True,
+    ) -> Any:
         """Wrap API calls to handle authentication errors."""
         _LOGGER.debug("_handle_api_call: Starting API call wrapper")
         try:
@@ -327,7 +332,7 @@ class ElectroluxApiClient:
             return result
         except Exception as ex:
             _LOGGER.debug(f"_handle_api_call: Exception caught: {ex}")
-            if self.coordinator and hasattr(self.coordinator, "record_api_failure"):
+            if affects_api_health and self.coordinator and hasattr(self.coordinator, "record_api_failure"):
                 status = getattr(ex, "status", getattr(ex, "status_code", None))
                 self.coordinator.record_api_failure(status_code=status, error=str(ex))
             # Check for authentication-related errors
@@ -612,7 +617,10 @@ class ElectroluxApiClient:
     async def execute_appliance_command(self, appliance_id, command):
         """Execute a command on an appliance."""
         # Use the ApplianceClient's send_command method
-        return await self._handle_api_call(self._client.send_command(appliance_id, command))
+        return await self._handle_api_call(
+            self._client.send_command(appliance_id, command),
+            affects_api_health=False,
+        )
 
     async def close(self):
         """Decisive cleanup of resources."""
