@@ -32,6 +32,7 @@ REDACT_KEYS: set[str] = {
     "ipAddress",
     "serialNumber",
     "deviceId",
+    "unique_id",
 }
 
 # Combine all fields that should be redacted

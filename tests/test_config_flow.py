@@ -9,6 +9,7 @@ from custom_components.electrolux_custom.config_flow import (
     ElectroluxRepairFlow,
     ElectroluxStatusFlowHandler,
     ElectroluxStatusOptionsFlowHandler,
+    _configured_entries,
     _extract_account_id,
     _extract_token_expiry,
     _mask_token,
@@ -226,6 +227,7 @@ class TestRepairFlow:
         mock_entry.data = {"api_key": "old_key", "access_token": "old_token"}
 
         mock_hass.config_entries = Mock()
+        mock_hass.config_entries.async_entries.return_value = []
         mock_hass.config_entries.async_get_entry = Mock(return_value=mock_entry)
         mock_hass.config_entries.async_update_entry = Mock()
         mock_hass.config_entries.async_reload = AsyncMock()
@@ -268,6 +270,7 @@ class TestRepairFlow:
         mock_entry.data = {"api_key": "old_key"}
 
         mock_hass.config_entries = Mock()
+        mock_hass.config_entries.async_entries.return_value = []
         mock_hass.config_entries.async_get_entry = Mock(return_value=mock_entry)
 
         flow = ElectroluxRepairFlow()
@@ -330,6 +333,7 @@ class TestRepairFlow:
         flow.hass.config_entries.async_update_entry.assert_not_called()
         flow.hass.config_entries.async_reload.assert_not_called()
         delete_issue.assert_not_called()
+        mock_session.assert_not_called()
 
 
 class TestConfigFlowAbort:
@@ -408,7 +412,6 @@ class TestAccountIdentitySetup:
         flow._async_current_entries = Mock(return_value=[existing])
 
         with patch("custom_components.electrolux_custom.config_flow.get_electrolux_session") as mock_session:
-            mock_session.return_value.get_appliances_list = AsyncMock(return_value=[])
             result = await flow.async_step_user(
                 {
                     "api_key": "new_api_key_123456",
@@ -419,6 +422,7 @@ class TestAccountIdentitySetup:
 
         assert result["type"] == data_entry_flow.FlowResultType.ABORT  # type: ignore[typeddict-item]
         assert result["reason"] == "already_configured_account"  # type: ignore[typeddict-item]
+        mock_session.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_legacy_entry_token_prevents_duplicate_account(self):
@@ -544,6 +548,14 @@ class TestExtractAccountId:
         assert _extract_account_id(None) is None
 
 
+def test_configured_entries_does_not_fail_open():
+    hass = Mock()
+    hass.config_entries.async_entries.side_effect = TypeError("registry failure")
+
+    with pytest.raises(TypeError, match="registry failure"):
+        _configured_entries(hass)
+
+
 def test_account_identity_messages_exist_in_source_and_english():
     import json
     from pathlib import Path
@@ -637,6 +649,7 @@ class TestReauthFlow:
         flow = ElectroluxStatusFlowHandler()
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow._errors = {}
         mock_entry = Mock()
         mock_entry.entry_id = "test_entry"
@@ -671,6 +684,7 @@ class TestReauthFlow:
         flow = ElectroluxStatusFlowHandler()
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow._errors = {}
         mock_entry = Mock()
         mock_entry.entry_id = "test_entry"
@@ -742,6 +756,7 @@ class TestReauthFlow:
         assert result["errors"]["base"] == "account_mismatch"  # type: ignore[index]
         update.assert_not_called()
         delete_issue.assert_not_called()
+        mock_session.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_reauth_migrates_legacy_entry_only_after_matching_subjects(self):
@@ -780,6 +795,52 @@ class TestReauthFlow:
 
         assert result["type"] == "abort"  # type: ignore[literal-required]
         assert update.call_args.kwargs["unique_id"] == "account-one"
+
+    @pytest.mark.asyncio
+    async def test_reauth_rechecks_identity_after_token_rotation(self):
+        flow = ElectroluxStatusFlowHandler()
+        flow.hass = Mock()
+        flow.hass.config_entries = Mock()
+        flow._errors = {}
+        mock_entry = Mock(
+            entry_id="test_entry",
+            unique_id="account-one",
+            data={
+                "api_key": "old_api_key_123456",
+                "access_token": _access_token("account-one"),
+            },
+        )
+        flow._reauth_entry = mock_entry
+        flow.hass.config_entries.async_entries.return_value = [mock_entry]
+        rotated = {
+            "api_key": "new_api_key_123456",
+            "access_token": _access_token("account-two"),
+            "refresh_token": "rotated_refresh_1234567890",
+            "token_expires_at": 9999999999,
+        }
+
+        with (
+            patch(
+                "custom_components.electrolux_custom.config_flow._validate_credentials_and_capture_rotation",
+                return_value=rotated,
+            ),
+            patch.object(
+                flow,
+                "async_update_reload_and_abort",
+                return_value={"type": "abort"},
+            ) as update,
+        ):
+            result = await flow.async_step_reauth_validate(
+                {
+                    "api_key": "new_api_key_123456",
+                    "access_token": _access_token("account-one"),
+                    "refresh_token": "submitted_refresh_1234567890",
+                }
+            )
+
+        assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
+        assert result["errors"]["base"] == "account_mismatch"  # type: ignore[index]
+        update.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_reauth_does_not_migrate_an_unverifiable_legacy_entry(self):
@@ -904,6 +965,7 @@ class TestReconfigureFlow:
         flow = ElectroluxStatusFlowHandler()
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow._errors = {}
         flow.context = {"entry_id": "test_entry"}  # type: ignore[assignment]
         mock_entry = Mock()
@@ -967,6 +1029,7 @@ class TestReconfigureFlow:
         flow = ElectroluxStatusFlowHandler()
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow._errors = {}
         flow.context = {"entry_id": "test_entry"}  # type: ignore[assignment]
         mock_entry = Mock()
@@ -1035,6 +1098,7 @@ class TestReconfigureFlow:
         assert result["errors"]["base"] == "account_mismatch"  # type: ignore[index]
         update.assert_not_called()
         delete_issue.assert_not_called()
+        mock_session.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_reconfigure_aborts_when_entry_not_found(self):
@@ -1097,6 +1161,7 @@ class TestOptionsFlowHandler:
         flow = self._make_options_flow()
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow.hass.config_entries.async_update_entry = Mock()
 
         user_input = {
@@ -1121,6 +1186,7 @@ class TestOptionsFlowHandler:
         flow._config_entry.entry_id = "entry_123"
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow.hass.config_entries.async_update_entry = Mock(return_value=True)
 
         user_input = {
@@ -1159,6 +1225,7 @@ class TestOptionsFlowHandler:
         flow = self._make_options_flow()
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
 
         user_input = {
             "api_key": "bad_api_key_1234567890",
@@ -1206,6 +1273,7 @@ class TestOptionsFlowHandler:
         assert result["type"] == data_entry_flow.FlowResultType.FORM  # type: ignore[typeddict-item]
         assert result["errors"]["base"] == "account_mismatch"  # type: ignore[index]
         flow.hass.config_entries.async_update_entry.assert_not_called()
+        mock_session.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_options_schema_omits_tokens_for_security(self):
@@ -1311,6 +1379,7 @@ class TestConfigFlowMissingCoverage:
         flow = ElectroluxStatusFlowHandler()
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow._errors = {}
         mock_entry = Mock()
         mock_entry.entry_id = "test_entry"
@@ -1359,6 +1428,7 @@ class TestConfigFlowMissingCoverage:
         flow = ElectroluxStatusFlowHandler()
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow._errors = {}
         flow.context = {"entry_id": "test_entry"}  # type: ignore[assignment]
         mock_entry = Mock()
@@ -1454,6 +1524,7 @@ class TestConfigFlowMissingCoverage:
         flow = ElectroluxStatusOptionsFlowHandler(mock_entry)
         flow.hass = Mock()
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
 
         user_input = {
             "api_key": "test_api_key_1234567890",
@@ -1529,6 +1600,7 @@ class TestConfigFlowMissingCoverage:
         mock_entry.entry_id = "test_entry"
         mock_entry.data = {"api_key": "old_key", "access_token": "old_token"}
         mock_hass.config_entries = Mock()
+        mock_hass.config_entries.async_entries.return_value = []
         mock_hass.config_entries.async_get_entry = Mock(return_value=mock_entry)
         mock_hass.config_entries.async_update_entry = Mock()
         mock_hass.config_entries.async_reload = AsyncMock()
@@ -1575,6 +1647,7 @@ class TestConfigFlowMissingCoverage:
         mock_entry.entry_id = "test_entry"
         mock_entry.data = {"api_key": "old_key"}
         flow.hass.config_entries = Mock()
+        flow.hass.config_entries.async_entries.return_value = []
         flow.hass.config_entries.async_get_entry = Mock(return_value=mock_entry)
 
         user_input = {

@@ -106,10 +106,9 @@ def _extract_account_id(access_token: str | None) -> str | None:
         subject = payload.get("sub")
         if isinstance(subject, str) and (normalized := subject.strip()):
             return normalized
-    except Exception as ex:
+    except jwt.PyJWTError, TypeError, ValueError:
         _LOGGER.debug(
-            "Unable to extract Electrolux account identity (%s)",
-            type(ex).__name__,
+            "Unable to extract Electrolux account identity",
         )
     return None
 
@@ -123,11 +122,8 @@ def _entry_account_id(entry: ConfigEntry) -> str | None:
 
 
 def _configured_entries(hass: HomeAssistant) -> list[ConfigEntry]:
-    """Return current entries safely, including when a test double is unconfigured."""
-    try:
-        return list(hass.config_entries.async_entries(DOMAIN))
-    except AttributeError, TypeError:
-        return []
+    """Return every current entry for duplicate-account validation."""
+    return list(hass.config_entries.async_entries(DOMAIN))
 
 
 def _account_id_is_used_elsewhere(
@@ -176,6 +172,26 @@ def _account_identity_update(
     if not isinstance(stored_unique_id, str) or not stored_unique_id:
         return expected_account_id, None
     return None, None
+
+
+def _prevalidated_account_error(
+    entry: ConfigEntry | None,
+    credentials: Mapping[str, Any],
+    entries: list[ConfigEntry],
+) -> str | None:
+    """Reject an account change before validating and possibly rotating tokens."""
+    submitted_account_id = _extract_account_id(cast(str | None, credentials.get(CONF_ACCESS_TOKEN)))
+    if submitted_account_id is None:
+        return None
+
+    if entry is not None:
+        expected_account_id = _entry_account_id(entry)
+        if expected_account_id and submitted_account_id != expected_account_id:
+            return "account_mismatch"
+
+    if _account_id_is_used_elsewhere(submitted_account_id, entries, entry):
+        return "already_configured_account"
+    return None
 
 
 async def _validate_credentials_and_capture_rotation(
@@ -259,7 +275,10 @@ class ElectroluxStatusFlowHandler(ConfigFlow, domain=DOMAIN):  # type: ignore[ca
 
         entries = list(self._async_current_entries())
         submitted_account_id = _extract_account_id(cast(str | None, user_input.get(CONF_ACCESS_TOKEN)))
-        if submitted_account_id is None:
+        if submitted_account_id is not None:
+            if _account_id_is_used_elsewhere(submitted_account_id, entries):
+                return self.async_abort(reason="already_configured_account")
+        else:
             # Opaque legacy tokens cannot provide account identity. Preserve the
             # old pre-validation duplicate check without applying it to real JWTs,
             # whose accounts can legitimately share an application API key.
@@ -336,6 +355,21 @@ class ElectroluxStatusFlowHandler(ConfigFlow, domain=DOMAIN):  # type: ignore[ca
             _mask_token(user_input.get("access_token")),
             _mask_token(user_input.get("refresh_token")),
         )
+        entry = self._get_reauth_entry()
+        if entry is None:
+            _LOGGER.error("CRITICAL: No reauth entry found during reauthentication")
+            self._errors["base"] = "reauth_failed"
+            return None
+
+        account_error = _prevalidated_account_error(
+            entry,
+            user_input,
+            _configured_entries(self.hass),
+        )
+        if account_error:
+            self._errors["base"] = account_error
+            return None
+
         credential_data = await _validate_credentials_and_capture_rotation(
             user_input.get("api_key"),
             user_input.get("access_token"),
@@ -343,12 +377,6 @@ class ElectroluxStatusFlowHandler(ConfigFlow, domain=DOMAIN):  # type: ignore[ca
         )
         if credential_data:
             _LOGGER.info("Reauth credentials validated successfully")
-            entry = self._get_reauth_entry()
-            if entry is None:
-                _LOGGER.error("CRITICAL: No reauth entry found during reauthentication")
-                self._errors["base"] = "reauth_failed"
-                return None
-
             account_unique_id, account_error = _account_identity_update(
                 entry,
                 credential_data,
@@ -425,6 +453,20 @@ class ElectroluxStatusFlowHandler(ConfigFlow, domain=DOMAIN):  # type: ignore[ca
                     "; ".join(validation_errors),
                 )
             else:
+                account_error = _prevalidated_account_error(
+                    entry,
+                    user_input,
+                    _configured_entries(self.hass),
+                )
+                if account_error:
+                    self._errors["base"] = account_error
+                    defaults = dict(entry.data) if user_input is None else user_input
+                    return self.async_show_form(
+                        step_id="reconfigure",
+                        data_schema=self._get_config_schema(defaults),
+                        errors=self._errors,
+                        description_placeholders={"url": "https://developer.electrolux.one/"},
+                    )
                 credential_data = await _validate_credentials_and_capture_rotation(
                     user_input.get("api_key"),
                     user_input.get("access_token"),
@@ -579,6 +621,20 @@ class ElectroluxStatusOptionsFlowHandler(OptionsFlow):
             access_token = user_input.get(CONF_ACCESS_TOKEN) or self._config_entry.data.get(CONF_ACCESS_TOKEN)
             refresh_token = user_input.get(CONF_REFRESH_TOKEN) or self._config_entry.data.get(CONF_REFRESH_TOKEN)
 
+            credentials = {
+                CONF_API_KEY: api_key,
+                CONF_ACCESS_TOKEN: access_token,
+                CONF_REFRESH_TOKEN: refresh_token,
+            }
+            account_error = _prevalidated_account_error(
+                self._config_entry,
+                credentials,
+                _configured_entries(self.hass),
+            )
+            if account_error:
+                self._errors["base"] = account_error
+                return None
+
             credential_data = await _validate_credentials_and_capture_rotation(api_key, access_token, refresh_token)
             if credential_data is None:
                 return None  # Invalid, caller will show form with errors
@@ -687,45 +743,57 @@ class ElectroluxRepairFlow(FlowHandler):
                 errors["base"] = "invalid_format"
                 _LOGGER.warning("Credential validation failed: %s", "; ".join(validation_errors))
             else:
-                # Test credentials and store any rotated tokens produced by validation.
-                credential_data = await _validate_credentials_and_capture_rotation(api_key, access_token, refresh_token)
-                if credential_data:
-                    account_unique_id, account_error = _account_identity_update(
-                        entry,
-                        credential_data,
-                        _configured_entries(self.hass),
-                    )
-                    if account_error:
-                        errors["base"] = account_error
-                    else:
-                        # Update config entry with new credentials
-                        new_data = dict(entry.data)
-                        new_data.update(credential_data)
-
-                        token_expiry = new_data.get("token_expires_at")
-                        if token_expiry is not None:
-                            time_remaining = cast(int, token_expiry) - time.time()
-                            _LOGGER.info(f"Repair: Token expires in {time_remaining / 3600:.1f} hours")
-
-                        update_data: dict[str, Any] = {"data": new_data}
-                        if account_unique_id:
-                            update_data["unique_id"] = account_unique_id
-                        self.hass.config_entries.async_update_entry(
-                            entry,
-                            **update_data,
-                        )
-
-                        # Delete the repair issue
-                        ir.async_delete_issue(self.hass, DOMAIN, issue_id)
-
-                        # Reload the config entry
-                        await self.hass.config_entries.async_reload(entry.entry_id)
-
-                        _LOGGER.info("Repair successful for entry %s, credentials updated", entry_id)
-                        return self.async_create_entry(title="", data={})
+                account_error = _prevalidated_account_error(
+                    entry,
+                    user_input,
+                    _configured_entries(self.hass),
+                )
+                if account_error:
+                    errors["base"] = account_error
                 else:
-                    errors["base"] = "invalid_auth"
-                    _LOGGER.warning("Invalid credentials provided during repair")
+                    # Test credentials and store any rotated tokens produced by validation.
+                    credential_data = await _validate_credentials_and_capture_rotation(
+                        api_key,
+                        access_token,
+                        refresh_token,
+                    )
+                    if credential_data:
+                        account_unique_id, account_error = _account_identity_update(
+                            entry,
+                            credential_data,
+                            _configured_entries(self.hass),
+                        )
+                        if account_error:
+                            errors["base"] = account_error
+                        else:
+                            # Update config entry with new credentials
+                            new_data = dict(entry.data)
+                            new_data.update(credential_data)
+
+                            token_expiry = new_data.get("token_expires_at")
+                            if token_expiry is not None:
+                                time_remaining = cast(int, token_expiry) - time.time()
+                                _LOGGER.info(f"Repair: Token expires in {time_remaining / 3600:.1f} hours")
+
+                            update_data: dict[str, Any] = {"data": new_data}
+                            if account_unique_id:
+                                update_data["unique_id"] = account_unique_id
+                            self.hass.config_entries.async_update_entry(
+                                entry,
+                                **update_data,
+                            )
+
+                            # Delete the repair issue
+                            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+
+                            # Reload the config entry
+                            await self.hass.config_entries.async_reload(entry.entry_id)
+
+                            _LOGGER.info("Repair successful for entry %s, credentials updated", entry_id)
+                            return self.async_create_entry(title="", data={})
+                    else:
+                        errors["base"] = "invalid_auth"
+                        _LOGGER.warning("Invalid credentials provided during repair")
 
         # Show the form with current values as defaults (entry_id in issue_id)
         issue_id = self._get_issue_id()
