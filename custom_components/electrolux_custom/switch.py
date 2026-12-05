@@ -251,10 +251,6 @@ class ElectroluxSwitch(ElectroluxEntity, SwitchEntity):
         else:
             command = {self.entity_attr: command_value}
 
-        # Wrap DAM commands in the required format
-        if self.is_dam_appliance:
-            command = {"commands": [command]}
-
         _LOGGER.debug("Electrolux set value")
         try:
             await execute_command_with_error_handling(

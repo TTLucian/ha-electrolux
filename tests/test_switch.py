@@ -556,7 +556,7 @@ class TestElectroluxSwitch:
 
     @pytest.mark.asyncio
     async def test_switch_dam_appliance_with_entity_source(self, mock_coordinator, mock_capability):
-        """DAM appliance switch wraps command in 'commands' list."""
+        """DAM appliance switch builds a nested inner command."""
         entity = ElectroluxSwitch(
             coordinator=mock_coordinator,
             name="Test Switch",
@@ -583,7 +583,7 @@ class TestElectroluxSwitch:
             await entity.switch(True)
 
         call_args = entity.api.execute_appliance_command.call_args[0]
-        assert "commands" in call_args[1]
+        assert call_args[1] == {"oven": {"testAttr": "ON"}}
 
     @pytest.mark.asyncio
     async def test_switch_dam_appliance_without_entity_source(self, mock_coordinator, mock_capability):
@@ -614,7 +614,7 @@ class TestElectroluxSwitch:
             await entity.switch(True)
 
         call_args = entity.api.execute_appliance_command.call_args[0]
-        assert "commands" in call_args[1]
+        assert call_args[1] == {"testAttr": "ON"}
 
     @pytest.mark.asyncio
     async def test_switch_authentication_error_triggers_reauth(self, switch_entity):
@@ -646,7 +646,7 @@ class TestElectroluxSwitch:
 
     @pytest.mark.asyncio
     async def test_switch_dam_user_selections_wraps_command(self, mock_coordinator, mock_capability):
-        """DAM appliance with userSelections source wraps with programUID."""
+        """DAM appliance with userSelections source includes programUID."""
         entity = ElectroluxSwitch(
             coordinator=mock_coordinator,
             name="Test Switch",
@@ -680,7 +680,12 @@ class TestElectroluxSwitch:
             await entity.switch(True)
 
         call_args = entity.api.execute_appliance_command.call_args[0]
-        assert "commands" in call_args[1]
+        assert call_args[1] == {
+            "userSelections": {
+                "programUID": "COTTON",
+                "testAttr": "ON",
+            }
+        }
 
     @pytest.mark.asyncio
     async def test_switch_generic_exception_reraised(self, mock_coordinator, mock_capability):

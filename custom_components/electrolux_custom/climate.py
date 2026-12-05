@@ -532,8 +532,7 @@ class ElectroluxClimate(ElectroluxEntity, ClimateEntity, RestoreEntity):
             else:
                 command = {attr: command_value}
         else:
-            # DAM appliances: wrapped in commands array
-            command = {"commands": [{self.entity_source or "airConditioner": {attr: command_value}}]}
+            command = {self.entity_source or "airConditioner": {attr: command_value}}
 
         _LOGGER.debug("Electrolux climate command %s", command)
 

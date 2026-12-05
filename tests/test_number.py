@@ -962,7 +962,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
 
     @pytest.mark.asyncio
     async def test_set_native_value_dam_target_duration(self, mock_coordinator):
-        """DAM appliance with targetDuration wraps command under appliance type."""
+        """DAM appliance with targetDuration nests the command under appliance type."""
         from unittest.mock import PropertyMock
 
         entity = self._make_entity(
@@ -991,8 +991,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
             await entity.async_set_native_value(60.0)  # 60 minutes
 
         call_args = entity.api.execute_appliance_command.call_args[0]  # type: ignore[union-attr]
-        # DAM commands are wrapped in {"commands": [...]}
-        assert "commands" in call_args[1]
+        assert call_args[1] == {"oven": {"targetDuration": 3600}}
 
     @pytest.mark.asyncio
     async def test_set_native_value_dam_with_other_entity_source(self, mock_coordinator):
@@ -1013,11 +1012,11 @@ class TestNumberAsyncSetNativeValueAdvanced:
             await entity.async_set_native_value(1.0)
 
         call_args = entity.api.execute_appliance_command.call_args[0]  # type: ignore[union-attr]
-        assert "commands" in call_args[1]
+        assert call_args[1] == {"oven": {"cavityLight": 1}}
 
     @pytest.mark.asyncio
     async def test_set_native_value_dam_no_entity_source(self, mock_coordinator):
-        """DAM appliance with no entity_source uses plain attr command (wrapped in commands list)."""
+        """DAM appliance with no entity_source uses a flat inner command."""
         entity = self._make_entity(
             mock_coordinator,
             entity_attr="testAttr",
@@ -1034,7 +1033,7 @@ class TestNumberAsyncSetNativeValueAdvanced:
             await entity.async_set_native_value(50.0)
 
         call_args = entity.api.execute_appliance_command.call_args[0]  # type: ignore[union-attr]
-        assert "commands" in call_args[1]
+        assert call_args[1] == {"testAttr": 50}
 
     @pytest.mark.asyncio
     async def test_set_native_value_dam_user_selections_missing_program_uid(self, mock_coordinator):
@@ -1726,7 +1725,12 @@ class TestNumberMissingCoverage:
             await entity.async_set_native_value(1200.0)
 
         call_args = entity.api.execute_appliance_command.call_args[0]  # type: ignore[union-attr]
-        assert "commands" in call_args[1]
+        assert call_args[1] == {
+            "latamUserSelections": {
+                "spinSpeed": 1200,
+                "programUID": "COTTON",
+            }
+        }
 
     @pytest.mark.asyncio
     async def test_set_value_latam_user_selections_empty_returns_early(self, mock_coordinator):
@@ -1792,7 +1796,12 @@ class TestNumberMissingCoverage:
             await entity.async_set_native_value(60.0)
 
         call_args = entity.api.execute_appliance_command.call_args[0]  # type: ignore[union-attr]
-        assert "commands" in call_args[1]
+        assert call_args[1] == {
+            "userSelections": {
+                "programUID": "COTTON",
+                "antiCreaseValue": 60,
+            }
+        }
 
     # ------------------------------------------------------------------ #
     # Line 780: available delegates to super
@@ -2689,7 +2698,7 @@ class TestUserSelectionsProgramUidGate:
             await entity.async_set_native_value(20.0)
 
         _, command = api.execute_appliance_command.call_args[0]
-        assert command == {"commands": [{"userSelections": {"autoDoorOpener": 20}}]}
+        assert command == {"userSelections": {"autoDoorOpener": 20}}
 
     @pytest.mark.asyncio
     async def test_dam_appliance_level_key_omits_program_uid_when_present(self):
@@ -2705,4 +2714,4 @@ class TestUserSelectionsProgramUidGate:
             await entity.async_set_native_value(20.0)
 
         _, command = api.execute_appliance_command.call_args[0]
-        assert command == {"commands": [{"userSelections": {"autoDoorOpener": 20}}]}
+        assert command == {"userSelections": {"autoDoorOpener": 20}}

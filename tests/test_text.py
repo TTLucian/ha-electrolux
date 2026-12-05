@@ -356,7 +356,7 @@ class TestElectroluxText:
         await entity.async_set_value("new value")
 
         entity.api.execute_appliance_command.assert_called_once_with(
-            "1:TEST_PNC", {"commands": [{"airConditioner": {"testAttr": "new value"}}]}
+            "1:TEST_PNC", {"airConditioner": {"testAttr": "new value"}}
         )
 
     @pytest.mark.asyncio
@@ -496,27 +496,23 @@ class TestTextSetValueAdvancedPaths:
         entity.api.execute_appliance_command.assert_called_once_with(  # type: ignore[union-attr]
             "1:TEST_PNC",
             {
-                "commands": [
-                    {
-                        "userSelections": {
-                            "programUID": "MY_PROGRAM",
-                            "testAttr": "hello",
-                        }
-                    }
-                ]
+                "userSelections": {
+                    "programUID": "MY_PROGRAM",
+                    "testAttr": "hello",
+                }
             },
         )
 
     @pytest.mark.asyncio
     async def test_dam_no_entity_source_wraps_command(self, mock_coordinator, mock_capability):
-        """Test DAM appliance with no entity_source wraps command in commands list."""
+        """Test DAM appliance with no entity_source builds a flat inner command."""
         entity = self._make_text(mock_coordinator, mock_capability, pnc_id="1:TEST_PNC")
 
         await entity.async_set_value("hello")
 
         entity.api.execute_appliance_command.assert_called_once_with(  # type: ignore[union-attr]
             "1:TEST_PNC",
-            {"commands": [{"testAttr": "hello"}]},
+            {"testAttr": "hello"},
         )
 
     @pytest.mark.asyncio
@@ -642,5 +638,5 @@ class TestUserSelectionsProgramUidGate:
 
         api.execute_appliance_command.assert_called_once_with(
             "1:TEST_PNC",
-            {"commands": [{"userSelections": {"autoDoorOpener": "ON"}}]},
+            {"userSelections": {"autoDoorOpener": "ON"}},
         )

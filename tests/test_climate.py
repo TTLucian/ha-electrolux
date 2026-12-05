@@ -842,10 +842,7 @@ class TestElectroluxClimate:
             mock_execute.assert_called_once()
             call_args = mock_execute.call_args[0]
             command = call_args[2]
-            assert "commands" in command
-            assert len(command["commands"]) == 1
-            assert "airConditioner" in command["commands"][0]
-            assert command["commands"][0]["airConditioner"]["targetTemperatureC"] == 24.0
+            assert command == {"airConditioner": {"targetTemperatureC": 24.0}}
 
     @pytest.mark.asyncio
     async def test_send_command_error_handling(self, climate_entity):
