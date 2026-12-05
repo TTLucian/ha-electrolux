@@ -18,7 +18,7 @@ from homeassistant.helpers.entity_platform import (
     async_get_current_platform,
 )
 
-from .const import VACUUM
+from .const import DOMAIN, VACUUM
 from .entity import ElectroluxEntity
 from .util import execute_command_with_error_handling
 
@@ -59,6 +59,14 @@ _RVC_TYPES = {"PUREi9", "Gordias", "Cybele", "700series"}
 # All other types (Gordias, Cybele, 700series) use the modern string state +
 # camelCase cleaningCommand + vacuumMode API.
 _PUREI9_TYPES = {"PUREi9"}
+_MEMORY_MAP_TYPES = {"Gordias", "Cybele"}
+_ROOM_CLEAN_REQUIRED_CAPABILITIES = (
+    "mapCommand",
+    "mapId",
+    "type",
+    "roomInfo",
+    "roomInfo/roomId",
+)
 
 # Segment ids combine the interactive map id and the zone id, so areas from
 # several maps (e.g. one per floor) can be offered at the same time.
@@ -276,7 +284,7 @@ class ElectroluxVacuum(ElectroluxEntity, StateVacuumEntity):
             | VacuumEntityFeature.RETURN_HOME
             | VacuumEntityFeature.FAN_SPEED
         )
-        if self._supports_custom_play:
+        if self._supports_custom_play or self._supports_room_cleaning:
             features |= VacuumEntityFeature.CLEAN_AREA
         return features
 
@@ -289,11 +297,33 @@ class ElectroluxVacuum(ElectroluxEntity, StateVacuumEntity):
         """
         if not self._is_purei9:
             return False
-        try:
-            data = self.get_appliance.data
-            return bool(data.get_capability("CustomPlay") or data.get_capability("CustomPlay/zones"))
-        except AttributeError, KeyError, TypeError:
+        return bool(self._get_appliance_capability("CustomPlay") or self._get_appliance_capability("CustomPlay/zones"))
+
+    @property
+    def _supports_room_cleaning(self) -> bool:
+        """Return whether the appliance advertises memory-map room cleaning."""
+        if self._appliance_type not in _MEMORY_MAP_TYPES:
             return False
+        return all(self._is_writable_custom_capability(capability) for capability in _ROOM_CLEAN_REQUIRED_CAPABILITIES)
+
+    def _get_appliance_capability(self, attr_name: str) -> dict[str, Any] | None:
+        """Return one appliance capability when it is a capability mapping."""
+        try:
+            capability = self.get_appliance.data.get_capability(attr_name)
+        except AttributeError, KeyError, TypeError:
+            return None
+        return capability if isinstance(capability, dict) else None
+
+    def _is_writable_custom_capability(self, attr_name: str) -> bool:
+        """Return whether a custom command capability is currently writable."""
+        capability = self._get_appliance_capability(attr_name)
+        if capability is None:
+            return False
+        return (
+            capability.get("access") in {"readwrite", "write"}
+            and capability.get("type") == "custom"
+            and not capability.get("disabled", False)
+        )
 
     # ── State properties ──────────────────────────────────────────────────────
 
@@ -645,13 +675,31 @@ class ElectroluxVacuum(ElectroluxEntity, StateVacuumEntity):
     # ── Clean area (HA segments) ──────────────────────────────────────────────
 
     async def async_get_segments(self) -> list[Segment]:
-        """Return the clean zones of every interactive map as HA segments.
+        """Return all cleanable vacuum areas as Home Assistant segments.
 
-        Avoid zones are skipped. The map name is used as the segment group so
-        zones from several maps can be told apart in the area mapping dialog.
+        PUREi9 uses interactive-map zones. Gordias and Cybele use memory-map
+        rooms. The map name is the segment group so areas from multiple floors
+        remain distinct in the area mapping dialog.
         """
+        if self._is_purei9:
+            maps = await self.api.get_interactive_maps(self.pnc_id)
+            return self._interactive_map_segments(maps)
+        if self._supports_room_cleaning:
+            maps = await self.api.get_memory_maps(self.pnc_id)
+            return self._memory_map_segments(maps)
+        raise HomeAssistantError(
+            "Area cleaning is not supported on this device.",
+            translation_domain=DOMAIN,
+            translation_key="area_cleaning_not_supported",
+        )
+
+    @staticmethod
+    def _interactive_map_segments(maps: list[dict[str, Any]]) -> list[Segment]:
+        """Convert interactive-map zones to Home Assistant segments."""
         segments: list[Segment] = []
-        for api_map in await self.api.get_interactive_maps(self.pnc_id):
+        for api_map in maps:
+            if not isinstance(api_map, dict):
+                continue
             map_id = api_map.get("id")
             if not map_id:
                 continue
@@ -667,17 +715,70 @@ class ElectroluxVacuum(ElectroluxEntity, StateVacuumEntity):
                 )
         return segments
 
+    @classmethod
+    def _memory_map_segments(cls, maps: list[dict[str, Any]]) -> list[Segment]:
+        """Convert memory-map rooms to Home Assistant segments."""
+        segments: list[Segment] = []
+        for memory_map in maps:
+            if not isinstance(memory_map, dict):
+                continue
+            map_id = cls._memory_map_integer_id(memory_map.get("id"))
+            if map_id is None:
+                continue
+            for room in memory_map.get("rooms") or []:
+                if not isinstance(room, dict):
+                    continue
+                room_id = cls._memory_map_integer_id(room.get("id"))
+                if room_id is None:
+                    continue
+                segments.append(
+                    Segment(
+                        id=f"{map_id}{_SEGMENT_ID_SEPARATOR}{room_id}",
+                        name=str(room.get("name") or room_id),
+                        group=str(memory_map.get("name") or "") or None,
+                    )
+                )
+        return segments
+
+    @staticmethod
+    def _memory_map_integer_id(value: Any) -> int | None:
+        """Return a memory map or room ID as an integer."""
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, int):
+            return value
+        if not isinstance(value, str):
+            return None
+        text = value.strip()
+        if not text.isdigit():
+            return None
+        return int(text)
+
     async def async_clean_segments(self, segment_ids: list[str], **kwargs: Any) -> None:
-        """Clean the given segments (zones of one interactive map) with CustomPlay."""
+        """Clean the selected interactive zones or memory-map rooms."""
+        if not segment_ids:
+            return
+        if self._supports_room_cleaning:
+            await self._async_clean_memory_rooms(segment_ids)
+            return
         if not self._supports_custom_play:
-            raise HomeAssistantError("Area cleaning is not supported on this device.")
+            raise HomeAssistantError(
+                "Area cleaning is not supported on this device.",
+                translation_domain=DOMAIN,
+                translation_key="area_cleaning_not_supported",
+            )
 
         map_ids: set[str] = set()
         zone_ids: list[str] = []
         for segment_id in segment_ids:
             map_id, separator, zone_id = segment_id.partition(_SEGMENT_ID_SEPARATOR)
             if not separator or not map_id or not zone_id:
-                raise HomeAssistantError(f"Unknown area segment '{segment_id}'.")
+                raise HomeAssistantError(
+                    f"Invalid vacuum area '{segment_id}'.",
+                    translation_domain=DOMAIN,
+                    translation_key="invalid_vacuum_segment",
+                    translation_placeholders={"segment": segment_id},
+                )
             map_ids.add(map_id)
             zone_ids.append(zone_id)
 
@@ -721,6 +822,102 @@ class ElectroluxVacuum(ElectroluxEntity, StateVacuumEntity):
         await execute_command_with_error_handling(
             self.api, self.pnc_id, command, "CustomPlay", _LOGGER, self.capability
         )
+
+    async def _async_clean_memory_rooms(self, segment_ids: list[str]) -> None:
+        """Clean selected rooms on the vacuum's current memory map."""
+        maps = await self.api.get_memory_maps(self.pnc_id)
+        current_map = self._current_memory_map(maps)
+        if current_map is None:
+            raise ServiceValidationError(
+                "No current vacuum map is available.",
+                translation_domain=DOMAIN,
+                translation_key="no_current_vacuum_map",
+            )
+        current_map_id, current_room_ids = current_map
+
+        room_ids: list[int] = []
+        for segment_id in segment_ids:
+            map_text, separator, room_text = segment_id.partition(_SEGMENT_ID_SEPARATOR)
+            map_id = self._memory_map_integer_id(map_text)
+            room_id = self._memory_map_integer_id(room_text)
+            if not separator or map_id is None or room_id is None:
+                raise HomeAssistantError(
+                    f"Invalid vacuum area '{segment_id}'.",
+                    translation_domain=DOMAIN,
+                    translation_key="invalid_vacuum_segment",
+                    translation_placeholders={"segment": segment_id},
+                )
+            if map_id == current_map_id and room_id in current_room_ids and room_id not in room_ids:
+                room_ids.append(room_id)
+
+        if not room_ids:
+            return
+
+        command = self._memory_room_command(current_map_id, room_ids)
+        await execute_command_with_error_handling(
+            self.api,
+            self.pnc_id,
+            command,
+            "mapCommand",
+            _LOGGER,
+            self._get_appliance_capability("mapCommand"),
+        )
+
+    @classmethod
+    def _current_memory_map(cls, maps: list[dict[str, Any]]) -> tuple[int, set[int]] | None:
+        """Return the current memory map ID and its known room IDs."""
+        for memory_map in maps:
+            if not isinstance(memory_map, dict) or memory_map.get("currentMap") is not True:
+                continue
+            map_id = cls._memory_map_integer_id(memory_map.get("id"))
+            if map_id is None:
+                continue
+            room_ids = {
+                room_id
+                for room in memory_map.get("rooms") or []
+                if isinstance(room, dict) and (room_id := cls._memory_map_integer_id(room.get("id"))) is not None
+            }
+            return map_id, room_ids
+        return None
+
+    def _memory_room_command(self, map_id: int, room_ids: list[int]) -> dict[str, Any]:
+        """Build a model-specific memory-map room-clean command."""
+        if self._appliance_type == "Cybele":
+            return {
+                "mapCommand": "selectRoomsClean",
+                "mapId": map_id,
+                "type": 0,
+                "roomInfo": [{"roomId": room_id} for room_id in room_ids],
+            }
+
+        vacuum_mode = self._current_declared_setting("vacuumMode", "standard")
+        water_pump_rate = self._current_declared_setting("waterPumpRate", "off")
+        if self.get_state_attr("mopInstalled") is not True:
+            water_pump_rate = "off"
+        return {
+            "mapCommand": "selectRoomsClean",
+            "mapId": map_id,
+            "type": 1,
+            "roomInfo": [
+                {
+                    "roomId": room_id,
+                    "sweepMode": 0,
+                    "vacuumMode": vacuum_mode,
+                    "waterPumpRate": water_pump_rate,
+                    "numberOfCleaningRepetitions": 1,
+                }
+                for room_id in room_ids
+            ],
+        }
+
+    def _current_declared_setting(self, attr_name: str, fallback: str) -> str:
+        """Return the reported setting when its capability declares the value."""
+        value = self.get_state_attr(attr_name)
+        capability = self._get_appliance_capability(attr_name)
+        values = capability.get("values") if capability else None
+        if isinstance(values, dict) and str(value) in values:
+            return str(value)
+        return fallback
 
     def _zone_fallback_power_mode(self) -> int:
         """Return the power mode for a zone that has none stored on the map.

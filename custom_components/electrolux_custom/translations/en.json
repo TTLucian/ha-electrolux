@@ -83,6 +83,9 @@
     }
   },
   "exceptions": {
+    "area_cleaning_not_supported": {
+      "message": "Area cleaning is not supported on this device."
+    },
     "appliance_disconnected": {
       "message": "Appliance is disconnected or not available. Check the appliance's network connection."
     },
@@ -124,6 +127,12 @@
     },
     "invalid_preset_mode": {
       "message": "Invalid preset mode {mode}. Available modes: {modes}."
+    },
+    "invalid_vacuum_segment": {
+      "message": "Invalid vacuum area {segment}."
+    },
+    "no_current_vacuum_map": {
+      "message": "No current vacuum map is available. Select a map in the Electrolux app and try again."
     },
     "not_supported_by_program": {
       "message": "Cannot change {attr}: not supported by current program {program}."

@@ -460,6 +460,19 @@ class ElectroluxApiClient:
         )
         return [item for item in result if isinstance(item, dict)] if isinstance(result, list) else []
 
+    async def get_memory_maps(self, appliance_id: str) -> list[dict[str, Any]]:
+        """Get the memory maps (with their rooms) of a modern robot vacuum."""
+
+        async def _get_maps():
+            return await self._handle_api_call(self._client.get_memory_maps(appliance_id))
+
+        result = await safe_api_call(
+            _get_maps,
+            f"get memory maps for {appliance_id}",
+            logger=_LOGGER,
+        )
+        return [item for item in result if isinstance(item, dict)] if isinstance(result, list) else []
+
     async def get_appliance_capabilities(self, appliance_id):
         """Get appliance capabilities."""
 

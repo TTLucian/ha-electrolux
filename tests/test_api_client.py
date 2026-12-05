@@ -1163,6 +1163,52 @@ class TestExecuteApplianceCommand:
                     "targetTemperatureC": 24.0,
                 },
             ),
+            (
+                "GORDIAS_PNC",
+                {
+                    "mapCommand": "selectRoomsClean",
+                    "mapId": 10,
+                    "type": 1,
+                    "roomInfo": [
+                        {
+                            "roomId": 11,
+                            "sweepMode": 0,
+                            "vacuumMode": "standard",
+                            "waterPumpRate": "off",
+                            "numberOfCleaningRepetitions": 1,
+                        }
+                    ],
+                },
+                {
+                    "mapCommand": "selectRoomsClean",
+                    "mapId": 10,
+                    "type": 1,
+                    "roomInfo": [
+                        {
+                            "roomId": 11,
+                            "sweepMode": 0,
+                            "vacuumMode": "standard",
+                            "waterPumpRate": "off",
+                            "numberOfCleaningRepetitions": 1,
+                        }
+                    ],
+                },
+            ),
+            (
+                "CYBELE_PNC",
+                {
+                    "mapCommand": "selectRoomsClean",
+                    "mapId": 10,
+                    "type": 0,
+                    "roomInfo": [{"roomId": 11}],
+                },
+                {
+                    "mapCommand": "selectRoomsClean",
+                    "mapId": 10,
+                    "type": 0,
+                    "roomInfo": [{"roomId": 11}],
+                },
+            ),
         ],
     )
     async def test_final_request_wraps_dam_command_once(
@@ -1578,3 +1624,39 @@ class TestGetInteractiveMaps:
         client._handle_api_call = AsyncMock(return_value=None)
 
         assert await client.get_interactive_maps("rvc1") == []
+
+
+# ---------------------------------------------------------------------------
+# get_memory_maps
+# ---------------------------------------------------------------------------
+
+
+class TestGetMemoryMaps:
+    @pytest.mark.asyncio
+    async def test_returns_map_dicts(self):
+        client = _make_client()
+        maps = [
+            {
+                "id": "10",
+                "name": "Ground floor",
+                "currentMap": True,
+                "rooms": [{"id": "11", "name": "Kitchen"}],
+            }
+        ]
+        client._handle_api_call = AsyncMock(return_value=maps)
+
+        assert await client.get_memory_maps("rvc1") == maps
+
+    @pytest.mark.asyncio
+    async def test_drops_non_dict_items(self):
+        client = _make_client()
+        client._handle_api_call = AsyncMock(return_value=[{"id": "10"}, "junk", None])
+
+        assert await client.get_memory_maps("rvc1") == [{"id": "10"}]
+
+    @pytest.mark.asyncio
+    async def test_non_list_response_is_empty(self):
+        client = _make_client()
+        client._handle_api_call = AsyncMock(return_value=None)
+
+        assert await client.get_memory_maps("rvc1") == []
