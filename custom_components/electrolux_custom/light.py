@@ -1,4 +1,4 @@
-"""Light platform for Electrolux hoods and ovens."""
+"""Light platform for feature-rich Electrolux appliance lights."""
 
 import logging
 from typing import Any, cast
@@ -25,12 +25,8 @@ _LOGGER: logging.Logger = logging.getLogger(__package__)
 PARALLEL_UPDATES = 0
 
 _HOOD_TYPE = "HD"
-_OVEN_TYPE = "OV"
-_STRUCTURED_OVEN_TYPE = "SO"
-_STRUCTURED_OVEN_SOURCES = ("upperOven", "lowerOven")
 _LIGHT_INTENSITY_ATTR = "lightIntensity"
 _LIGHT_COLOR_TEMPERATURE_ATTR = "lightColorTemperature"
-_CAVITY_LIGHT_ATTR = "cavityLight"
 _BRIGHTNESS_SCALE = (1, 100)
 _COLOR_SCALE = (0, 100)
 _COLOR_KELVIN_RANGE = (2200, 6500)
@@ -67,33 +63,14 @@ def _writable_capability(appliance: Any, path: str, types: set[str]) -> dict[str
 
 
 def _supports_hood_light(appliance: Any) -> bool:
-    """Return whether the appliance exposes a writable hood light."""
-    return appliance.appliance_type == _HOOD_TYPE and all(
-        _writable_capability(appliance, attr, {"number", "int", "integer"}) is not None
-        for attr in (_LIGHT_INTENSITY_ATTR, _LIGHT_COLOR_TEMPERATURE_ATTR)
-    )
-
-
-def _structured_oven_light_sources(appliance: Any) -> list[str]:
-    """Return known structured-oven cavity sources with writable lights."""
-    if appliance.appliance_type != _STRUCTURED_OVEN_TYPE:
-        return []
-    return [
-        source
-        for source in _STRUCTURED_OVEN_SOURCES
-        if _writable_capability(
+    """Return whether the hood has a verified writable lighting control."""
+    return appliance.appliance_type == _HOOD_TYPE and (
+        _writable_capability(
             appliance,
-            f"{source}/{_CAVITY_LIGHT_ATTR}",
-            {"boolean", "string"},
+            _LIGHT_INTENSITY_ATTR,
+            {"number", "int", "integer"},
         )
         is not None
-    ]
-
-
-def _supports_oven_light(appliance: Any) -> bool:
-    """Return whether a regular oven exposes a writable cavity light."""
-    return appliance.appliance_type == _OVEN_TYPE and (
-        _writable_capability(appliance, _CAVITY_LIGHT_ATTR, {"boolean", "string"}) is not None
     )
 
 
@@ -124,75 +101,41 @@ async def async_setup_entry(
                     entity_category=None,
                     icon="mdi:lightbulb",
                     catalog_entry=None,
-                    light_kind="hood",
                     translation_key="hood_light",
                 )
             )
 
-        if _supports_oven_light(appliance):
-            entities.append(
-                ElectroluxLight(
-                    coordinator=coordinator,
-                    name=appliance.name,
-                    config_entry=entry,
-                    pnc_id=appliance.pnc_id,
-                    entity_type=LIGHT,
-                    entity_name="cavity_light",
-                    entity_attr=_CAVITY_LIGHT_ATTR,
-                    entity_source=None,
-                    capability=_live_capability(appliance, _CAVITY_LIGHT_ATTR) or {},
-                    unit=None,
-                    device_class=None,
-                    entity_category=None,
-                    icon="mdi:lightbulb",
-                    catalog_entry=None,
-                    light_kind="cavity",
-                    translation_key="cavity_light",
-                )
-            )
-
-        for source in _structured_oven_light_sources(appliance):
-            entities.append(
-                ElectroluxLight(
-                    coordinator=coordinator,
-                    name=appliance.name,
-                    config_entry=entry,
-                    pnc_id=appliance.pnc_id,
-                    entity_type=LIGHT,
-                    entity_name=f"{source}_cavity_light",
-                    entity_attr=_CAVITY_LIGHT_ATTR,
-                    entity_source=source,
-                    capability=_live_capability(appliance, f"{source}/{_CAVITY_LIGHT_ATTR}") or {},
-                    unit=None,
-                    device_class=None,
-                    entity_category=None,
-                    icon="mdi:lightbulb",
-                    catalog_entry=None,
-                    light_kind="cavity",
-                    translation_key=f"{source.removesuffix('Oven').lower()}_oven_cavity_light",
-                )
-            )
+        # Pure on/off OV/SO cavity lights deliberately remain switches. Exposing
+        # them in the light domain would make room-wide light commands activate
+        # appliance cavities unexpectedly.
         return entities
 
     async_setup_appliance_entities(hass, entry, async_add_entities, _build_entities, add_empty_initial=True)
 
 
 class ElectroluxLight(ElectroluxEntity, LightEntity):
-    """Additive light entity for one hood or oven light."""
+    """Additive feature-rich light entity for an Electrolux hood."""
 
-    def __init__(self, *args: Any, light_kind: str, translation_key: str, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, translation_key: str, **kwargs: Any) -> None:
         """Initialize a native Electrolux light."""
         super().__init__(*args, **kwargs)
-        self._light_kind = light_kind
         self._attr_translation_key = translation_key
-        if light_kind == "hood":
+        self._supports_color_temperature = (
+            _writable_capability(
+                self.get_appliance,
+                _LIGHT_COLOR_TEMPERATURE_ATTR,
+                {"number", "int", "integer"},
+            )
+            is not None
+        )
+        if self._supports_color_temperature:
             self._attr_supported_color_modes = {ColorMode.COLOR_TEMP}
             self._attr_color_mode = ColorMode.COLOR_TEMP
             self._attr_min_color_temp_kelvin = _COLOR_KELVIN_RANGE[0]
             self._attr_max_color_temp_kelvin = _COLOR_KELVIN_RANGE[1]
         else:
-            self._attr_supported_color_modes = {ColorMode.ONOFF}
-            self._attr_color_mode = ColorMode.ONOFF
+            self._attr_supported_color_modes = {ColorMode.BRIGHTNESS}
+            self._attr_color_mode = ColorMode.BRIGHTNESS
 
     @property
     def entity_domain(self) -> str:
@@ -209,20 +152,13 @@ class ElectroluxLight(ElectroluxEntity, LightEntity):
         """Return whether the light is on."""
         if not self.is_connected():
             return None
-        if self._light_kind == "hood":
-            intensity = self._reported_number(_LIGHT_INTENSITY_ATTR)
-            return None if intensity is None else intensity > 0
-        value = self.get_state_attr(self._cavity_light_path)
-        if isinstance(value, bool):
-            return value
-        if isinstance(value, str):
-            return value.casefold() == "on"
-        return None
+        intensity = self._reported_number(_LIGHT_INTENSITY_ATTR)
+        return None if intensity is None else intensity > 0
 
     @property
     def brightness(self) -> int | None:
         """Return the hood light's brightness from 0 to 255."""
-        if self._light_kind != "hood" or not self.is_connected():
+        if not self.is_connected():
             return None
         intensity = self._reported_number(_LIGHT_INTENSITY_ATTR)
         return None if intensity is None else value_to_brightness(_BRIGHTNESS_SCALE, intensity)
@@ -230,14 +166,14 @@ class ElectroluxLight(ElectroluxEntity, LightEntity):
     @property
     def color_temp_kelvin(self) -> int | None:
         """Return the hood light's temperature in Kelvin."""
-        if self._light_kind != "hood" or not self.is_connected():
+        if not self._supports_color_temperature or not self.is_connected():
             return None
         return _api_color_to_kelvin(self._reported_number(_LIGHT_COLOR_TEMPERATURE_ATTR))
 
     @property
     def color_mode(self) -> ColorMode:
         """Return the supported light color mode."""
-        return ColorMode.COLOR_TEMP if self._light_kind == "hood" else ColorMode.ONOFF
+        return ColorMode.COLOR_TEMP if self._supports_color_temperature else ColorMode.BRIGHTNESS
 
     @property
     def supported_color_modes(self) -> set[ColorMode]:
@@ -247,47 +183,33 @@ class ElectroluxLight(ElectroluxEntity, LightEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on the light and optionally set brightness/color temperature."""
         self._raise_if_offline()
-        if self._light_kind == "hood":
-            brightness = kwargs.get(ATTR_BRIGHTNESS)
-            if brightness == 0:
-                await self.async_turn_off()
-                return
-
-            if brightness is not None:
-                intensity = round(brightness_to_value(_BRIGHTNESS_SCALE, int(brightness)))
-                await self._async_set_numeric_light_value(_LIGHT_INTENSITY_ATTR, intensity)
-            elif not self.is_on:
-                await self._async_set_numeric_light_value(
-                    _LIGHT_INTENSITY_ATTR,
-                    _DEFAULT_HOOD_BRIGHTNESS,
-                )
-
-            if (color_temp := kwargs.get(ATTR_COLOR_TEMP_KELVIN)) is not None:
-                api_color = _kelvin_to_api_color(int(color_temp))
-                await self._async_set_numeric_light_value(
-                    _LIGHT_COLOR_TEMPERATURE_ATTR,
-                    api_color,
-                )
+        brightness = kwargs.get(ATTR_BRIGHTNESS)
+        if brightness == 0:
+            await self.async_turn_off()
             return
 
-        if self.is_on is not True:
-            await self._async_set_cavity_light(True)
+        if brightness is not None:
+            intensity = round(brightness_to_value(_BRIGHTNESS_SCALE, int(brightness)))
+            await self._async_set_numeric_light_value(_LIGHT_INTENSITY_ATTR, intensity)
+        elif not self.is_on:
+            await self._async_set_numeric_light_value(
+                _LIGHT_INTENSITY_ATTR,
+                _DEFAULT_HOOD_BRIGHTNESS,
+            )
+
+        if self._supports_color_temperature and (color_temp := kwargs.get(ATTR_COLOR_TEMP_KELVIN)) is not None:
+            api_color = _kelvin_to_api_color(int(color_temp))
+            await self._async_set_numeric_light_value(
+                _LIGHT_COLOR_TEMPERATURE_ATTR,
+                api_color,
+            )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn off the light."""
         self._raise_if_offline()
-        if self._light_kind == "hood":
-            intensity = self._reported_number(_LIGHT_INTENSITY_ATTR)
-            if intensity != 0:
-                await self._async_set_numeric_light_value(_LIGHT_INTENSITY_ATTR, 0)
-            return
-        if self.is_on is not False:
-            await self._async_set_cavity_light(False)
-
-    @property
-    def _cavity_light_path(self) -> str:
-        """Return the reported-state path for an oven cavity light."""
-        return f"{self.entity_source}/{_CAVITY_LIGHT_ATTR}" if self.entity_source else _CAVITY_LIGHT_ATTR
+        intensity = self._reported_number(_LIGHT_INTENSITY_ATTR)
+        if intensity != 0:
+            await self._async_set_numeric_light_value(_LIGHT_INTENSITY_ATTR, 0)
 
     def _reported_number(self, attr_name: str) -> float | None:
         """Return a reported numeric light property."""
@@ -298,10 +220,7 @@ class ElectroluxLight(ElectroluxEntity, LightEntity):
 
     def _require_capability(self, path: str) -> dict[str, Any]:
         """Return a live capability or raise a translated command error."""
-        expected_types = (
-            {"boolean", "string"} if path.rsplit("/", 1)[-1] == _CAVITY_LIGHT_ATTR else {"number", "int", "integer"}
-        )
-        capability = _writable_capability(self.get_appliance, path, expected_types)
+        capability = _writable_capability(self.get_appliance, path, {"number", "int", "integer"})
         if capability is None:
             raise HomeAssistantError(
                 f"Light capability '{path}' is unavailable for this appliance.",
@@ -333,13 +252,6 @@ class ElectroluxLight(ElectroluxEntity, LightEntity):
 
         await self._async_execute_light_command(attr_name, command_value, capability)
 
-    async def _async_set_cavity_light(self, value: bool) -> None:
-        """Set a regular or structured oven cavity light."""
-        path = self._cavity_light_path
-        capability = self._require_capability(path)
-        command_value = format_command_for_appliance(capability, _CAVITY_LIGHT_ATTR, value)
-        await self._async_execute_light_command(_CAVITY_LIGHT_ATTR, command_value, capability)
-
     async def _async_execute_light_command(
         self,
         attr_name: str,
@@ -347,11 +259,7 @@ class ElectroluxLight(ElectroluxEntity, LightEntity):
         capability: dict[str, Any],
     ) -> None:
         """Execute a light command and refresh every sibling that reads the value."""
-        command: dict[str, Any]
-        if self.entity_source:
-            command = {self.entity_source: {attr_name: command_value}}
-        else:
-            command = {attr_name: command_value}
+        command = {attr_name: command_value}
 
         await execute_command_with_error_handling(
             self.api,

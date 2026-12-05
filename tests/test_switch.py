@@ -534,6 +534,46 @@ class TestElectroluxSwitch:
             assert command["testAttr"] == "ON"
             assert len(command) == 1  # Only the attribute, no wrapper
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("entity_source", "expected"),
+        [
+            (None, {"cavityLight": True}),
+            ("upperOven", {"upperOven": {"cavityLight": True}}),
+        ],
+    )
+    async def test_cavity_light_switch_command_stays_legacy_shape(
+        self,
+        mock_coordinator,
+        mock_capability,
+        entity_source,
+        expected,
+    ):
+        """Oven cavity-light controls remain switches with their existing payload."""
+        entity = ElectroluxSwitch(
+            coordinator=mock_coordinator,
+            name="Cavity Light",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id="OVEN_PNC",
+            entity_type=SWITCH,
+            entity_name="cavity_light",
+            entity_attr="cavityLight",
+            entity_source=entity_source,
+            capability=mock_capability,
+            unit=None,
+            device_class=None,
+            entity_category=None,
+            icon="mdi:lightbulb",
+        )
+        entity.api = MagicMock()
+        entity.api.execute_appliance_command = AsyncMock()
+        entity.reported_state = {"connectivityState": "connected"}
+        entity.appliance_status = {"properties": {"reported": entity.reported_state}}
+
+        await entity.async_turn_on()
+
+        entity.api.execute_appliance_command.assert_awaited_once_with("OVEN_PNC", expected)
+
     def test_available_property_remote_control_disabled(self, switch_entity):
         """Test availability when remote control is disabled (but connected)."""
         switch_entity.is_connected = MagicMock(return_value=True)

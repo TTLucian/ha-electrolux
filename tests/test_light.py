@@ -14,9 +14,7 @@ from custom_components.electrolux_custom.light import (
     ElectroluxLight,
     _api_color_to_kelvin,
     _kelvin_to_api_color,
-    _structured_oven_light_sources,
     _supports_hood_light,
-    _supports_oven_light,
     async_setup_entry,
 )
 from custom_components.electrolux_custom.models import Appliance, Appliances
@@ -37,11 +35,6 @@ HOOD_CAPABILITIES = {
         "step": 1,
     },
 }
-BOOLEAN_CAVITY_CAPABILITY = {
-    "access": "readwrite",
-    "type": "boolean",
-    "values": {"OFF": {}, "ON": {}},
-}
 
 
 def _make_light(
@@ -49,7 +42,6 @@ def _make_light(
     capabilities: dict[str, Any],
     reported: dict[str, Any],
     *,
-    light_kind: str,
     entity_attr: str,
     entity_source: str | None,
     translation_key: str,
@@ -89,7 +81,6 @@ def _make_light(
         entity_category=None,
         icon="mdi:lightbulb",
         catalog_entry=None,
-        light_kind=light_kind,
         translation_key=translation_key,
     )
     entity.hass = coordinator.hass
@@ -121,58 +112,19 @@ def _make_hood_light(
             "lightColorTemperature": 17,
             "connectivityState": "connected",
         },
-        light_kind="hood",
         entity_attr="lightIntensity",
         entity_source=None,
         translation_key="hood_light",
     )
 
 
-def _make_oven_light(
-    *,
-    appliance_type: str = "OV",
-    source: str | None = None,
-    reported_value: bool = False,
-):
-    capabilities: dict[str, Any] = (
-        {"upperOven": {"cavityLight": BOOLEAN_CAVITY_CAPABILITY}}
-        if source
-        else {"cavityLight": BOOLEAN_CAVITY_CAPABILITY}
-    )
-    if source:
-        reported: dict[str, Any] = {
-            "upperOven": {"cavityLight": reported_value},
-            "connectivityState": "connected",
-        }
-    else:
-        reported = {"cavityLight": reported_value, "connectivityState": "connected"}
-    return _make_light(
-        appliance_type,
-        capabilities,
-        reported,
-        light_kind="cavity",
-        entity_attr="cavityLight",
-        entity_source=source,
-        translation_key=(
-            "upper_oven_cavity_light"
-            if source == "upperOven"
-            else "lower_oven_cavity_light"
-            if source == "lowerOven"
-            else "cavity_light"
-        ),
-    )
-
-
 class TestNativeLightSetup:
-    def test_hood_requires_both_writable_numeric_capabilities(self):
+    def test_hood_requires_writable_intensity(self):
         _, appliance, _ = _make_hood_light()
         assert _supports_hood_light(appliance)
 
-        appliance.data.capabilities = {"lightIntensity": HOOD_CAPABILITIES["lightIntensity"]}
-        appliance.data.get_capability.side_effect = {
-            "lightIntensity": HOOD_CAPABILITIES["lightIntensity"],
-            "lightColorTemperature": None,
-        }.get
+        appliance.data.capabilities = {}
+        appliance.data.get_capability.side_effect = {}.get
         assert not _supports_hood_light(appliance)
 
     @pytest.mark.parametrize(
@@ -189,16 +141,15 @@ class TestNativeLightSetup:
 
         assert not _supports_hood_light(appliance)
 
-    def test_regular_and_structured_oven_light_gating(self):
-        _, regular, _ = _make_oven_light()
-        _, structured, _ = _make_oven_light(appliance_type="SO", source="upperOven")
+    def test_brightness_only_hood_is_supported(self):
+        entity, appliance, _ = _make_hood_light(capabilities={"lightIntensity": HOOD_CAPABILITIES["lightIntensity"]})
 
-        assert _supports_oven_light(regular)
-        assert not _supports_oven_light(structured)
-        assert _structured_oven_light_sources(structured) == ["upperOven"]
+        assert _supports_hood_light(appliance)
+        assert entity.supported_color_modes == {ColorMode.BRIGHTNESS}
+        assert entity.color_temp_kelvin is None
 
     @pytest.mark.asyncio
-    async def test_setup_adds_each_supported_light_without_duplicates(self):
+    async def test_setup_adds_only_hood_and_excludes_pure_onoff_cavity_lights(self):
         coordinator = MagicMock()
         coordinator.hass = MagicMock()
         coordinator.config_entry = MagicMock()
@@ -216,6 +167,25 @@ class TestNativeLightSetup:
         hd.data = MagicMock(capabilities=HOOD_CAPABILITIES)
         hd.data.get_capability.side_effect = HOOD_CAPABILITIES.get
 
+        ov = Appliance(
+            coordinator=coordinator,
+            name="Oven",
+            pnc_id="OV_PNC",
+            brand="Electrolux",
+            model="OV",
+            appliance_type="OV",
+            state={"properties": {"reported": {"cavityLight": False, "connectivityState": "connected"}}},
+        )
+        ov_caps = {
+            "cavityLight": {
+                "access": "readwrite",
+                "type": "boolean",
+                "values": {"OFF": {}, "ON": {}},
+            }
+        }
+        ov.data = MagicMock(capabilities=ov_caps)
+        ov.data.get_capability.side_effect = ov_caps.get
+
         so = Appliance(
             coordinator=coordinator,
             name="Oven",
@@ -225,11 +195,19 @@ class TestNativeLightSetup:
             appliance_type="SO",
             state={"properties": {"reported": {"connectivityState": "connected"}}},
         )
-        so_caps = {"upperOven": {"cavityLight": BOOLEAN_CAVITY_CAPABILITY}}
+        so_caps = {
+            "upperOven": {
+                "cavityLight": {
+                    "access": "readwrite",
+                    "type": "boolean",
+                    "values": {"OFF": {}, "ON": {}},
+                }
+            }
+        }
         so.data = MagicMock(capabilities=so_caps)
         so.data.get_capability.side_effect = lambda path: None
 
-        coordinator.data = {"appliances": Appliances({"HD_PNC": hd, "SO_PNC": so})}
+        coordinator.data = {"appliances": Appliances({"HD_PNC": hd, "OV_PNC": ov, "SO_PNC": so})}
         add_entities = MagicMock()
 
         with patch(
@@ -239,11 +217,8 @@ class TestNativeLightSetup:
             await async_setup_entry(coordinator.hass, entry, add_entities)
 
         added = add_entities.call_args.args[0]
-        assert len(added) == 2
-        assert {entity.translation_key for entity in added} == {
-            "hood_light",
-            "upper_oven_cavity_light",
-        }
+        assert len(added) == 1
+        assert added[0].translation_key == "hood_light"
 
 
 class TestNativeLightState:
@@ -285,21 +260,8 @@ class TestNativeLightState:
         assert entity.brightness is None
         assert entity.color_temp_kelvin is None
 
-    @pytest.mark.parametrize(("value", "expected"), [(True, True), (False, False)])
-    def test_regular_oven_state(self, value, expected):
-        entity, _, _ = _make_oven_light(reported_value=value)
-
-        assert entity.is_on is expected
-        assert entity.color_mode == ColorMode.ONOFF
-        assert entity.supported_color_modes == {ColorMode.ONOFF}
-
-    def test_structured_oven_state_uses_nested_path(self):
-        entity, _, _ = _make_oven_light(appliance_type="SO", source="upperOven", reported_value=True)
-
-        assert entity.is_on is True
-
     def test_unique_id_does_not_collide_with_existing_capability_entity(self):
-        entity, _, _ = _make_oven_light()
+        entity, _, _ = _make_hood_light()
 
         assert entity.unique_id.endswith("-native-light")
 
@@ -407,50 +369,8 @@ class TestNativeLightCommands:
         assert execute.await_args.args[2] == {"lightIntensity": 0}
 
     @pytest.mark.asyncio
-    @pytest.mark.parametrize(
-        ("source", "appliance_type", "expected"),
-        [
-            (None, "OV", {"cavityLight": True}),
-            ("upperOven", "SO", {"upperOven": {"cavityLight": True}}),
-        ],
-    )
-    async def test_cavity_turn_on_uses_correct_legacy_inner_command(self, source, appliance_type, expected):
-        entity, appliance, coordinator = _make_oven_light(
-            appliance_type=appliance_type,
-            source=source,
-            reported_value=False,
-        )
-
-        with patch(
-            "custom_components.electrolux_custom.light.execute_command_with_error_handling",
-            new=AsyncMock(),
-        ) as execute:
-            await entity.async_turn_on()
-
-        assert execute.await_args is not None
-        assert execute.await_args.args[2] == expected
-        if source:
-            assert appliance.reported_state[source]["cavityLight"] is True
-        else:
-            assert appliance.reported_state["cavityLight"] is True
-        coordinator.async_set_updated_data.assert_called_once()
-
-    @pytest.mark.asyncio
-    async def test_cavity_turn_off_is_noop_when_already_off(self):
-        entity, _, coordinator = _make_oven_light(reported_value=False)
-
-        with patch(
-            "custom_components.electrolux_custom.light.execute_command_with_error_handling",
-            new=AsyncMock(),
-        ) as execute:
-            await entity.async_turn_off()
-
-        execute.assert_not_awaited()
-        coordinator.async_set_updated_data.assert_not_called()
-
-    @pytest.mark.asyncio
     async def test_writes_rejected_while_offline(self):
-        entity, _, _ = _make_oven_light()
+        entity, _, _ = _make_hood_light()
         entity.reported_state["connectivityState"] = "disconnected"
 
         with pytest.raises(HomeAssistantError, match="offline"):
@@ -458,19 +378,19 @@ class TestNativeLightCommands:
 
     @pytest.mark.asyncio
     async def test_writes_rejected_when_capability_is_disabled_now(self):
-        entity, _, _ = _make_oven_light()
-        entity.get_appliance.data.capabilities["cavityLight"]["disabled"] = True
+        entity, _, _ = _make_hood_light()
+        entity.get_appliance.data.capabilities["lightIntensity"]["disabled"] = True
 
         with pytest.raises(HomeAssistantError, match="unavailable"):
-            await entity.async_turn_on()
+            await entity.async_turn_on(**{ATTR_BRIGHTNESS: 128})
 
     @pytest.mark.asyncio
     async def test_writes_rejected_when_capability_becomes_read_only(self):
-        entity, _, _ = _make_oven_light()
-        entity.get_appliance.data.capabilities["cavityLight"]["access"] = "read"
+        entity, _, _ = _make_hood_light()
+        entity.get_appliance.data.capabilities["lightIntensity"]["access"] = "read"
 
         with pytest.raises(HomeAssistantError, match="unavailable"):
-            await entity.async_turn_on()
+            await entity.async_turn_off()
 
 
 def test_color_temperature_mapping_round_trips():
@@ -487,9 +407,6 @@ def test_translation_keys_exist_in_source_and_english():
     folder = Path(__file__).resolve().parent.parent / "custom_components" / "electrolux_custom"
     keys = {
         "hood_light",
-        "cavity_light",
-        "upper_oven_cavity_light",
-        "lower_oven_cavity_light",
     }
     for filename in ("strings.json", "translations/en.json"):
         data = json.loads((folder / filename).read_text(encoding="utf-8"))

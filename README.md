@@ -265,7 +265,6 @@ This integration works with Electrolux and Electrolux-owned brands (AEG, Frigida
 ### 🏷️ Device Types
 
 **🍳 Ovens**
-- Native cavity-light control
 - AEG AssistedCooking series
 - Real-time temperature monitoring
 - Program control and status
@@ -275,7 +274,6 @@ This integration works with Electrolux and Electrolux-owned brands (AEG, Frigida
 - Delayed start and timers
 
 **🍲 Structured Ovens (SO)** ✨ NEW v3.3.4
-- Native upper/lower cavity-light controls where advertised
 - AEG Structured Ovens
 - Electrolux Structured Ovens
 - **Full dedicated implementation with 40+ entities**

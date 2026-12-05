@@ -1229,11 +1229,6 @@ class TestExecuteApplianceCommand:
                 {"lightIntensity": 70},
                 {"lightIntensity": 70},
             ),
-            (
-                "SO_PNC",
-                {"upperOven": {"cavityLight": True}},
-                {"upperOven": {"cavityLight": True}},
-            ),
         ],
     )
     async def test_final_request_wraps_dam_command_once(
