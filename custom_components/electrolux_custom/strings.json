@@ -447,6 +447,11 @@
         "name": "Dehumidifier"
       }
     },
+    "light": {
+      "hood_light": {
+        "name": "Hood light"
+      }
+    },
     "number": {
       "starttime": {
         "name": "Delayed start"

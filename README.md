@@ -427,6 +427,7 @@ This integration works with Electrolux and Electrolux-owned brands (AEG, Frigida
 
 **💨 Range Hoods** (`HD`)
 - Fan level control
+- Native hood light with brightness and colour-temperature control
 - Light intensity, colour temperature and human-centric light
 - Charcoal and grease filter timers, enable flags and cleaning indications
 - Auto switch-off event, sound volume and target duration

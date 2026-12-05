@@ -50,6 +50,7 @@ def test_platforms_defined():
         "fan",
         "humidifier",
         "image",
+        "light",
         "vacuum",
     ]
     # Convert Platform enums to strings for comparison

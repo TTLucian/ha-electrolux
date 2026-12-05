@@ -185,6 +185,7 @@ class TestCoordinatorDiscovery:
         "fan",
         "humidifier",
         "image",
+        "light",
         "number",
         "select",
         "sensor",

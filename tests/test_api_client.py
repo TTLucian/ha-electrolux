@@ -1224,6 +1224,11 @@ class TestExecuteApplianceCommand:
                 {"mode": "DRY"},
                 {"mode": "DRY"},
             ),
+            (
+                "HD_PNC",
+                {"lightIntensity": 70},
+                {"lightIntensity": 70},
+            ),
         ],
     )
     async def test_final_request_wraps_dam_command_once(
