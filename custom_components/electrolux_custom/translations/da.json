@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Ugyldige API-legitimationsoplysninger. Tjek venligst din API-nøgle, adgangstoken og opdateringstoken fra Electrolux Developer Portal."
+            "invalid_auth": "Ugyldige API-legitimationsoplysninger. Tjek venligst din API-nøgle, adgangstoken og opdateringstoken fra Electrolux Developer Portal.",
+            "account_mismatch": "Disse legitimationsoplysninger tilhører en anden Electrolux-konto end den, der er knyttet til denne konfiguration.",
+            "already_configured_account": "Denne Electrolux-konto er allerede konfigureret."
         },
         "abort": {
             "single_instance_allowed": "Kun en enkelt Electrolux-konfiguration er tilladt.",
             "already_configured": "Denne enhed er allerede konfigureret.",
-            "already_configured_account": "Denne API-nøgle er allerede konfigureret.",
+            "already_configured_account": "Denne Electrolux-konto er allerede konfigureret.",
             "entry_not_found": "Konfigurationsindgangen kunne ikke findes.",
             "reconfigure_successful": "Genkonfigurationen lykkedes."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Ugyldige API-legitimationsoplysninger. Tjek venligst din API-nøgle, adgangstoken og opdateringstoken."
+            "invalid_auth": "Ugyldige API-legitimationsoplysninger. Tjek venligst din API-nøgle, adgangstoken og opdateringstoken.",
+            "account_mismatch": "Disse legitimationsoplysninger tilhører en anden Electrolux-konto end den, der er knyttet til denne konfiguration.",
+            "already_configured_account": "Denne Electrolux-konto er allerede konfigureret."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Ugyldige API-legitimationsoplysninger. Tjek venligst din API-nøgle, adgangstoken og opdateringstoken.",
                     "invalid_format": "Ugyldigt legitimationsformat. Sørg for, at alle felter er udfyldt korrekt.",
-                    "entry_not_found": "Konfigurationsindgang blev ikke fundet."
+                    "entry_not_found": "Konfigurationsindgang blev ikke fundet.",
+                    "account_mismatch": "Disse legitimationsoplysninger tilhører en anden Electrolux-konto end den, der er knyttet til denne konfiguration.",
+                    "already_configured_account": "Denne Electrolux-konto er allerede konfigureret."
                 },
                 "abort": {
                     "entry_not_found": "Konfigurationsindgangen kunne ikke findes."

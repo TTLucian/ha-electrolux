@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Nevažeće API vjerodajnice. Provjerite svoj API ključ, pristupni token i token za osvježavanje na Electroluxovom portalu za razvojne programere."
+            "invalid_auth": "Nevažeće API vjerodajnice. Provjerite svoj API ključ, pristupni token i token za osvježavanje na Electroluxovom portalu za razvojne programere.",
+            "account_mismatch": "Ovi podaci za prijavu pripadaju drugom Electrolux računu od onoga povezanog s ovim konfiguracijskim unosom.",
+            "already_configured_account": "Ovaj Electrolux račun već je konfiguriran."
         },
         "abort": {
             "single_instance_allowed": "Dopuštena je samo jedna Electrolux konfiguracija.",
             "already_configured": "Ovaj uređaj je već konfiguriran.",
-            "already_configured_account": "Ovaj API ključ je već konfiguriran.",
+            "already_configured_account": "Ovaj Electrolux račun već je konfiguriran.",
             "entry_not_found": "Unos konfiguracije nije pronađen.",
             "reconfigure_successful": "Ponovna konfiguracija je bila uspješna."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Nevažeće API vjerodajnice. Provjerite svoj API ključ, pristupni token i token za osvježavanje."
+            "invalid_auth": "Nevažeće API vjerodajnice. Provjerite svoj API ključ, pristupni token i token za osvježavanje.",
+            "account_mismatch": "Ovi podaci za prijavu pripadaju drugom Electrolux računu od onoga povezanog s ovim konfiguracijskim unosom.",
+            "already_configured_account": "Ovaj Electrolux račun već je konfiguriran."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Nevažeće API vjerodajnice. Provjerite svoj API ključ, pristupni token i token za osvježavanje.",
                     "invalid_format": "Nevažeći format vjerodajnice. Provjerite jesu li sva polja ispravno popunjena.",
-                    "entry_not_found": "Unos konfiguracije nije pronađen."
+                    "entry_not_found": "Unos konfiguracije nije pronađen.",
+                    "account_mismatch": "Ovi podaci za prijavu pripadaju drugom Electrolux računu od onoga povezanog s ovim konfiguracijskim unosom.",
+                    "already_configured_account": "Ovaj Electrolux račun već je konfiguriran."
                 },
                 "abort": {
                     "entry_not_found": "Unos konfiguracije nije pronađen."

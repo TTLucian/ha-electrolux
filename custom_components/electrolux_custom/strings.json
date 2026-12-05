@@ -30,12 +30,14 @@
       }
     },
     "error": {
-      "invalid_auth": "Invalid API credentials. Please check your API Key, Access Token, and Refresh Token from the Electrolux Developer Portal."
+      "invalid_auth": "Invalid API credentials. Please check your API Key, Access Token, and Refresh Token from the Electrolux Developer Portal.",
+      "account_mismatch": "These credentials belong to a different Electrolux account than this configuration entry.",
+      "already_configured_account": "This Electrolux account is already configured."
     },
     "abort": {
       "single_instance_allowed": "Only a single Electrolux configuration is allowed.",
       "already_configured": "This device is already configured.",
-      "already_configured_account": "This API Key is already configured.",
+      "already_configured_account": "This Electrolux account is already configured.",
       "entry_not_found": "The configuration entry could not be found.",
       "reconfigure_successful": "Re-configuration was successful."
     }
@@ -53,7 +55,9 @@
       }
     },
     "error": {
-      "invalid_auth": "Invalid API credentials. Please check your API Key, Access Token, and Refresh Token."
+      "invalid_auth": "Invalid API credentials. Please check your API Key, Access Token, and Refresh Token.",
+      "account_mismatch": "These credentials belong to a different Electrolux account than this configuration entry.",
+      "already_configured_account": "This Electrolux account is already configured."
     }
   },
   "issues": {
@@ -73,6 +77,8 @@
         },
         "error": {
           "invalid_auth": "Invalid API credentials. Please check your API Key, Access Token, and Refresh Token.",
+          "account_mismatch": "These credentials belong to a different Electrolux account than this configuration entry.",
+          "already_configured_account": "This Electrolux account is already configured.",
           "invalid_format": "Invalid credential format. Please ensure all fields are filled correctly.",
           "entry_not_found": "Configuration entry not found."
         },

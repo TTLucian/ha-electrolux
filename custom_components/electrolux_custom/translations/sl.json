@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Neveljavne poverilnice za API. Preverite svoj ključ API, žeton za dostop in žeton za osvežitev na portalu za razvijalce Electrolux."
+            "invalid_auth": "Neveljavne poverilnice za API. Preverite svoj ključ API, žeton za dostop in žeton za osvežitev na portalu za razvijalce Electrolux.",
+            "account_mismatch": "Ti poverilni podatki pripadajo drugemu računu Electrolux kot računu, povezanemu s tem konfiguracijskim vnosom.",
+            "already_configured_account": "Ta račun Electrolux je že konfiguriran."
         },
         "abort": {
             "single_instance_allowed": "Dovoljena je samo ena konfiguracija Electrolux.",
             "already_configured": "Ta naprava je že konfigurirana.",
-            "already_configured_account": "Ta ključ API je že konfiguriran.",
+            "already_configured_account": "Ta račun Electrolux je že konfiguriran.",
             "entry_not_found": "Konfiguracijskega vnosa ni bilo mogoče najti.",
             "reconfigure_successful": "Ponovna konfiguracija je bila uspešna."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Neveljavne poverilnice za API. Preverite svoj ključ API, žeton za dostop in žeton za osvežitev."
+            "invalid_auth": "Neveljavne poverilnice za API. Preverite svoj ključ API, žeton za dostop in žeton za osvežitev.",
+            "account_mismatch": "Ti poverilni podatki pripadajo drugemu računu Electrolux kot računu, povezanemu s tem konfiguracijskim vnosom.",
+            "already_configured_account": "Ta račun Electrolux je že konfiguriran."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Neveljavne poverilnice za API. Preverite svoj ključ API, žeton za dostop in žeton za osvežitev.",
                     "invalid_format": "Neveljavna oblika poverilnice. Prepričajte se, da so vsa polja pravilno izpolnjena.",
-                    "entry_not_found": "Konfiguracijski vnos ni bil najden."
+                    "entry_not_found": "Konfiguracijski vnos ni bil najden.",
+                    "account_mismatch": "Ti poverilni podatki pripadajo drugemu računu Electrolux kot računu, povezanemu s tem konfiguracijskim vnosom.",
+                    "already_configured_account": "Ta račun Electrolux je že konfiguriran."
                 },
                 "abort": {
                     "entry_not_found": "Konfiguracijskega vnosa ni bilo mogoče najti."

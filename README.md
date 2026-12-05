@@ -199,6 +199,13 @@ The internal domain uses an underscore because Home Assistant domains may contai
    - Refresh Token
 5. The integration will automatically discover and add your appliances
 
+New configuration entries are tied to the Electrolux account identified by
+their validated access token. The same account cannot be added twice, and
+reauth, reconfiguration, options, or repair credentials are rejected when the
+available identities prove that the account changed. Existing opaque entries
+keep the legacy fallback until both old and replacement tokens expose a
+matching stable account identity; only then is the entry migrated.
+
 ## ⚠️ Important: Entity Management
 
 **The integration creates ALL entities reported by the Electrolux API, even if they are not useful or not implemented in your appliance's firmware.**

@@ -34,7 +34,7 @@ class TestRedactConstants:
         assert CONF_REFRESH_TOKEN in REDACT_CONFIG
 
     def test_redact_keys_contains_pii(self):
-        for key in ("email", "userId", "macAddress", "ipAddress", "serialNumber"):
+        for key in ("email", "userId", "macAddress", "ipAddress", "serialNumber", "unique_id"):
             assert key in REDACT_KEYS
 
     def test_redact_all_is_union(self):
@@ -299,6 +299,7 @@ class TestAsyncGetConfigEntryDiagnostics:
         assert result["config_entry"]["entry_id"] == "e2"
         # api_key must be redacted
         assert result["config_entry"]["data"].get("api_key") == "**REDACTED**"
+        assert result["config_entry"]["unique_id"] == "**REDACTED**"
 
     @pytest.mark.asyncio
     async def test_includes_device_info_list(self):
@@ -354,6 +355,7 @@ class TestAsyncGetDeviceDiagnostics:
 
         assert "config_entry" in result
         assert result["config_entry"]["entry_id"] == "e4"
+        assert result["config_entry"]["unique_id"] == "**REDACTED**"
         # device_info is a dict, not a list
         assert isinstance(result["device_info"], dict)
 
@@ -391,6 +393,7 @@ class TestAsyncGetDeviceDiagnostics:
         assert cfg_data["api_key"] == "**REDACTED**"
         assert cfg_data["access_token"] == "**REDACTED**"
         assert cfg_data["refresh_token"] == "**REDACTED**"
+        assert result["config_entry"]["unique_id"] == "**REDACTED**"
 
 
 # ---------------------------------------------------------------------------

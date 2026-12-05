@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Neplatné přihlašovací údaje rozhraní API. Zkontrolujte prosím svůj API klíč, přístupový token a obnovovací token na portálu Electrolux Developer Portal."
+            "invalid_auth": "Neplatné přihlašovací údaje rozhraní API. Zkontrolujte prosím svůj API klíč, přístupový token a obnovovací token na portálu Electrolux Developer Portal.",
+            "account_mismatch": "Tyto přihlašovací údaje patří k jinému účtu Electrolux než účet přiřazený této konfigurační položce.",
+            "already_configured_account": "Tento účet Electrolux je již nakonfigurován."
         },
         "abort": {
             "single_instance_allowed": "Je povolena pouze jedna konfigurace Electrolux.",
             "already_configured": "Toto zařízení je již nakonfigurováno.",
-            "already_configured_account": "Tento klíč API je již nakonfigurován.",
+            "already_configured_account": "Tento účet Electrolux je již nakonfigurován.",
             "entry_not_found": "Záznam konfigurace nebyl nalezen.",
             "reconfigure_successful": "Opětovná konfigurace byla úspěšná."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Neplatné přihlašovací údaje rozhraní API. Zkontrolujte svůj API klíč, přístupový token a obnovovací token."
+            "invalid_auth": "Neplatné přihlašovací údaje rozhraní API. Zkontrolujte svůj API klíč, přístupový token a obnovovací token.",
+            "account_mismatch": "Tyto přihlašovací údaje patří k jinému účtu Electrolux než účet přiřazený této konfigurační položce.",
+            "already_configured_account": "Tento účet Electrolux je již nakonfigurován."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Neplatné přihlašovací údaje rozhraní API. Zkontrolujte svůj API klíč, přístupový token a obnovovací token.",
                     "invalid_format": "Neplatný formát pověření. Ujistěte se, že jsou všechna pole správně vyplněna.",
-                    "entry_not_found": "Záznam konfigurace nebyl nalezen."
+                    "entry_not_found": "Záznam konfigurace nebyl nalezen.",
+                    "account_mismatch": "Tyto přihlašovací údaje patří k jinému účtu Electrolux než účet přiřazený této konfigurační položce.",
+                    "already_configured_account": "Tento účet Electrolux je již nakonfigurován."
                 },
                 "abort": {
                     "entry_not_found": "Záznam konfigurace nebyl nalezen."

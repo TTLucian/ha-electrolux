@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Ongeldige API-inloggegevens. Controleer uw API-sleutel, toegangstoken en vernieuwingstoken op de Electrolux Developer Portal."
+            "invalid_auth": "Ongeldige API-inloggegevens. Controleer uw API-sleutel, toegangstoken en vernieuwingstoken op de Electrolux Developer Portal.",
+            "account_mismatch": "Deze inloggegevens horen bij een ander Electrolux-account dan het account dat aan deze configuratie is gekoppeld.",
+            "already_configured_account": "Dit Electrolux-account is al geconfigureerd."
         },
         "abort": {
             "single_instance_allowed": "Er is slechts één Electrolux-configuratie toegestaan.",
             "already_configured": "Dit apparaat is al geconfigureerd.",
-            "already_configured_account": "Deze API-sleutel is al geconfigureerd.",
+            "already_configured_account": "Dit Electrolux-account is al geconfigureerd.",
             "entry_not_found": "Het configuratie-item kan niet worden gevonden.",
             "reconfigure_successful": "De herconfiguratie was succesvol."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Ongeldige API-inloggegevens. Controleer uw API-sleutel, toegangstoken en vernieuwingstoken."
+            "invalid_auth": "Ongeldige API-inloggegevens. Controleer uw API-sleutel, toegangstoken en vernieuwingstoken.",
+            "account_mismatch": "Deze inloggegevens horen bij een ander Electrolux-account dan het account dat aan deze configuratie is gekoppeld.",
+            "already_configured_account": "Dit Electrolux-account is al geconfigureerd."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Ongeldige API-inloggegevens. Controleer uw API-sleutel, toegangstoken en vernieuwingstoken.",
                     "invalid_format": "Ongeldig identificatieformaat. Zorg ervoor dat alle velden correct zijn ingevuld.",
-                    "entry_not_found": "Configuratie-item niet gevonden."
+                    "entry_not_found": "Configuratie-item niet gevonden.",
+                    "account_mismatch": "Deze inloggegevens horen bij een ander Electrolux-account dan het account dat aan deze configuratie is gekoppeld.",
+                    "already_configured_account": "Dit Electrolux-account is al geconfigureerd."
                 },
                 "abort": {
                     "entry_not_found": "Het configuratie-item kan niet worden gevonden."

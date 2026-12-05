@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Virheelliset API-tunnistetiedot. Tarkista API-avain, käyttöoikeus ja päivitystunnus Electroluxin kehittäjäportaalista."
+            "invalid_auth": "Virheelliset API-tunnistetiedot. Tarkista API-avain, käyttöoikeus ja päivitystunnus Electroluxin kehittäjäportaalista.",
+            "account_mismatch": "Nämä tunnistetiedot kuuluvat eri Electrolux-tilille kuin tähän määrityskohteeseen liitetylle tilille.",
+            "already_configured_account": "Tämä Electrolux-tili on jo määritetty."
         },
         "abort": {
             "single_instance_allowed": "Vain yksi Electrolux-kokoonpano on sallittu.",
             "already_configured": "Tämä laite on jo määritetty.",
-            "already_configured_account": "Tämä API-avain on jo määritetty.",
+            "already_configured_account": "Tämä Electrolux-tili on jo määritetty.",
             "entry_not_found": "Määritystietoa ei löytynyt.",
             "reconfigure_successful": "Uudelleenmääritys onnistui."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Virheelliset API-tunnistetiedot. Tarkista API-avain, käyttöoikeus ja päivitystunnus."
+            "invalid_auth": "Virheelliset API-tunnistetiedot. Tarkista API-avain, käyttöoikeus ja päivitystunnus.",
+            "account_mismatch": "Nämä tunnistetiedot kuuluvat eri Electrolux-tilille kuin tähän määrityskohteeseen liitetylle tilille.",
+            "already_configured_account": "Tämä Electrolux-tili on jo määritetty."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Virheelliset API-tunnistetiedot. Tarkista API-avain, käyttöoikeus ja päivitystunnus.",
                     "invalid_format": "Virheellinen tunnistemuoto. Varmista, että kaikki kentät on täytetty oikein.",
-                    "entry_not_found": "Asetusmerkintää ei löydy."
+                    "entry_not_found": "Asetusmerkintää ei löydy.",
+                    "account_mismatch": "Nämä tunnistetiedot kuuluvat eri Electrolux-tilille kuin tähän määrityskohteeseen liitetylle tilille.",
+                    "already_configured_account": "Tämä Electrolux-tili on jo määritetty."
                 },
                 "abort": {
                     "entry_not_found": "Määritystietoa ei löytynyt."

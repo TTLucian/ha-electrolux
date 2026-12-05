@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Geçersiz API kimlik bilgileri. Lütfen Electrolux Geliştirici Portalından API Anahtarınızı, Erişim Simgenizi ve Yenileme Simgenizi kontrol edin."
+            "invalid_auth": "Geçersiz API kimlik bilgileri. Lütfen Electrolux Geliştirici Portalından API Anahtarınızı, Erişim Simgenizi ve Yenileme Simgenizi kontrol edin.",
+            "account_mismatch": "Bu kimlik bilgileri, bu yapılandırma girdisine bağlı hesaptan farklı bir Electrolux hesabına aittir.",
+            "already_configured_account": "Bu Electrolux hesabı zaten yapılandırılmış."
         },
         "abort": {
             "single_instance_allowed": "Yalnızca tek bir Electrolux konfigürasyonuna izin verilir.",
             "already_configured": "Bu cihaz zaten yapılandırılmış.",
-            "already_configured_account": "Bu API Anahtarı zaten yapılandırılmış.",
+            "already_configured_account": "Bu Electrolux hesabı zaten yapılandırılmış.",
             "entry_not_found": "Yapılandırma girişi bulunamadı.",
             "reconfigure_successful": "Yeniden yapılandırma başarılı oldu."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Geçersiz API kimlik bilgileri. Lütfen API Anahtarınızı, Erişim Simgenizi ve Yenileme Simgenizi kontrol edin."
+            "invalid_auth": "Geçersiz API kimlik bilgileri. Lütfen API Anahtarınızı, Erişim Simgenizi ve Yenileme Simgenizi kontrol edin.",
+            "account_mismatch": "Bu kimlik bilgileri, bu yapılandırma girdisine bağlı hesaptan farklı bir Electrolux hesabına aittir.",
+            "already_configured_account": "Bu Electrolux hesabı zaten yapılandırılmış."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Geçersiz API kimlik bilgileri. Lütfen API Anahtarınızı, Erişim Simgenizi ve Yenileme Simgenizi kontrol edin.",
                     "invalid_format": "Geçersiz kimlik bilgisi biçimi. Lütfen tüm alanların doğru şekilde doldurulduğundan emin olun.",
-                    "entry_not_found": "Yapılandırma girişi bulunamadı."
+                    "entry_not_found": "Yapılandırma girişi bulunamadı.",
+                    "account_mismatch": "Bu kimlik bilgileri, bu yapılandırma girdisine bağlı hesaptan farklı bir Electrolux hesabına aittir.",
+                    "already_configured_account": "Bu Electrolux hesabı zaten yapılandırılmış."
                 },
                 "abort": {
                     "entry_not_found": "Yapılandırma girişi bulunamadı."
