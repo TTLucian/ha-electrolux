@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Kehtetud API mandaadid. Kontrollige oma API võtit, juurdepääsuluba ja värskendusluba Electroluxi arendajaportaalist."
+            "invalid_auth": "Kehtetud API mandaadid. Kontrollige oma API võtit, juurdepääsuluba ja värskendusluba Electroluxi arendajaportaalist.",
+            "account_mismatch": "Need sisselogimisandmed kuuluvad teisele Electroluxi kontole kui sellele konfiguratsioonikirjele määratud kontole.",
+            "already_configured_account": "See Electroluxi konto on juba seadistatud."
         },
         "abort": {
             "single_instance_allowed": "Lubatud on ainult üks Electroluxi konfiguratsioon.",
             "already_configured": "See seade on juba konfigureeritud.",
-            "already_configured_account": "See API võti on juba konfigureeritud.",
+            "already_configured_account": "See Electroluxi konto on juba seadistatud.",
             "entry_not_found": "Konfiguratsioonikirjet ei leitud.",
             "reconfigure_successful": "Ümberseadistamine õnnestus."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Kehtetud API mandaadid. Kontrollige oma API võtit, juurdepääsuluba ja värskendusluba."
+            "invalid_auth": "Kehtetud API mandaadid. Kontrollige oma API võtit, juurdepääsuluba ja värskendusluba.",
+            "account_mismatch": "Need sisselogimisandmed kuuluvad teisele Electroluxi kontole kui sellele konfiguratsioonikirjele määratud kontole.",
+            "already_configured_account": "See Electroluxi konto on juba seadistatud."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Kehtetud API mandaadid. Kontrollige oma API võtit, juurdepääsuluba ja värskendusluba.",
                     "invalid_format": "Kehtetu mandaadi vorming. Veenduge, et kõik väljad oleksid õigesti täidetud.",
-                    "entry_not_found": "Konfiguratsioonikirjet ei leitud."
+                    "entry_not_found": "Konfiguratsioonikirjet ei leitud.",
+                    "account_mismatch": "Need sisselogimisandmed kuuluvad teisele Electroluxi kontole kui sellele konfiguratsioonikirjele määratud kontole.",
+                    "already_configured_account": "See Electroluxi konto on juba seadistatud."
                 },
                 "abort": {
                     "entry_not_found": "Konfiguratsioonikirjet ei leitud."

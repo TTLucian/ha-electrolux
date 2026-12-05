@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Nederīgi API akreditācijas dati. Lūdzu, pārbaudiet savu API atslēgu, piekļuves pilnvaru un atsvaidzināšanas pilnvaru Electrolux izstrādātāju portālā."
+            "invalid_auth": "Nederīgi API akreditācijas dati. Lūdzu, pārbaudiet savu API atslēgu, piekļuves pilnvaru un atsvaidzināšanas pilnvaru Electrolux izstrādātāju portālā.",
+            "account_mismatch": "Šie autentifikācijas dati pieder citam Electrolux kontam, nevis kontam, kas saistīts ar šo konfigurācijas ierakstu.",
+            "already_configured_account": "Šis Electrolux konts jau ir konfigurēts."
         },
         "abort": {
             "single_instance_allowed": "Ir atļauta tikai viena Electrolux konfigurācija.",
             "already_configured": "Šī ierīce jau ir konfigurēta.",
-            "already_configured_account": "Šī API atslēga jau ir konfigurēta.",
+            "already_configured_account": "Šis Electrolux konts jau ir konfigurēts.",
             "entry_not_found": "Konfigurācijas ierakstu nevarēja atrast.",
             "reconfigure_successful": "Atkārtota konfigurācija bija veiksmīga."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Nederīgi API akreditācijas dati. Lūdzu, pārbaudiet savu API atslēgu, piekļuves pilnvaru un atsvaidzināšanas pilnvaru."
+            "invalid_auth": "Nederīgi API akreditācijas dati. Lūdzu, pārbaudiet savu API atslēgu, piekļuves pilnvaru un atsvaidzināšanas pilnvaru.",
+            "account_mismatch": "Šie autentifikācijas dati pieder citam Electrolux kontam, nevis kontam, kas saistīts ar šo konfigurācijas ierakstu.",
+            "already_configured_account": "Šis Electrolux konts jau ir konfigurēts."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Nederīgi API akreditācijas dati. Lūdzu, pārbaudiet savu API atslēgu, piekļuves pilnvaru un atsvaidzināšanas pilnvaru.",
                     "invalid_format": "Nederīgs akreditācijas datu formāts. Lūdzu, pārliecinieties, ka visi lauki ir pareizi aizpildīti.",
-                    "entry_not_found": "Konfigurācijas ieraksts nav atrasts."
+                    "entry_not_found": "Konfigurācijas ieraksts nav atrasts.",
+                    "account_mismatch": "Šie autentifikācijas dati pieder citam Electrolux kontam, nevis kontam, kas saistīts ar šo konfigurācijas ierakstu.",
+                    "already_configured_account": "Šis Electrolux konts jau ir konfigurēts."
                 },
                 "abort": {
                     "entry_not_found": "Konfigurācijas ierakstu nevarēja atrast."

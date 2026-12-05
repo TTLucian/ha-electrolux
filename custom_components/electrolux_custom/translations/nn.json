@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Ugyldig API-legitimasjon. Kontroller API-nøkkelen, tilgangstokenen og oppdateringstokenen fra Electrolux-utviklerportalen."
+            "invalid_auth": "Ugyldig API-legitimasjon. Kontroller API-nøkkelen, tilgangstokenen og oppdateringstokenen fra Electrolux-utviklerportalen.",
+            "account_mismatch": "Desse påloggingsopplysningane høyrer til ein annan Electrolux-konto enn kontoen som er kopla til denne konfigurasjonsoppføringa.",
+            "already_configured_account": "Denne Electrolux-kontoen er allereie konfigurert."
         },
         "abort": {
             "single_instance_allowed": "Kun én Electrolux-konfigurasjon er tillatt.",
             "already_configured": "Denne eininga er allereie sett opp.",
-            "already_configured_account": "Denne API-nøkkelen er allerede konfigurert.",
+            "already_configured_account": "Denne Electrolux-kontoen er allereie konfigurert.",
             "entry_not_found": "Konfigurasjonsposten vart ikkje funnen.",
             "reconfigure_successful": "Re-konfigurasjonen var vellykket."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Ugyldig API-legitimasjon. Kontroller API-nøkkelen, tilgangstoken og oppdateringstoken."
+            "invalid_auth": "Ugyldig API-legitimasjon. Kontroller API-nøkkelen, tilgangstoken og oppdateringstoken.",
+            "account_mismatch": "Desse påloggingsopplysningane høyrer til ein annan Electrolux-konto enn kontoen som er kopla til denne konfigurasjonsoppføringa.",
+            "already_configured_account": "Denne Electrolux-kontoen er allereie konfigurert."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Ugyldig API-legitimasjon. Kontroller API-nøkkelen, tilgangstoken og oppdateringstoken.",
                     "invalid_format": "Ugyldig legitimasjonsformat. Kontroller at alle felt er fylt ut riktig.",
-                    "entry_not_found": "Konfigurasjonsoppføring ikkje funnen."
+                    "entry_not_found": "Konfigurasjonsoppføring ikkje funnen.",
+                    "account_mismatch": "Desse påloggingsopplysningane høyrer til ein annan Electrolux-konto enn kontoen som er kopla til denne konfigurasjonsoppføringa.",
+                    "already_configured_account": "Denne Electrolux-kontoen er allereie konfigurert."
                 },
                 "abort": {
                     "entry_not_found": "Konfigurasjonsposten vart ikkje funnen."

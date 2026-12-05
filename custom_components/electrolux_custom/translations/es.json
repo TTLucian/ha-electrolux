@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Credenciales de API no válidas. Verifique su clave API, token de acceso y token de actualización en el portal para desarrolladores de Electrolux."
+            "invalid_auth": "Credenciales de API no válidas. Verifique su clave API, token de acceso y token de actualización en el portal para desarrolladores de Electrolux.",
+            "account_mismatch": "Estas credenciales pertenecen a una cuenta de Electrolux distinta de la asociada a esta entrada de configuración.",
+            "already_configured_account": "Esta cuenta de Electrolux ya está configurada."
         },
         "abort": {
             "single_instance_allowed": "Sólo se permite una única configuración de Electrolux.",
             "already_configured": "Este dispositivo ya está configurado.",
-            "already_configured_account": "Esta clave API ya está configurada.",
+            "already_configured_account": "Esta cuenta de Electrolux ya está configurada.",
             "entry_not_found": "No se pudo encontrar la entrada de configuración.",
             "reconfigure_successful": "La reconfiguración fue exitosa."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Credenciales de API no válidas. Verifique su clave API, token de acceso y token de actualización."
+            "invalid_auth": "Credenciales de API no válidas. Verifique su clave API, token de acceso y token de actualización.",
+            "account_mismatch": "Estas credenciales pertenecen a una cuenta de Electrolux distinta de la asociada a esta entrada de configuración.",
+            "already_configured_account": "Esta cuenta de Electrolux ya está configurada."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Credenciales de API no válidas. Verifique su clave API, token de acceso y token de actualización.",
                     "invalid_format": "Formato de credencial no válido. Asegúrese de que todos los campos estén completados correctamente.",
-                    "entry_not_found": "Entrada de configuración no encontrada."
+                    "entry_not_found": "Entrada de configuración no encontrada.",
+                    "account_mismatch": "Estas credenciales pertenecen a una cuenta de Electrolux distinta de la asociada a esta entrada de configuración.",
+                    "already_configured_account": "Esta cuenta de Electrolux ya está configurada."
                 },
                 "abort": {
                     "entry_not_found": "No se pudo encontrar la entrada de configuración."

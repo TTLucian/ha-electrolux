@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Credenziali API non valide. Controlla la chiave API, il token di accesso e il token di aggiornamento dal portale per sviluppatori Electrolux."
+            "invalid_auth": "Credenziali API non valide. Controlla la chiave API, il token di accesso e il token di aggiornamento dal portale per sviluppatori Electrolux.",
+            "account_mismatch": "Queste credenziali appartengono a un account Electrolux diverso da quello associato a questa voce di configurazione.",
+            "already_configured_account": "Questo account Electrolux è già configurato."
         },
         "abort": {
             "single_instance_allowed": "È consentita una sola configurazione Electrolux.",
             "already_configured": "Questo dispositivo è già configurato.",
-            "already_configured_account": "Questa chiave API è già configurata.",
+            "already_configured_account": "Questo account Electrolux è già configurato.",
             "entry_not_found": "Impossibile trovare la voce di configurazione.",
             "reconfigure_successful": "Riconfigurazione completata."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Credenziali API non valide. Controlla la chiave API, il token di accesso e il token di aggiornamento."
+            "invalid_auth": "Credenziali API non valide. Controlla la chiave API, il token di accesso e il token di aggiornamento.",
+            "account_mismatch": "Queste credenziali appartengono a un account Electrolux diverso da quello associato a questa voce di configurazione.",
+            "already_configured_account": "Questo account Electrolux è già configurato."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Credenziali API non valide. Controlla la chiave API, il token di accesso e il token di aggiornamento.",
                     "invalid_format": "Formato delle credenziali non valido. Assicurati che tutti i campi siano compilati correttamente.",
-                    "entry_not_found": "Voce di configurazione non trovata."
+                    "entry_not_found": "Voce di configurazione non trovata.",
+                    "account_mismatch": "Queste credenziali appartengono a un account Electrolux diverso da quello associato a questa voce di configurazione.",
+                    "already_configured_account": "Questo account Electrolux è già configurato."
                 },
                 "abort": {
                     "entry_not_found": "Impossibile trovare la voce di configurazione."

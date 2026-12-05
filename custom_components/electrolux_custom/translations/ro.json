@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Acreditări API nevalide. Vă rugăm să verificați cheia API, token-ul de acces și token-ul de reîmprospătare de pe portalul pentru dezvoltatori Electrolux."
+            "invalid_auth": "Acreditări API nevalide. Vă rugăm să verificați cheia API, token-ul de acces și token-ul de reîmprospătare de pe portalul pentru dezvoltatori Electrolux.",
+            "account_mismatch": "Aceste date de autentificare aparțin unui alt cont Electrolux decât celui asociat acestei intrări de configurare.",
+            "already_configured_account": "Acest cont Electrolux este deja configurat."
         },
         "abort": {
             "single_instance_allowed": "Este permisă doar o singură configurație Electrolux.",
             "already_configured": "Acest dispozitiv este deja configurat.",
-            "already_configured_account": "Această cheie API este deja configurată.",
+            "already_configured_account": "Acest cont Electrolux este deja configurat.",
             "entry_not_found": "Intrarea de configurare nu a putut fi găsită.",
             "reconfigure_successful": "Reconfigurarea a avut succes."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Acreditări API nevalide. Vă rugăm să verificați cheia API, token-ul de acces și token-ul de reîmprospătare."
+            "invalid_auth": "Acreditări API nevalide. Vă rugăm să verificați cheia API, token-ul de acces și token-ul de reîmprospătare.",
+            "account_mismatch": "Aceste date de autentificare aparțin unui alt cont Electrolux decât celui asociat acestei intrări de configurare.",
+            "already_configured_account": "Acest cont Electrolux este deja configurat."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Acreditări API nevalide. Vă rugăm să verificați cheia API, token-ul de acces și token-ul de reîmprospătare.",
                     "invalid_format": "Format de autentificare nevalid. Vă rugăm să vă asigurați că toate câmpurile sunt completate corect.",
-                    "entry_not_found": "Intrarea de configurare nu a fost găsită."
+                    "entry_not_found": "Intrarea de configurare nu a fost găsită.",
+                    "account_mismatch": "Aceste date de autentificare aparțin unui alt cont Electrolux decât celui asociat acestei intrări de configurare.",
+                    "already_configured_account": "Acest cont Electrolux este deja configurat."
                 },
                 "abort": {
                     "entry_not_found": "Intrarea de configurare nu a putut fi găsită."

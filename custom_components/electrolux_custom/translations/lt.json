@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Netinkami API kredencialai. Patikrinkite savo API raktą, prieigos prieigos raktą ir atnaujinimo prieigos raktą Electrolux kūrėjų portale."
+            "invalid_auth": "Netinkami API kredencialai. Patikrinkite savo API raktą, prieigos prieigos raktą ir atnaujinimo prieigos raktą Electrolux kūrėjų portale.",
+            "account_mismatch": "Šie prisijungimo duomenys priklauso kitai „Electrolux“ paskyrai, o ne paskyrai, susietai su šiuo konfigūracijos įrašu.",
+            "already_configured_account": "Ši „Electrolux“ paskyra jau sukonfigūruota."
         },
         "abort": {
             "single_instance_allowed": "Leidžiama tik viena Electrolux konfigūracija.",
             "already_configured": "Šis įrenginys jau sukonfigūruotas.",
-            "already_configured_account": "Šis API raktas jau sukonfigūruotas.",
+            "already_configured_account": "Ši „Electrolux“ paskyra jau sukonfigūruota.",
             "entry_not_found": "Nepavyko rasti konfigūracijos įrašo.",
             "reconfigure_successful": "Iš naujo konfigūruoti pavyko."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Netinkami API kredencialai. Patikrinkite savo API raktą, prieigos prieigos raktą ir atnaujinimo prieigos raktą."
+            "invalid_auth": "Netinkami API kredencialai. Patikrinkite savo API raktą, prieigos prieigos raktą ir atnaujinimo prieigos raktą.",
+            "account_mismatch": "Šie prisijungimo duomenys priklauso kitai „Electrolux“ paskyrai, o ne paskyrai, susietai su šiuo konfigūracijos įrašu.",
+            "already_configured_account": "Ši „Electrolux“ paskyra jau sukonfigūruota."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Netinkami API kredencialai. Patikrinkite savo API raktą, prieigos prieigos raktą ir atnaujinimo prieigos raktą.",
                     "invalid_format": "Neteisingas kredencialo formatas. Įsitikinkite, kad visi laukai užpildyti teisingai.",
-                    "entry_not_found": "Konfigūracijos įrašas nerastas."
+                    "entry_not_found": "Konfigūracijos įrašas nerastas.",
+                    "account_mismatch": "Šie prisijungimo duomenys priklauso kitai „Electrolux“ paskyrai, o ne paskyrai, susietai su šiuo konfigūracijos įrašu.",
+                    "already_configured_account": "Ši „Electrolux“ paskyra jau sukonfigūruota."
                 },
                 "abort": {
                     "entry_not_found": "Nepavyko rasti konfigūracijos įrašo."

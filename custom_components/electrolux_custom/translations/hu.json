@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Érvénytelen API hitelesítési adatok. Kérjük, ellenőrizze API kulcsát, hozzáférési tokent és frissítési tokent az Electrolux fejlesztői portálján."
+            "invalid_auth": "Érvénytelen API hitelesítési adatok. Kérjük, ellenőrizze API kulcsát, hozzáférési tokent és frissítési tokent az Electrolux fejlesztői portálján.",
+            "account_mismatch": "Ezek a hitelesítő adatok egy másik Electrolux-fiókhoz tartoznak, mint ami ehhez a konfigurációs bejegyzéshez van társítva.",
+            "already_configured_account": "Ez az Electrolux-fiók már konfigurálva van."
         },
         "abort": {
             "single_instance_allowed": "Csak egyetlen Electrolux konfiguráció megengedett.",
             "already_configured": "Ez az eszköz már konfigurálva van.",
-            "already_configured_account": "Ez az API-kulcs már konfigurálva van.",
+            "already_configured_account": "Ez az Electrolux-fiók már konfigurálva van.",
             "entry_not_found": "A konfigurációs bejegyzés nem található.",
             "reconfigure_successful": "Az újrakonfigurálás sikeres volt."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Érvénytelen API hitelesítési adatok. Kérjük, ellenőrizze az API-kulcsot, a hozzáférési tokent és a frissítési tokent."
+            "invalid_auth": "Érvénytelen API hitelesítési adatok. Kérjük, ellenőrizze az API-kulcsot, a hozzáférési tokent és a frissítési tokent.",
+            "account_mismatch": "Ezek a hitelesítő adatok egy másik Electrolux-fiókhoz tartoznak, mint ami ehhez a konfigurációs bejegyzéshez van társítva.",
+            "already_configured_account": "Ez az Electrolux-fiók már konfigurálva van."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Érvénytelen API hitelesítési adatok. Kérjük, ellenőrizze az API-kulcsot, a hozzáférési tokent és a frissítési tokent.",
                     "invalid_format": "Érvénytelen hitelesítő adatformátum. Kérjük, győződjön meg róla, hogy minden mezőt helyesen töltött ki.",
-                    "entry_not_found": "A konfigurációs bejegyzés nem található."
+                    "entry_not_found": "A konfigurációs bejegyzés nem található.",
+                    "account_mismatch": "Ezek a hitelesítő adatok egy másik Electrolux-fiókhoz tartoznak, mint ami ehhez a konfigurációs bejegyzéshez van társítva.",
+                    "already_configured_account": "Ez az Electrolux-fiók már konfigurálva van."
                 },
                 "abort": {
                     "entry_not_found": "A konfigurációs bejegyzés nem található."

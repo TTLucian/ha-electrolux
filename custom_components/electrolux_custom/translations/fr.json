@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Informations d'identification API non valides. Veuillez vérifier votre clé API, votre jeton d'accès et votre jeton d'actualisation sur le portail des développeurs Electrolux."
+            "invalid_auth": "Informations d'identification API non valides. Veuillez vérifier votre clé API, votre jeton d'accès et votre jeton d'actualisation sur le portail des développeurs Electrolux.",
+            "account_mismatch": "Ces identifiants appartiennent à un compte Electrolux différent de celui associé à cette entrée de configuration.",
+            "already_configured_account": "Ce compte Electrolux est déjà configuré."
         },
         "abort": {
             "single_instance_allowed": "Une seule configuration Electrolux est autorisée.",
             "already_configured": "Cet appareil est déjà configuré.",
-            "already_configured_account": "Cette clé API est déjà configurée.",
+            "already_configured_account": "Ce compte Electrolux est déjà configuré.",
             "entry_not_found": "L'entrée de configuration est introuvable.",
             "reconfigure_successful": "La reconfiguration a réussi."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Informations d'identification API non valides. Veuillez vérifier votre clé API, votre jeton d'accès et votre jeton d'actualisation."
+            "invalid_auth": "Informations d'identification API non valides. Veuillez vérifier votre clé API, votre jeton d'accès et votre jeton d'actualisation.",
+            "account_mismatch": "Ces identifiants appartiennent à un compte Electrolux différent de celui associé à cette entrée de configuration.",
+            "already_configured_account": "Ce compte Electrolux est déjà configuré."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Informations d'identification API non valides. Veuillez vérifier votre clé API, votre jeton d'accès et votre jeton d'actualisation.",
                     "invalid_format": "Format d'identifiant non valide. Veuillez vous assurer que tous les champs sont remplis correctement.",
-                    "entry_not_found": "Entrée de configuration introuvable."
+                    "entry_not_found": "Entrée de configuration introuvable.",
+                    "account_mismatch": "Ces identifiants appartiennent à un compte Electrolux différent de celui associé à cette entrée de configuration.",
+                    "already_configured_account": "Ce compte Electrolux est déjà configuré."
                 },
                 "abort": {
                     "entry_not_found": "L'entrée de configuration est introuvable."

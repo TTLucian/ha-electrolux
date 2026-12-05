@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Ogiltiga API-uppgifter. Kontrollera din API-nyckel, Access Token och Refresh Token från Electrolux Developer Portal."
+            "invalid_auth": "Ogiltiga API-uppgifter. Kontrollera din API-nyckel, Access Token och Refresh Token från Electrolux Developer Portal.",
+            "account_mismatch": "Dessa inloggningsuppgifter tillhör ett annat Electrolux-konto än det som är kopplat till den här konfigurationsposten.",
+            "already_configured_account": "Det här Electrolux-kontot är redan konfigurerat."
         },
         "abort": {
             "single_instance_allowed": "Endast en enda Electrolux-konfiguration är tillåten.",
             "already_configured": "Den här enheten är redan konfigurerad.",
-            "already_configured_account": "Denna API-nyckel är redan konfigurerad.",
+            "already_configured_account": "Det här Electrolux-kontot är redan konfigurerat.",
             "entry_not_found": "Konfigurationsposten kunde inte hittas.",
             "reconfigure_successful": "Omkonfigurationen lyckades."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Ogiltiga API-uppgifter. Kontrollera din API-nyckel, Access Token och Refresh Token."
+            "invalid_auth": "Ogiltiga API-uppgifter. Kontrollera din API-nyckel, Access Token och Refresh Token.",
+            "account_mismatch": "Dessa inloggningsuppgifter tillhör ett annat Electrolux-konto än det som är kopplat till den här konfigurationsposten.",
+            "already_configured_account": "Det här Electrolux-kontot är redan konfigurerat."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Ogiltiga API-uppgifter. Kontrollera din API-nyckel, Access Token och Refresh Token.",
                     "invalid_format": "Ogiltigt autentiseringsformat. Se till att alla fält är korrekt ifyllda.",
-                    "entry_not_found": "Konfigurationsposten hittades inte."
+                    "entry_not_found": "Konfigurationsposten hittades inte.",
+                    "account_mismatch": "Dessa inloggningsuppgifter tillhör ett annat Electrolux-konto än det som är kopplat till den här konfigurationsposten.",
+                    "already_configured_account": "Det här Electrolux-kontot är redan konfigurerat."
                 },
                 "abort": {
                     "entry_not_found": "Konfigurationsposten kunde inte hittas."

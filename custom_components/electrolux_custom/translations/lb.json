@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Ongülteg API Umeldungsinformatiounen. Kuckt w.e.g. Ären API Key, Access Token, an Refresh Token vum Electrolux Developer Portal."
+            "invalid_auth": "Ongülteg API Umeldungsinformatiounen. Kuckt w.e.g. Ären API Key, Access Token, an Refresh Token vum Electrolux Developer Portal.",
+            "account_mismatch": "Dës Umeldungsinformatioune gehéieren zu engem aneren Electrolux-Kont wéi dem Kont, dee mat dësem Konfiguratiounsagab verbonne ass.",
+            "already_configured_account": "Dësen Electrolux-Kont ass scho konfiguréiert."
         },
         "abort": {
             "single_instance_allowed": "Nëmmen eng eenzeg Electrolux Konfiguratioun ass erlaabt.",
             "already_configured": "Dësen Apparat ass scho konfiguréiert.",
-            "already_configured_account": "Dësen API Schlëssel ass scho konfiguréiert.",
+            "already_configured_account": "Dësen Electrolux-Kont ass scho konfiguréiert.",
             "entry_not_found": "D'Konfiguratiounseintrag konnt net fonnt ginn.",
             "reconfigure_successful": "Nei Konfiguratioun war erfollegräich."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Ongülteg API Umeldungsinformatiounen. Kuckt w.e.g. Ären API Key, Access Token, an Refresh Token."
+            "invalid_auth": "Ongülteg API Umeldungsinformatiounen. Kuckt w.e.g. Ären API Key, Access Token, an Refresh Token.",
+            "account_mismatch": "Dës Umeldungsinformatioune gehéieren zu engem aneren Electrolux-Kont wéi dem Kont, dee mat dësem Konfiguratiounsagab verbonne ass.",
+            "already_configured_account": "Dësen Electrolux-Kont ass scho konfiguréiert."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Ongülteg API Umeldungsinformatiounen. Kuckt w.e.g. Ären API Key, Access Token, an Refresh Token.",
                     "invalid_format": "Ongëlteg Umeldungsformat. Gitt sécher datt all Felder richteg ausgefëllt sinn.",
-                    "entry_not_found": "Configuratioun Entrée net fonnt."
+                    "entry_not_found": "Configuratioun Entrée net fonnt.",
+                    "account_mismatch": "Dës Umeldungsinformatioune gehéieren zu engem aneren Electrolux-Kont wéi dem Kont, dee mat dësem Konfiguratiounsagab verbonne ass.",
+                    "already_configured_account": "Dësen Electrolux-Kont ass scho konfiguréiert."
                 },
                 "abort": {
                     "entry_not_found": "D'Konfiguratiounseintrag konnt net fonnt ginn."

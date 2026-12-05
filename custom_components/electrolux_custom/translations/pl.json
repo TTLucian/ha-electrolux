@@ -30,12 +30,14 @@
             }
         },
         "error": {
-            "invalid_auth": "Nieprawidłowe dane uwierzytelniające interfejsu API. Sprawdź swój klucz API, token dostępu i token odświeżenia w portalu programistów Electrolux."
+            "invalid_auth": "Nieprawidłowe dane uwierzytelniające interfejsu API. Sprawdź swój klucz API, token dostępu i token odświeżenia w portalu programistów Electrolux.",
+            "account_mismatch": "Te dane uwierzytelniające należą do innego konta Electrolux niż konto przypisane do tej pozycji konfiguracji.",
+            "already_configured_account": "To konto Electrolux jest już skonfigurowane."
         },
         "abort": {
             "single_instance_allowed": "Dozwolona jest tylko jedna konfiguracja firmy Electrolux.",
             "already_configured": "To urządzenie jest już skonfigurowane.",
-            "already_configured_account": "Ten klucz API jest już skonfigurowany.",
+            "already_configured_account": "To konto Electrolux jest już skonfigurowane.",
             "entry_not_found": "Nie można znaleźć wpisu konfiguracji.",
             "reconfigure_successful": "Ponowna konfiguracja przebiegła pomyślnie."
         }
@@ -53,7 +55,9 @@
             }
         },
         "error": {
-            "invalid_auth": "Nieprawidłowe dane uwierzytelniające interfejsu API. Sprawdź swój klucz API, token dostępu i token odświeżenia."
+            "invalid_auth": "Nieprawidłowe dane uwierzytelniające interfejsu API. Sprawdź swój klucz API, token dostępu i token odświeżenia.",
+            "account_mismatch": "Te dane uwierzytelniające należą do innego konta Electrolux niż konto przypisane do tej pozycji konfiguracji.",
+            "already_configured_account": "To konto Electrolux jest już skonfigurowane."
         }
     },
     "issues": {
@@ -74,7 +78,9 @@
                 "error": {
                     "invalid_auth": "Nieprawidłowe dane uwierzytelniające interfejsu API. Sprawdź swój klucz API, token dostępu i token odświeżenia.",
                     "invalid_format": "Nieprawidłowy format danych logowania. Upewnij się, że wszystkie pola są wypełnione poprawnie.",
-                    "entry_not_found": "Nie znaleziono wpisu konfiguracji."
+                    "entry_not_found": "Nie znaleziono wpisu konfiguracji.",
+                    "account_mismatch": "Te dane uwierzytelniające należą do innego konta Electrolux niż konto przypisane do tej pozycji konfiguracji.",
+                    "already_configured_account": "To konto Electrolux jest już skonfigurowane."
                 },
                 "abort": {
                     "entry_not_found": "Nie można znaleźć wpisu konfiguracji."

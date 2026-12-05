@@ -556,18 +556,34 @@ def test_configured_entries_does_not_fail_open():
         _configured_entries(hass)
 
 
-def test_account_identity_messages_exist_in_source_and_english():
+def test_account_identity_messages_exist_in_every_locale():
     import json
     from pathlib import Path
 
     folder = Path(__file__).resolve().parent.parent / "custom_components" / "electrolux_custom"
-    for filename in ("strings.json", "translations/en.json"):
-        data = json.loads((folder / filename).read_text(encoding="utf-8"))
-        assert {"account_mismatch", "already_configured_account"} <= data["config"]["error"].keys()
-        assert data["config"]["abort"]["already_configured_account"]
-        assert {"account_mismatch", "already_configured_account"} <= data["options"]["error"].keys()
+    source = json.loads((folder / "strings.json").read_text(encoding="utf-8"))
+    source_mismatch = source["config"]["error"]["account_mismatch"]
+    source_duplicate = source["config"]["error"]["already_configured_account"]
+    files = [folder / "strings.json", *sorted((folder / "translations").glob("*.json"))]
+
+    for path in files:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        config_errors = data["config"]["error"]
+        duplicate = config_errors["already_configured_account"]
+        mismatch = config_errors["account_mismatch"]
+
+        assert mismatch
+        assert duplicate
+        assert data["config"]["abort"]["already_configured_account"] == duplicate
+        assert data["options"]["error"]["account_mismatch"] == mismatch
+        assert data["options"]["error"]["already_configured_account"] == duplicate
         issue_errors = data["issues"]["invalid_refresh_token"]["fix_flow"]["error"]
-        assert {"account_mismatch", "already_configured_account"} <= issue_errors.keys()
+        assert issue_errors["account_mismatch"] == mismatch
+        assert issue_errors["already_configured_account"] == duplicate
+
+        if path.name not in {"strings.json", "en.json"}:
+            assert mismatch != source_mismatch, path.name
+            assert duplicate != source_duplicate, path.name
 
 
 class TestCredentialValidationRotation:
