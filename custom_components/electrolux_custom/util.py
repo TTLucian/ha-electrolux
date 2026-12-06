@@ -692,7 +692,13 @@ def get_capability(capabilities: dict[str, Any], key: str) -> int | float | str 
         return value
 
 
-def format_command_for_appliance(capability: dict[str, Any] | None, attr: str, value: Any) -> Any:
+def format_command_for_appliance(
+    capability: dict[str, Any] | None,
+    attr: str,
+    value: Any,
+    *,
+    step_from_minimum: bool = False,
+) -> Any:
     """Format a command value according to the appliance capability specifications.
 
     This function dynamically formats Home Assistant command values to match
@@ -702,6 +708,7 @@ def format_command_for_appliance(capability: dict[str, Any] | None, attr: str, v
         capability: The capability definition for the attribute (can be None)
         attr: The attribute name (e.g., 'cavityLight', 'targetTemperatureC')
         value: The raw value from Home Assistant
+        step_from_minimum: Whether steps are relative to the capability minimum
 
     Returns:
         The formatted value ready for the appliance API
@@ -748,8 +755,10 @@ def format_command_for_appliance(capability: dict[str, Any] | None, attr: str, v
                     # Calculate step base, aligning min to nearest step boundary if needed
                     # Example: min=15.56, step=1.0 -> step_base=16.0 (prevents calculating 23.56 from 24.0)
                     step_base = min_val if min_val is not None else 0
-                    # Align step_base to step boundaries (fixes misaligned API values like 15.56 with step 1.0)
-                    step_base = round(step_base / step) * step
+                    if not step_from_minimum:
+                        # Align step_base to step boundaries (fixes misaligned API values
+                        # like 15.56 with step 1.0).
+                        step_base = round(step_base / step) * step
                     steps_from_base = (numeric_value - step_base) / step
                     # Round to nearest valid step
                     numeric_value = step_base + round(steps_from_base) * step

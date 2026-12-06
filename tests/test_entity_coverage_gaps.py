@@ -1258,6 +1258,11 @@ def _make_entity_with_capabilities(
     # make_entity() returns a union because use_sensor selects the class; this
     # helper never sets use_sensor, so it is always a number. The cast keeps mypy
     # happy on the narrower annotation (tests/ is type-checked in CI).
+    mock_appliance = cast(
+        MagicMock,
+        entity.coordinator.data["appliances"].get_appliance.return_value,
+    )
+    mock_appliance.appliance_type = "OV"
     return cast(ElectroluxNumber, entity)
 
 
@@ -1522,7 +1527,7 @@ class TestGetProgramConstraintGaps:
     """Cover temperature counterpart lookup and exception handling."""
 
     def test_F_entity_gets_constraint_from_C_counterpart(self):
-        """F temperature entity falls back to C counterpart for constraints."""
+        """F temperature entity converts the C counterpart constraint."""
         caps = {"program": {"values": {"Roasting": {"targetTemperatureC": {"min": 50, "max": 250, "step": 5}}}}}
         entity = _make_entity_with_capabilities(
             entity_attr="targetTemperatureF",
@@ -1531,10 +1536,10 @@ class TestGetProgramConstraintGaps:
         )
 
         min_val = entity._get_program_constraint("min")
-        assert min_val == 50
+        assert min_val == 122.0
 
     def test_C_entity_gets_constraint_from_F_counterpart(self):
-        """C temperature entity falls back to F counterpart for constraints."""
+        """C temperature entity converts the F counterpart constraint."""
         caps = {"program": {"values": {"Roasting": {"targetTemperatureF": {"min": 122, "max": 482, "step": 9}}}}}
         entity = _make_entity_with_capabilities(
             entity_attr="targetTemperatureC",
@@ -1543,10 +1548,10 @@ class TestGetProgramConstraintGaps:
         )
 
         max_val = entity._get_program_constraint("max")
-        assert max_val == 482
+        assert max_val == 250.0
 
     def test_food_probe_F_constraint_from_C(self):
-        """targetFoodProbeTemperatureF falls back to C counterpart."""
+        """F food-probe constraint is converted from its C counterpart."""
         caps = {"program": {"values": {"Roasting": {"targetFoodProbeTemperatureC": {"min": 30, "max": 90}}}}}
         entity = _make_entity_with_capabilities(
             entity_attr="targetFoodProbeTemperatureF",
@@ -1554,10 +1559,10 @@ class TestGetProgramConstraintGaps:
             appliance_capabilities=caps,
         )
         min_val = entity._get_program_constraint("min")
-        assert min_val == 30
+        assert min_val == 86.0
 
     def test_food_probe_C_constraint_from_F(self):
-        """targetFoodProbeTemperatureC falls back to F counterpart."""
+        """C food-probe constraint is converted from its F counterpart."""
         caps = {"program": {"values": {"Roasting": {"targetFoodProbeTemperatureF": {"min": 86, "max": 194}}}}}
         entity = _make_entity_with_capabilities(
             entity_attr="targetFoodProbeTemperatureC",
@@ -1565,7 +1570,7 @@ class TestGetProgramConstraintGaps:
             appliance_capabilities=caps,
         )
         max_val = entity._get_program_constraint("max")
-        assert max_val == 194
+        assert max_val == 90.0
 
     def test_returns_none_on_attribute_error(self):
         """AttributeError in capability lookup returns None gracefully."""

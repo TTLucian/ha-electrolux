@@ -1013,6 +1013,107 @@ class TestApplianceSetup:
             app.setup(data)
         assert isinstance(app.entities, list)
 
+    @pytest.mark.parametrize(
+        ("advertised_attr", "companion_attr", "reported_value"),
+        [
+            ("targetTemperatureC", "targetTemperatureF", 150),
+            ("targetTemperatureF", "targetTemperatureC", 302),
+            ("targetFoodProbeTemperatureC", "targetFoodProbeTemperatureF", 60),
+            ("targetFoodProbeTemperatureF", "targetFoodProbeTemperatureC", 140),
+        ],
+    )
+    def test_setup_creates_unreported_temperature_companion(
+        self,
+        advertised_attr: str,
+        companion_attr: str,
+        reported_value: int,
+    ) -> None:
+        """A writable capability creates its catalogued C/F companion."""
+        from custom_components.electrolux_custom.number import ElectroluxNumber
+
+        app = _make_app_full()
+        capabilities = {
+            advertised_attr: {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 30,
+                "max": 230,
+                "step": 5,
+            }
+        }
+        reported = {
+            "applianceInfo": {"applianceType": "OV"},
+            "applianceState": "READY",
+            "connectivityState": "connected",
+            advertised_attr: reported_value,
+        }
+        app.setup(self._make_data(capabilities, reported))
+
+        temperature_numbers = {entity.entity_attr for entity in app.entities if isinstance(entity, ElectroluxNumber)}
+        assert {advertised_attr, companion_attr} <= temperature_numbers
+
+    def test_setup_does_not_create_unreported_ac_temperature_companion(self) -> None:
+        """Air-conditioner C/F behavior remains limited to existing legacy entities."""
+        from custom_components.electrolux_custom.number import ElectroluxNumber
+
+        state = {
+            "properties": {
+                "reported": {
+                    "applianceInfo": {"applianceType": "AC"},
+                    "applianceState": "ON",
+                    "connectivityState": "connected",
+                    "targetTemperatureC": 24,
+                }
+            }
+        }
+        app = _make_app_full(state=state)
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 16,
+                "max": 30,
+                "step": 1,
+            }
+        }
+        app.setup(self._make_data(capabilities, state["properties"]["reported"]))
+
+        temperature_numbers = {entity.entity_attr for entity in app.entities if isinstance(entity, ElectroluxNumber)}
+        assert "targetTemperatureC" in temperature_numbers
+        assert "targetTemperatureF" not in temperature_numbers
+
+    def test_setup_preserves_reported_ac_cf_controls_and_sensors(self) -> None:
+        """Existing CA C/F mirrors remain exposed when only C is advertised."""
+        from custom_components.electrolux_custom.number import ElectroluxNumber
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
+
+        reported = {
+            "applianceInfo": {"applianceType": "CA"},
+            "applianceState": "RUNNING",
+            "connectivityState": "connected",
+            "targetTemperatureC": 24,
+            "targetTemperatureF": 75.2,
+            "ambientTemperatureC": 22,
+            "ambientTemperatureF": 71.6,
+        }
+        state = {"properties": {"reported": reported}}
+        app = _make_app_full(state=state)
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 16,
+                "max": 30,
+                "step": 1,
+            }
+        }
+        app.setup(self._make_data(capabilities, reported))
+
+        temperature_numbers = {entity.entity_attr for entity in app.entities if isinstance(entity, ElectroluxNumber)}
+        temperature_sensors = {entity.entity_attr for entity in app.entities if isinstance(entity, ElectroluxSensor)}
+        assert {"targetTemperatureC", "targetTemperatureF"} <= temperature_numbers
+        assert {"ambientTemperatureC", "ambientTemperatureF"} <= temperature_sensors
+
     def test_setup_creates_sensor_entity(self):
         """setup() creates at least one sensor from a read string capability."""
         app = _make_app_full()

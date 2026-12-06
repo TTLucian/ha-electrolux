@@ -278,6 +278,25 @@ class TestFormatCommandForAppliance:
         result = format_command_for_appliance(capability, "targetTemperatureC", 24.5)
         assert result in [24.0, 25.0]  # Either is acceptable depending on rounding
 
+    def test_numeric_capability_can_step_from_minimum(self):
+        """Converted companion temperatures retain the API minimum as the step base."""
+        capability = {
+            "type": "temperature",
+            "min": 86,
+            "max": 446,
+            "step": 9,
+        }
+
+        assert (
+            format_command_for_appliance(
+                capability,
+                "targetTemperatureF",
+                311,
+                step_from_minimum=True,
+            )
+            == 311
+        )
+
     def test_string_capability_with_values(self):
         """Test formatting string/enum values."""
         capability = {

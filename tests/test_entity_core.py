@@ -10,6 +10,7 @@ Covers:
 - _evaluate_trigger_condition / _evaluate_operand: trigger logic
 """
 
+from typing import cast
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -945,6 +946,32 @@ class TestGetCurrentProgramName:
         entity._reported_state_cache = {}
         assert entity._get_current_program_name() is None
 
+    def test_tracks_program_inside_entity_source(self):
+        """Structured-oven cache keys follow nested program changes."""
+        entity = make_entity(
+            entity_source="upperOven",
+            reported={"upperOven": {"program": "STEAMIFY"}},
+        )
+        assert entity._program_cache_key == "STEAMIFY"
+
+        entity._is_supported_cache = False
+        entity._constraints_cache["min"] = 50
+        entity.get_appliance.state = {
+            "properties": {
+                "reported": {
+                    "upperOven": {
+                        "program": "BAKE",
+                    }
+                }
+            }
+        }
+        with patch.object(entity, "async_write_ha_state"):
+            entity._handle_coordinator_update()
+
+        assert entity._program_cache_key == "BAKE"
+        assert entity._is_supported_cache is None
+        assert entity._constraints_cache == {}
+
 
 # ===========================================================================
 # 9.  _get_program_constraint  temperature cross-lookup  (lines 972-988)
@@ -956,7 +983,11 @@ class TestGetProgramConstraintCrossLookup:
 
     def _make_oven_entity(self, attr: str) -> ElectroluxNumber | ElectroluxSensor:
         entity = make_entity(entity_attr=attr)
-        mock_appliance = entity.coordinator.data["appliances"].get_appliance.return_value
+        mock_appliance = cast(
+            MagicMock,
+            entity.coordinator.data["appliances"].get_appliance.return_value,
+        )
+        mock_appliance.appliance_type = "OV"
         mock_appliance.data.capabilities = {
             "program": {
                 "values": {
@@ -971,12 +1002,11 @@ class TestGetProgramConstraintCrossLookup:
         return entity
 
     def test_f_entity_uses_c_constraint(self):
-        """F temperature entity falls back to C constraint when F is absent."""
+        """F temperature entity converts a C-only program constraint."""
         entity = self._make_oven_entity("targetTemperatureF")
         # 'targetTemperatureF' not in caps, but 'targetTemperatureC' is
         result = entity._get_program_constraint("min")
-        # Should fall through to C lookup and return 30
-        assert result == 30
+        assert result == 86.0
 
     def test_c_entity_returns_c_constraint_directly(self):
         """C temperature entity reads its own constraint directly."""

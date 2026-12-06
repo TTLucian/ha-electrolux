@@ -1,7 +1,7 @@
 """Number platform for Electrolux."""
 
 import logging
-from typing import Any
+from typing import Any, cast
 
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
 from homeassistant.config_entries import ConfigEntry
@@ -16,6 +16,7 @@ from .const import (
     DEFAULT_NUMBER_STEP,
     DOMAIN,
     FOOD_PROBE_STATE_NOT_INSERTED,
+    LEGACY_AC_TEMPERATURE_APPLIANCE_TYPES,
     NUMBER,
     NUMBER_MODE_SLIDER_MAX_STEPS,
     TEMP_OVEN_MAX_C,
@@ -24,6 +25,8 @@ from .const import (
     TEMP_OVEN_STEP,
     TEMP_PROBE_MAX_C,
     TEMP_PROBE_MAX_F,
+    TEMPERATURE_UNIT_PAIR_APPLIANCE_TYPES,
+    TEMPERATURE_UNIT_PAIRS,
     TIME_INVALID_OR_NOT_SET,
     TIME_INVALID_SENTINEL,
 )
@@ -137,6 +140,240 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         """Entity domain for the entry. Used for consistent entity_id."""
         return NUMBER
 
+    def _is_temperature_attr(self, attr: str) -> bool:
+        """Return whether this cooking control participates in C/F routing."""
+        if attr not in TEMPERATURE_UNIT_PAIRS:
+            return False
+        appliance_type = str(getattr(self.get_appliance, "appliance_type", "")).casefold()
+        return appliance_type in TEMPERATURE_UNIT_PAIR_APPLIANCE_TYPES
+
+    def _is_legacy_ac_fahrenheit_control(self) -> bool:
+        """Return whether the pre-existing AC F-to-C compatibility applies."""
+        appliance_type = str(getattr(self.get_appliance, "appliance_type", "")).casefold()
+        return self.entity_attr == "targetTemperatureF" and appliance_type in LEGACY_AC_TEMPERATURE_APPLIANCE_TYPES
+
+    def _legacy_ac_fahrenheit_follows_celsius(self) -> bool:
+        """Return whether an AC F control mirrors a C-only or C-reported setpoint."""
+        if not self._is_legacy_ac_fahrenheit_control():
+            return False
+
+        c_value = self.reported_state.get("targetTemperatureC")
+        f_value = self.reported_state.get("targetTemperatureF")
+        if not self._temperature_capabilities_known():
+            return c_value is not None and f_value is None
+
+        c_capability = self._live_temperature_capability("targetTemperatureC")
+        f_capability = self._live_temperature_capability("targetTemperatureF")
+        c_writable = isinstance(c_capability, dict) and c_capability.get("access") in {
+            "readwrite",
+            "write",
+        }
+        f_writable = isinstance(f_capability, dict) and f_capability.get("access") in {
+            "readwrite",
+            "write",
+        }
+        return c_writable and (not f_writable or f_value is None)
+
+    def _legacy_ac_celsius_command_capability(self) -> dict[str, Any] | None:
+        """Return the C capability used by a legacy AC F compatibility control."""
+        if not self._legacy_ac_fahrenheit_follows_celsius():
+            return None
+        capability = self._live_temperature_capability("targetTemperatureC")
+        if isinstance(capability, dict):
+            return capability
+        if not self._temperature_capabilities_known():
+            fallback = dict(self.capability)
+            for key in ("min", "max", "step", "default"):
+                fallback.pop(key, None)
+            return fallback
+        return None
+
+    def _is_ac_target_temperature_control(self) -> bool:
+        """Return whether this is an AC target-temperature number control."""
+        appliance_type = str(getattr(self.get_appliance, "appliance_type", "")).casefold()
+        return self.entity_attr in _AC_TEMPERATURE_ATTRS and (
+            appliance_type in LEGACY_AC_TEMPERATURE_APPLIANCE_TYPES or appliance_type == "dam_ac"
+        )
+
+    def _temperature_path(self, attr: str) -> str:
+        """Return the root or compartment-scoped capability/state path."""
+        return f"{self.entity_source}/{attr}" if self.entity_source else attr
+
+    def _food_probe_insertion_state(self) -> Any:
+        """Return the insertion state from this control's appliance scope."""
+        state = self.get_state_attr(self._temperature_path("foodProbeInsertionState"))
+        if state is not None:
+            return state
+        return self.reported_state.get("foodProbeInsertionState")
+
+    def _live_temperature_capability(self, attr: str) -> dict[str, Any] | None:
+        """Return one live advertised capability, never the catalog fallback."""
+        try:
+            appliance = self.get_appliance
+            data = getattr(appliance, "data", None)
+            if data is None:
+                return None
+            capabilities = getattr(data, "capabilities", None)
+            if not isinstance(capabilities, dict):
+                return None
+            capability = data.get_capability(self._temperature_path(attr))
+        except AttributeError, KeyError, TypeError:
+            return None
+        return capability if isinstance(capability, dict) else None
+
+    def _canonical_temperature_attr(self) -> str | None:
+        """Return the command/read unit the appliance actually uses."""
+        if not self._is_temperature_attr(self.entity_attr):
+            return None
+
+        counterpart = TEMPERATURE_UNIT_PAIRS[self.entity_attr]
+        own_capability = self._live_temperature_capability(self.entity_attr)
+        counterpart_capability = self._live_temperature_capability(counterpart)
+        capabilities_known = own_capability is not None or counterpart_capability is not None
+
+        representation = self.reported_state.get("temperatureRepresentation")
+        normalized = str(representation).casefold() if representation is not None else ""
+        if "celsius" in normalized or normalized == "c":
+            celsius_attr = self.entity_attr if self.entity_attr.endswith("C") else counterpart
+            if self._live_temperature_capability(celsius_attr) is not None:
+                return celsius_attr
+        if "fahrenheit" in normalized or normalized == "f":
+            fahrenheit_attr = self.entity_attr if self.entity_attr.endswith("F") else counterpart
+            if self._live_temperature_capability(fahrenheit_attr) is not None:
+                return fahrenheit_attr
+
+        if capabilities_known:
+            if own_capability is not None and counterpart_capability is None:
+                return self.entity_attr
+            if counterpart_capability is not None and own_capability is None:
+                return counterpart
+
+        own_value = self.get_state_attr(self._temperature_path(self.entity_attr))
+        counterpart_value = self.get_state_attr(self._temperature_path(counterpart))
+        if own_value is not None and counterpart_value is None:
+            return self.entity_attr
+        if counterpart_value is not None and own_value is None:
+            return counterpart
+        if own_capability is not None:
+            return self.entity_attr
+        if counterpart_capability is not None:
+            return counterpart
+
+        # Some partial/test payloads omit the top-level capability but still
+        # expose unit-specific program constraints. Use that as the final
+        # evidence signal without trusting a mirrored reported field.
+        own_program = any(
+            self._get_program_constraint_for_attr(self.entity_attr, key) is not None
+            for key in ("min", "max", "step", "default")
+        )
+        counterpart_program = any(
+            self._get_program_constraint_for_attr(counterpart, key) is not None
+            for key in ("min", "max", "step", "default")
+        )
+        if own_program and not counterpart_program:
+            return self.entity_attr
+        if counterpart_program and not own_program:
+            return counterpart
+        return None
+
+    def _temperature_command_route(self) -> tuple[str, dict[str, Any]] | None:
+        """Return the advertised command attribute and capability for one unit pair."""
+        if not self._is_temperature_attr(self.entity_attr):
+            return None
+
+        canonical_attr = self._canonical_temperature_attr()
+        if canonical_attr is None:
+            if not self._temperature_capabilities_known():
+                if self.capability.get("access", "readwrite") in {"readwrite", "write"}:
+                    return self.entity_attr, dict(self.capability)
+            return None
+        capability = self._live_temperature_capability(canonical_attr)
+        if not isinstance(capability, dict):
+            if self._temperature_capabilities_known():
+                return None
+            capability = dict(self.capability)
+            if canonical_attr != self.entity_attr:
+                for key in ("min", "max", "step", "default"):
+                    capability.pop(key, None)
+        if capability.get("access") not in {"readwrite", "write"}:
+            if not self._temperature_capabilities_known() and "access" not in capability:
+                return canonical_attr, capability
+            return None
+        return canonical_attr, capability
+
+    @staticmethod
+    def _convert_temperature_value(
+        value: Any,
+        source_attr: str,
+        target_attr: str,
+        *,
+        step: bool = False,
+    ) -> Any:
+        """Convert a numeric temperature value or step between API unit attributes."""
+        if source_attr == target_attr:
+            return value
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return value
+        if source_attr.endswith("C") and target_attr.endswith("F"):
+            if step:
+                return round(float(value) * 9 / 5, 2)
+            return celsius_to_fahrenheit(float(value))
+        if source_attr.endswith("F") and target_attr.endswith("C"):
+            if step:
+                return round(float(value) * 5 / 9, 2)
+            return fahrenheit_to_celsius(float(value))
+        return value
+
+    def _temperature_command_capability(self, canonical_attr: str, capability: dict[str, Any]) -> dict[str, Any]:
+        """Add live program constraints needed to format a converted command."""
+        command_capability = dict(capability)
+        for key in ("min", "max", "step", "default"):
+            if command_capability.get(key) is None:
+                value = self._get_program_constraint_for_attr(canonical_attr, key)
+                if value is not None:
+                    command_capability[key] = value
+        return command_capability
+
+    def _temperature_command_payload(self, attr: str, value: Any) -> dict[str, Any]:
+        """Build one correctly scoped temperature command inner payload."""
+        inner = {attr: value}
+        if self.entity_source:
+            return {self.entity_source: inner}
+        return inner
+
+    def _temperature_capabilities_known(self) -> bool:
+        """Return whether the appliance capability inventory is currently usable."""
+        try:
+            return isinstance(getattr(self.get_appliance.data, "capabilities", None), dict)
+        except AttributeError, KeyError, TypeError:
+            return False
+
+    def _get_program_constraint(self, key: str) -> int | float | str | bool | None:
+        """Return a constraint in this control's displayed temperature unit."""
+        if key in self._constraints_cache:
+            return self._constraints_cache[key]
+
+        counterpart = TEMPERATURE_UNIT_PAIRS.get(self.entity_attr)
+        if counterpart is None:
+            return super()._get_program_constraint(key)
+
+        canonical_attr = self._canonical_temperature_attr()
+        if canonical_attr is None:
+            return super()._get_program_constraint(key)
+
+        value = self._get_program_constraint_for_attr(canonical_attr, key)
+        if value is None and canonical_attr == self.entity_attr:
+            self._constraints_cache[key] = None
+            return None
+        converted = self._convert_temperature_value(
+            value,
+            canonical_attr,
+            self.entity_attr,
+            step=key == "step",
+        )
+        self._constraints_cache[key] = converted
+        return converted
+
     @property
     def mode(self) -> NumberMode:
         """Return the mode for the number entity.
@@ -224,25 +461,29 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
                 locked_value = time_seconds_to_minutes(locked_value) or 0
             return locked_value
 
-        # Derive ``targetTemperatureF`` from ``targetTemperatureC`` when the
-        # device populates only Celsius. Bogong AC catalogs both fields but
-        # the device reports only ``targetTemperatureC`` — without this the
-        # ``_f`` slider is stuck at the catalog default 16°F (#59).
-        # Devices that DO populate ``_f`` directly (e.g. F-locale ovens)
-        # bypass the derive and read their own field.
-        if self.entity_attr == "targetTemperatureF" and self.reported_state.get("targetTemperatureF") is None:
+        if self._legacy_ac_fahrenheit_follows_celsius():
             c_value = self.reported_state.get("targetTemperatureC")
             if c_value is not None:
                 try:
                     derived = celsius_to_fahrenheit(float(c_value))
-                except TypeError:
-                    derived = None
-                except ValueError:
+                except TypeError, ValueError:
                     derived = None
                 if derived is not None:
                     return derived
 
-        value = self.extract_value()
+        canonical_attr = self._canonical_temperature_attr()
+        if canonical_attr is None:
+            value = self.extract_value()
+        else:
+            canonical_value = self.get_state_attr(self._temperature_path(canonical_attr))
+            if canonical_value is None:
+                value = None
+            else:
+                value = self._convert_temperature_value(
+                    canonical_value,
+                    canonical_attr,
+                    self.entity_attr,
+                )
 
         # startTime/stopTime report -1 when no delayed start/finish is set: show "unknown"
         # instead of a 0 min slider that looks like an active setting.
@@ -255,11 +496,23 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
                 "targetTemperatureC",
                 "targetTemperatureF",
                 "targetFoodProbeTemperatureC",
+                "targetFoodProbeTemperatureF",
             ]:
                 program_default = self._get_program_constraint("default")
                 if program_default is not None:
                     value = program_default
                     _LOGGER.debug("Using program default for %s: %s", self.entity_attr, value)
+                elif canonical_attr is not None:
+                    canonical_capability = self._live_temperature_capability(canonical_attr)
+                    canonical_default = (
+                        canonical_capability.get("default") if isinstance(canonical_capability, dict) else None
+                    )
+                    if canonical_default is not None:
+                        value = self._convert_temperature_value(
+                            canonical_default,
+                            canonical_attr,
+                            self.entity_attr,
+                        )
                 elif self.entity_attr in ["targetTemperatureC", "targetTemperatureF"]:
                     value = self.capability.get("default", 0.0)
             # Fall back to base capability default
@@ -284,12 +537,6 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
 
         if isinstance(self.unit, UnitOfTemperature):
             value = round(value, 2)
-
-        # Temperature controls: Read/write directly to API without conversion
-        # If API provides targetTemperatureC, we expose a C control
-        # If API provides targetTemperatureF, we expose an F control
-        # If API provides both, we expose both - users can choose which to use
-        # No automatic conversion or companion entity creation
 
         # Convert to native units (minutes for time entities)
         if self.unit == UnitOfTime.SECONDS:
@@ -335,6 +582,15 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         Returns:
             bool: True if entity should be locked (read-only), False if adjustable
         """
+        # A reported C/F field without either live command capability is a
+        # mirrored display value, not a writable control.
+        if (
+            self._is_temperature_attr(self.entity_attr)
+            and self._temperature_capabilities_known()
+            and self._temperature_command_route() is None
+        ):
+            return True
+
         # Configuration entities are never locked by program state
         # These are appliance settings (rinseAidLevel, waterHardness, etc.) that should
         # always be accessible regardless of what program is running or if appliance is OFF
@@ -346,8 +602,11 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
             return False
 
         # Food probe temperature locked when probe not inserted
-        if self.entity_attr == "targetFoodProbeTemperatureC":
-            food_probe_state = self.reported_state.get("foodProbeInsertionState")
+        if self.entity_attr in {
+            "targetFoodProbeTemperatureC",
+            "targetFoodProbeTemperatureF",
+        }:
+            food_probe_state = self._food_probe_insertion_state()
             if food_probe_state == FOOD_PROBE_STATE_NOT_INSERTED:
                 return True
 
@@ -390,6 +649,29 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         program_min = self._get_program_constraint("min")
         if program_min is not None and isinstance(program_min, (int, float)):
             return float(program_min)
+
+        # For a companion unit, use the advertised canonical capability.
+        route = self._temperature_command_route()
+        if route is not None:
+            canonical_attr, capability = route
+            canonical_default = capability.get("default")
+            if isinstance(canonical_default, (int, float)):
+                converted = self._convert_temperature_value(
+                    canonical_default,
+                    canonical_attr,
+                    self.entity_attr,
+                )
+                if isinstance(converted, (int, float)):
+                    return float(converted)
+            canonical_min = _get_capability_constraint(capability, "min")
+            if isinstance(canonical_min, (int, float)):
+                converted = self._convert_temperature_value(
+                    canonical_min,
+                    canonical_attr,
+                    self.entity_attr,
+                )
+                if isinstance(converted, (int, float)):
+                    return float(converted)
 
         # Fall back to global capability default
         global_default = self.capability.get("default")
@@ -443,9 +725,20 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
                 locked_value = time_seconds_to_minutes(locked_value) or 0
             return float(locked_value)
 
+        canonical_attr = self._canonical_temperature_attr()
+        uses_companion_unit = (
+            self._is_temperature_attr(self.entity_attr)
+            and canonical_attr is not None
+            and canonical_attr != self.entity_attr
+        )
+
         # For non-locked or step constraint, fall through to normal logic
         # 1. Catalog is the Source of Truth (already in correct units - seconds)
-        if self._catalog_entry and (cat_val := self._catalog_entry.capability_info.get(key)) is not None:
+        if (
+            not uses_companion_unit
+            and self._catalog_entry
+            and (cat_val := self._catalog_entry.capability_info.get(key)) is not None
+        ):
             # Ensure cat_val is numeric
             if not isinstance(cat_val, (int, float)):
                 _LOGGER.warning(
@@ -467,7 +760,19 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         # 2. Fallback to API/Program logic
         val = self._get_program_constraint(key)
         if val is None:
-            val = _get_capability_constraint(self.capability, key)
+            if uses_companion_unit and canonical_attr is not None:
+                canonical_capability = self._live_temperature_capability(canonical_attr)
+                raw_canonical_val = (
+                    _get_capability_constraint(canonical_capability, key) if canonical_capability is not None else None
+                )
+                val = self._convert_temperature_value(
+                    raw_canonical_val,
+                    canonical_attr,
+                    self.entity_attr,
+                    step=key == "step",
+                )
+            else:
+                val = _get_capability_constraint(self.capability, key)
 
         # Ensure val is numeric or None before proceeding
         if val is not None and not isinstance(val, (int, float)):
@@ -482,7 +787,19 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
 
         # Final fallback to capability if program constraint was invalid (also handles DAM range)
         if val is None:
-            val = _get_capability_constraint(self.capability, key)
+            if uses_companion_unit and canonical_attr is not None:
+                canonical_capability = self._live_temperature_capability(canonical_attr)
+                raw_canonical_val = (
+                    _get_capability_constraint(canonical_capability, key) if canonical_capability is not None else None
+                )
+                val = self._convert_temperature_value(
+                    raw_canonical_val,
+                    canonical_attr,
+                    self.entity_attr,
+                    step=key == "step",
+                )
+            else:
+                val = _get_capability_constraint(self.capability, key)
 
         # For
         # C and targetFoodProbeTemperatureC, use 0.0 as last resort if no API values
@@ -525,6 +842,37 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         """Update the current value."""
+        temperature_route = self._temperature_command_route()
+        legacy_ac_c_capability = self._legacy_ac_celsius_command_capability()
+        if legacy_ac_c_capability is not None and (
+            legacy_ac_c_capability.get("disabled") or self._is_disabled_by_trigger("targetTemperatureC")
+        ):
+            raise HomeAssistantError(
+                "'targetTemperatureC' cannot be adjusted in the current mode.",
+                translation_domain=DOMAIN,
+                translation_key="control_disabled_by_mode",
+                translation_placeholders={"attr": "targetTemperatureC"},
+            )
+        if self._is_temperature_attr(self.entity_attr):
+            if temperature_route is None:
+                raise HomeAssistantError(
+                    f"Temperature control '{self.entity_attr}' has no advertised writable capability.",
+                    translation_domain=DOMAIN,
+                    translation_key="command_not_supported_by_model",
+                    translation_placeholders={
+                        "attr": self.entity_attr,
+                        "model": str(self.get_appliance.model),
+                    },
+                )
+            canonical_attr, canonical_capability = temperature_route
+            if canonical_capability.get("disabled") or self._is_disabled_by_trigger(canonical_attr):
+                raise HomeAssistantError(
+                    f"'{canonical_attr}' cannot be adjusted in the current mode.",
+                    translation_domain=DOMAIN,
+                    translation_key="control_disabled_by_mode",
+                    translation_placeholders={"attr": canonical_attr},
+                )
+
         # Check if the capability is dynamically disabled by the current appliance
         # state (e.g. Fanspeed is disabled when Workmode=Auto or Workmode=Quiet).
         # This mirrors the trigger-based ``disabled: true`` declared in the API
@@ -542,8 +890,11 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         if self._is_locked_by_program():
             current_program = self._get_current_program_name() or "unknown"
             locked_value = self._get_locked_value()
-            if self.entity_attr == "targetFoodProbeTemperatureC":
-                food_probe_state = self.reported_state.get("foodProbeInsertionState")
+            if self.entity_attr in {
+                "targetFoodProbeTemperatureC",
+                "targetFoodProbeTemperatureF",
+            }:
+                food_probe_state = self._food_probe_insertion_state()
                 if food_probe_state == FOOD_PROBE_STATE_NOT_INSERTED:
                     raise HomeAssistantError(
                         "Food probe must be inserted to set target temperature.",
@@ -558,8 +909,9 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
                         translation_placeholders={"program": current_program},
                     )
                 else:
+                    unit_suffix = "\u00b0F" if self.entity_attr.endswith("F") else "\u00b0C"
                     raise HomeAssistantError(
-                        f"Food probe temperature locked at {locked_value}\u00b0C for program '{current_program}'",
+                        f"Food probe temperature locked at {locked_value}{unit_suffix} for program '{current_program}'",
                         translation_domain=DOMAIN,
                         translation_key="food_probe_locked_by_program",
                         translation_placeholders={
@@ -638,7 +990,7 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         # Both ``applianceState`` and ``mode`` are inspected because the
         # climate-entity OFF command optimistically writes ``mode=OFF`` before
         # the ``applianceState=Off`` SSE event arrives.
-        if self.entity_attr in _AC_TEMPERATURE_ATTRS:
+        if self._is_ac_target_temperature_control():
             appliance_state = self.reported_state.get("applianceState")
             mode_value = self.reported_state.get("mode")
             is_off = (isinstance(appliance_state, str) and appliance_state.upper() == "OFF") or (
@@ -672,57 +1024,86 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
                 translation_placeholders={"state": str(connectivity_state)},
             )
 
-        # Redirect ``targetTemperatureF`` writes to ``targetTemperatureC`` when
-        # the device populates only Celsius (Bogong AC). The signal is the
-        # same one the read-derive uses: live ``targetTemperatureC`` in
-        # reported state. Writing ``_f`` directly would be silently ignored
-        # by the device, leaving the slider stuck at the catalog default
-        # (#59). The off-guard above already covers both attrs, and the
-        # rate-limit + connectivity checks ran above this block.
-        if (
-            self.entity_attr == "targetTemperatureF"
-            and self.reported_state.get("targetTemperatureC") is not None
-            and self.reported_state.get("targetTemperatureF") is None
-        ):
+        if legacy_ac_c_capability is not None:
             try:
                 c_target = fahrenheit_to_celsius(float(value))
-
-            except TypeError:
-                c_target = None
-            except ValueError:
-                c_target = None
+            except TypeError, ValueError:
+                return
             if c_target is None:
                 return
-            appliance = self.get_appliance
-            c_capability: dict[str, Any] = self.capability
-            if hasattr(appliance, "data") and appliance.data:
-                caps = getattr(appliance.data, "capabilities", None) or {}
-                c_capability = caps.get("targetTemperatureC", self.capability)
-            formatted = format_command_for_appliance(c_capability, "targetTemperatureC", c_target)
+            formatted = format_command_for_appliance(
+                legacy_ac_c_capability,
+                "targetTemperatureC",
+                c_target,
+            )
             _LOGGER.debug(
-                "Redirecting %s write %s°F → targetTemperatureC %s°C (#59)",
+                "Redirecting %s write %s°F to targetTemperatureC %s°C (#59)",
                 self.entity_attr,
                 value,
                 c_target,
             )
-            # DAM AC commands remain nested under ``airConditioner``. The SDK
-            # adds the outer command envelope when it sends the request.
-            command: dict[str, Any] = {"targetTemperatureC": formatted}
-            if self.is_dam_appliance:
-                command = {"airConditioner": command}
             await execute_command_with_error_handling(
                 self.api,
                 self.pnc_id,
-                command,
+                {"targetTemperatureC": formatted},
                 "targetTemperatureC",
                 _LOGGER,
-                c_capability,
+                legacy_ac_c_capability,
             )
-            # Optimistically update ``targetTemperatureC`` so the read-derive
-            # picks up the new value before SSE confirms; otherwise the F
-            # slider snaps back to the previous derived value until the
-            # cloud event arrives.
             self._apply_optimistic_update("targetTemperatureC", c_target)
+            return
+
+        if temperature_route is not None:
+            canonical_attr, canonical_capability = temperature_route
+            canonical_value = self._convert_temperature_value(
+                value,
+                self.entity_attr,
+                canonical_attr,
+            )
+            command_capability = self._temperature_command_capability(
+                canonical_attr,
+                canonical_capability,
+            )
+            formatted = format_command_for_appliance(
+                command_capability,
+                canonical_attr,
+                canonical_value,
+                step_from_minimum=canonical_attr.endswith("F"),
+            )
+            command = self._temperature_command_payload(canonical_attr, formatted)
+            _LOGGER.debug(
+                "Routing %s=%s to canonical %s=%s with command %s",
+                self.entity_attr,
+                value,
+                canonical_attr,
+                formatted,
+                command,
+            )
+            try:
+                await execute_command_with_error_handling(
+                    self.api,
+                    self.pnc_id,
+                    command,
+                    canonical_attr,
+                    _LOGGER,
+                    command_capability,
+                )
+            except (AuthenticationError, HomeAssistantError) as command_ex:
+                auth_ex = command_ex if isinstance(command_ex, AuthenticationError) else command_ex.__cause__
+                if not isinstance(auth_ex, AuthenticationError):
+                    raise
+                _LOGGER.error(
+                    "Electrolux authentication error setting %s to %s",
+                    self.entity_attr,
+                    value,
+                )
+                cast_coordinator = cast(ElectroluxCoordinator, self.coordinator)
+                await cast_coordinator.handle_authentication_error(auth_ex)
+                return
+            self._apply_optimistic_update(canonical_attr, formatted)
+            cast_coordinator = cast(ElectroluxCoordinator, self.coordinator)
+            cast_coordinator.async_set_updated_data(cast_coordinator.data)
+            cast_coordinator._schedule_state_refresh(self.pnc_id)
             return
 
         # Remote control validation removed - API handles this with precise appliance-specific rules.
@@ -967,6 +1348,16 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         automations stop trying to write (#72).
         """
         if self._is_disabled_by_trigger():
+            return False
+        route = self._temperature_command_route()
+        if route is not None:
+            canonical_attr, capability = route
+            if capability.get("disabled") or self._is_disabled_by_trigger(canonical_attr):
+                return False
+        legacy_ac_c_capability = self._legacy_ac_celsius_command_capability()
+        if legacy_ac_c_capability is not None and (
+            legacy_ac_c_capability.get("disabled") or self._is_disabled_by_trigger("targetTemperatureC")
+        ):
             return False
         return super().available
 

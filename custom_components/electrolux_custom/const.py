@@ -231,6 +231,33 @@ TEMP_OVEN_STEP = 5.0  # Typical oven temperature step increment
 TEMP_PROBE_MAX_C = 99.0  # Typical food probe maximum in Celsius
 TEMP_PROBE_MAX_F = 210.0  # Typical food probe maximum in Fahrenheit (~99°C)
 
+# Writable cooking-temperature controls exposed in companion unit pairs. The
+# API may advertise only one side while still reporting both values.
+TEMPERATURE_UNIT_PAIRS: dict[str, str] = {
+    "targetTemperatureC": "targetTemperatureF",
+    "targetTemperatureF": "targetTemperatureC",
+    "targetFoodProbeTemperatureC": "targetFoodProbeTemperatureF",
+    "targetFoodProbeTemperatureF": "targetFoodProbeTemperatureC",
+}
+
+TEMPERATURE_UNIT_PAIR_APPLIANCE_TYPES: frozenset[str] = frozenset(
+    {
+        "ov",
+        "so",
+    }
+)
+
+LEGACY_AC_TEMPERATURE_APPLIANCE_TYPES: frozenset[str] = frozenset(
+    {
+        "ac",
+        "ca",
+        "azul",
+        "bogong",
+        "panther",
+        "telica",
+    }
+)
+
 # Default number entity fallbacks (for non-temperature entities)
 DEFAULT_NUMBER_MAX = 100.0
 DEFAULT_NUMBER_MIN = 0.0
