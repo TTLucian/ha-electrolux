@@ -2214,6 +2214,7 @@ class TestNumberMissingCoverage:
         )
         entity._is_locked_by_program = MagicMock(return_value=False)
         entity._is_disabled_by_trigger = MagicMock(return_value=False)
+        setattr(entity.get_appliance, "appliance_type", "AC")
         entity.reported_state = {
             "connectivityState": "Connected",
             "applianceState": "running",
@@ -2272,6 +2273,7 @@ class TestNumberMissingCoverage:
         entity._is_disabled_by_trigger = MagicMock(return_value=False)
         entity._is_supported_by_program = MagicMock(return_value=True)
         entity._apply_optimistic_update = MagicMock()
+        setattr(entity.get_appliance, "appliance_type", "AC")
         # Live C value in reported state is the production signal that
         # triggers the redirect (mirrors the read-derive guard).
         entity.reported_state = {
@@ -2321,6 +2323,7 @@ class TestNumberMissingCoverage:
         entity._is_locked_by_program = MagicMock(return_value=False)
         entity._is_disabled_by_trigger = MagicMock(return_value=False)
         entity._is_supported_by_program = MagicMock(return_value=True)
+        setattr(entity.get_appliance, "appliance_type", "AC")
         # No targetTemperatureC in reported state → F entity is canonical.
         entity.reported_state = {
             "connectivityState": "Connected",
@@ -2344,6 +2347,62 @@ class TestNumberMissingCoverage:
         assert len(sent) == 1
         attr, _ = sent[0]
         assert attr == "targetTemperatureF"
+
+    @pytest.mark.asyncio
+    async def test_set_native_value_ca_mirrored_f_routes_to_c_only_capability(
+        self,
+        mock_coordinator,
+    ) -> None:
+        """Reported F mirrors do not make an unadvertised CA F capability writable."""
+        from custom_components.electrolux_custom import number as number_module
+
+        entity = self._make_entity(
+            mock_coordinator,
+            entity_attr="targetTemperatureF",
+            capability={
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 60,
+                "max": 86,
+                "step": 1,
+            },
+        )
+        setattr(entity.get_appliance, "appliance_type", "CA")
+        entity.get_appliance.data.capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 16,
+                "max": 30,
+                "step": 1,
+            }
+        }
+        entity.get_appliance.data.get_capability.side_effect = entity.get_appliance.data.capabilities.get
+        entity._is_locked_by_program = MagicMock(return_value=False)
+        entity._is_disabled_by_trigger = MagicMock(return_value=False)
+        entity._is_supported_by_program = MagicMock(return_value=True)
+        entity._apply_optimistic_update = MagicMock()
+        entity.reported_state = {
+            "connectivityState": "connected",
+            "applianceState": "running",
+            "targetTemperatureC": 24,
+            "targetTemperatureF": 75.2,
+        }
+
+        sent: list = []
+
+        async def fake_execute(client, pnc_id, command, attr, logger, capability):
+            sent.append((attr, command))
+
+        with patch.object(
+            number_module,
+            "execute_command_with_error_handling",
+            side_effect=fake_execute,
+        ):
+            await entity.async_set_native_value(77)
+
+        assert sent == [("targetTemperatureC", {"targetTemperatureC": 25})]
+        entity._apply_optimistic_update.assert_called_once_with("targetTemperatureC", 25.0)
 
     # Issue #72: number entity unavailable when current state disables it
     def test_available_false_when_disabled_by_trigger(self, mock_coordinator):
@@ -2392,8 +2451,13 @@ class TestNumberMissingCoverage:
         assert entity.available is False
 
     # Bug 4 / PR #63: AC target temperature off-state guard
+    @pytest.mark.parametrize("appliance_type", ["AC", "CA", "Azul", "Bogong", "Panther", "Telica"])
     @pytest.mark.asyncio
-    async def test_set_native_value_target_temp_raises_when_appliance_off(self, mock_coordinator):
+    async def test_set_native_value_target_temp_raises_when_appliance_off(
+        self,
+        mock_coordinator,
+        appliance_type,
+    ):
         """targetTemperatureC slider while applianceState=off must raise.
 
         Mirrors the climate-entity off-state guard. The Electrolux API returns
@@ -2408,6 +2472,7 @@ class TestNumberMissingCoverage:
         )
         entity._is_locked_by_program = MagicMock(return_value=False)
         entity._is_supported_by_program = MagicMock(return_value=True)
+        setattr(entity.get_appliance, "appliance_type", appliance_type)
         entity.reported_state = {
             "connectivityState": "Connected",
             "applianceState": "off",
@@ -2416,8 +2481,13 @@ class TestNumberMissingCoverage:
         with pytest.raises(HomeAssistantError, match="appliance is off"):
             await entity.async_set_native_value(24.0)
 
+    @pytest.mark.parametrize("appliance_type", ["AC", "CA", "Azul", "Bogong", "Panther", "Telica"])
     @pytest.mark.asyncio
-    async def test_set_native_value_target_temp_raises_when_mode_off_optimistic(self, mock_coordinator):
+    async def test_set_native_value_target_temp_raises_when_mode_off_optimistic(
+        self,
+        mock_coordinator,
+        appliance_type,
+    ):
         """Off-state guard must trip on the optimistic ``mode=OFF`` write too.
 
         ``async_set_hvac_mode(HVACMode.OFF)`` writes ``mode=OFF`` to the local
@@ -2433,6 +2503,7 @@ class TestNumberMissingCoverage:
         )
         entity._is_locked_by_program = MagicMock(return_value=False)
         entity._is_supported_by_program = MagicMock(return_value=True)
+        setattr(entity.get_appliance, "appliance_type", appliance_type)
         entity.reported_state = {
             "connectivityState": "Connected",
             "applianceState": "running",  # SSE not yet arrived
@@ -2640,6 +2711,595 @@ class TestUserSelectionsProgramUidGate:
 
         _, command = api.execute_appliance_command.call_args[0]
         assert command == {"userSelections": {"autoDoorOpener": 20}}
+
+
+class TestTemperatureUnitRouting:
+    """Capability-driven C/F temperature reads and writes."""
+
+    @staticmethod
+    def _capability_at(capabilities: dict, path: str) -> dict | None:
+        if path in capabilities:
+            direct_value = capabilities[path]
+            return direct_value if isinstance(direct_value, dict) else None
+        value: object = capabilities
+        for part in path.split("/"):
+            if not isinstance(value, dict):
+                return None
+            value = value.get(part)
+        return value if isinstance(value, dict) else None
+
+    @classmethod
+    def _coordinator(
+        cls,
+        capabilities: dict,
+        *,
+        appliance_type: str = "OV",
+        model: str = "TEST_MODEL",
+    ):
+        coordinator = MagicMock()
+        coordinator.hass = MagicMock()
+        coordinator.hass.loop = MagicMock()
+        coordinator.hass.loop.time.return_value = 1_000_000.0
+        coordinator.config_entry = MagicMock()
+        coordinator._last_update_times = {}
+        appliance = MagicMock()
+        appliance.model = model
+        appliance.appliance_type = appliance_type
+        appliance.data.capabilities = capabilities
+        appliance.data.get_capability.side_effect = lambda path: cls._capability_at(capabilities, path)
+        appliances = MagicMock()
+        appliances.get_appliance.return_value = appliance
+        coordinator.data = {"appliances": appliances}
+        return coordinator
+
+    @staticmethod
+    def _entity(
+        coordinator,
+        entity_attr: str,
+        reported: dict,
+        *,
+        pnc_id: str = "TEST_PNC",
+        entity_source: str | None = None,
+        unit: UnitOfTemperature = UnitOfTemperature.CELSIUS,
+    ) -> tuple[ElectroluxNumber, AsyncMock]:
+        appliance = coordinator.data["appliances"].get_appliance("TEST_PNC")
+        path = f"{entity_source}/{entity_attr}" if entity_source else entity_attr
+        live_capability = appliance.data.get_capability(path)
+        capability = (
+            live_capability if isinstance(live_capability, dict) else {"access": "readwrite", "type": "temperature"}
+        )
+        entity = ElectroluxNumber(
+            coordinator=coordinator,
+            name="Temperature",
+            config_entry=coordinator.config_entry,
+            pnc_id=pnc_id,
+            entity_type=NUMBER,
+            entity_name="temperature",
+            entity_attr=entity_attr,
+            entity_source=entity_source,
+            capability=capability,
+            unit=unit,
+            device_class=NumberDeviceClass.TEMPERATURE,
+            entity_category=None,
+            icon="mdi:thermometer",
+        )
+        entity.api = MagicMock()
+        entity.api.execute_appliance_command = AsyncMock(return_value={"result": "ok"})
+        entity._rate_limit_command = AsyncMock()
+        entity._is_disabled_by_trigger = MagicMock(return_value=False)
+        entity.appliance_status = {"properties": {"reported": reported}}
+        entity.reported_state = reported
+        return entity, entity.api.execute_appliance_command
+
+    @pytest.mark.asyncio
+    async def test_c_only_oven_mirrors_f_but_routes_f_commands_to_c(self):
+        """A reported F mirror must not be treated as a writable capability."""
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 30,
+                "max": 230,
+                "step": 5,
+                "default": 150,
+            },
+            "targetFoodProbeTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 30,
+                "max": 99,
+                "step": 1,
+                "default": 60,
+            },
+            "program": {
+                "values": {
+                    "TRUE_FAN": {
+                        "targetTemperatureC": {
+                            "access": "readwrite",
+                            "min": 30,
+                            "max": 230,
+                            "step": 5,
+                            "default": 150,
+                        },
+                        "targetFoodProbeTemperatureC": {
+                            "access": "readwrite",
+                            "min": 30,
+                            "max": 99,
+                            "step": 1,
+                            "default": 60,
+                        },
+                    }
+                }
+            },
+        }
+        reported = {
+            "connectivityState": "connected",
+            "temperatureRepresentation": "CELSIUS",
+            "program": "TRUE_FAN",
+            "targetTemperatureC": 150,
+            "targetTemperatureF": 302,
+            "targetFoodProbeTemperatureC": 79,
+            "targetFoodProbeTemperatureF": 174.2,
+            "foodProbeInsertionState": "NOT_INSERTED",
+        }
+        coordinator = self._coordinator(capabilities, model="OV-944188772")
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureF",
+            reported,
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+
+        assert entity.native_value == 302.0
+        assert entity.native_min_value == 86.0
+        assert entity.native_max_value == 446.0
+        assert entity.native_step == 9.0
+
+        await entity.async_set_native_value(311)
+
+        _, command = execute.call_args[0]
+        assert command == {"targetTemperatureC": 155}
+        assert entity.reported_state["targetTemperatureC"] == 155
+        coordinator.async_set_updated_data.assert_called_once_with(coordinator.data)
+        coordinator._schedule_state_refresh.assert_called_once_with("TEST_PNC")
+
+        probe, _ = self._entity(
+            coordinator,
+            "targetFoodProbeTemperatureF",
+            reported,
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+        assert probe.native_value == 140.0
+        assert probe.native_min_value == 140.0
+        assert probe.native_max_value == 140.0
+        assert probe.native_step == 1.8
+
+    def test_missing_reported_c_value_uses_converted_live_default(self):
+        """A synthetic F control falls back to the canonical C capability default."""
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "default": 150,
+                "min": 30,
+                "max": 230,
+                "step": 5,
+            }
+        }
+        coordinator = self._coordinator(capabilities)
+        entity, _ = self._entity(
+            coordinator,
+            "targetTemperatureF",
+            {"connectivityState": "connected"},
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+
+        assert entity.native_value == 302.0
+
+    @pytest.mark.asyncio
+    async def test_f_only_oven_exposes_and_routes_c_companion(self):
+        """The inverse route supports F-only appliance capabilities."""
+        capabilities = {
+            "targetTemperatureF": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 86,
+                "max": 446,
+                "step": 9,
+                "default": 302,
+            },
+        }
+        reported = {
+            "connectivityState": "connected",
+            "temperatureRepresentation": "FAHRENHEIT",
+            "targetTemperatureC": 150,
+            "targetTemperatureF": 302,
+        }
+        coordinator = self._coordinator(capabilities)
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureC",
+            reported,
+        )
+
+        assert entity.native_value == 150.0
+        assert entity.native_min_value == 30.0
+        assert entity.native_max_value == 230.0
+        assert entity.native_step == 5.0
+
+        await entity.async_set_native_value(155)
+
+        _, command = execute.call_args[0]
+        assert command == {"targetTemperatureF": 311}
+
+    @pytest.mark.asyncio
+    async def test_f_companion_keeps_misaligned_c_api_step_alignment(self):
+        """C APIs with converted fractional minima retain whole-degree steps."""
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 15.56,
+                "max": 32.22,
+                "step": 1,
+            }
+        }
+        reported = {
+            "connectivityState": "connected",
+            "temperatureRepresentation": "CELSIUS",
+            "targetTemperatureC": 24,
+            "targetTemperatureF": 75.2,
+        }
+        coordinator = self._coordinator(capabilities, appliance_type="OV")
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureF",
+            reported,
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+
+        await entity.async_set_native_value(75)
+
+        _, command = execute.call_args[0]
+        assert command == {"targetTemperatureC": 24}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("representation", "entity_attr", "value", "command"),
+        [
+            ("CELSIUS", "targetTemperatureF", 311, {"targetTemperatureC": 155}),
+            ("FAHRENHEIT", "targetTemperatureC", 155, {"targetTemperatureF": 311}),
+            ("FAHRENHEIT", "targetTemperatureF", 311, {"targetTemperatureF": 311}),
+        ],
+    )
+    async def test_representation_selects_route_when_both_units_are_advertised(
+        self,
+        representation: str,
+        entity_attr: str,
+        value: int,
+        command: dict,
+    ):
+        """temperatureRepresentation resolves otherwise ambiguous dual capabilities."""
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 30,
+                "max": 230,
+                "step": 5,
+            },
+            "targetTemperatureF": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 86,
+                "max": 446,
+                "step": 9,
+            },
+        }
+        reported = {
+            "connectivityState": "connected",
+            "temperatureRepresentation": representation,
+            "targetTemperatureC": 150,
+            "targetTemperatureF": 302,
+        }
+        coordinator = self._coordinator(capabilities)
+        unit = UnitOfTemperature.FAHRENHEIT if entity_attr.endswith("F") else UnitOfTemperature.CELSIUS
+        entity, execute = self._entity(
+            coordinator,
+            entity_attr,
+            reported,
+            unit=unit,
+        )
+
+        await entity.async_set_native_value(value)
+
+        _, sent_command = execute.call_args[0]
+        assert sent_command == command
+
+    @pytest.mark.asyncio
+    async def test_nested_oven_route_uses_compartment_scope_and_program_constraints(self):
+        """Structured ovens keep the command nested under their compartment."""
+        capabilities = {
+            "upperOven": {
+                "targetTemperatureC": {
+                    "access": "readwrite",
+                    "type": "temperature",
+                    "min": 80,
+                    "max": 230,
+                    "step": 5,
+                },
+                "targetFoodProbeTemperatureC": {
+                    "access": "readwrite",
+                    "type": "temperature",
+                    "min": 30,
+                    "max": 99,
+                    "step": 1,
+                },
+                "program": {
+                    "access": "readwrite",
+                    "type": "string",
+                    "values": {
+                        "STEAMIFY": {
+                            "upperOven/targetTemperatureC": {
+                                "access": "readwrite",
+                                "min": 80,
+                                "max": 230,
+                                "step": 5,
+                            },
+                            "upperOven/targetFoodProbeTemperatureC": {
+                                "access": "readwrite",
+                                "default": 60,
+                                "min": 30,
+                                "max": 99,
+                                "step": 1,
+                            },
+                        }
+                    },
+                },
+            }
+        }
+        reported = {
+            "connectivityState": "connected",
+            "temperatureRepresentation": "CELSIUS",
+            "applianceState": "OFF",
+            "upperOven": {
+                "program": "STEAMIFY",
+                "targetTemperatureC": 180,
+                "targetTemperatureF": 356,
+                "targetFoodProbeTemperatureC": 60,
+                "targetFoodProbeTemperatureF": 140,
+                "foodProbeInsertionState": "NOT_INSERTED",
+            },
+        }
+        coordinator = self._coordinator(capabilities, appliance_type="SO")
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureF",
+            reported,
+            entity_source="upperOven",
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+
+        await entity.async_set_native_value(392)
+
+        _, command = execute.call_args[0]
+        assert command == {"upperOven": {"targetTemperatureC": 200}}
+        assert entity.reported_state["upperOven"]["targetTemperatureC"] == 200
+
+        probe, _ = self._entity(
+            coordinator,
+            "targetFoodProbeTemperatureF",
+            reported,
+            entity_source="upperOven",
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+        assert probe.native_value == 140.0
+        assert probe.native_min_value == 140.0
+        assert probe.native_max_value == 140.0
+
+    @pytest.mark.asyncio
+    async def test_air_conditioner_uses_original_number_command_path(self):
+        """Air conditioners are outside cooking C/F companion routing."""
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 16,
+                "max": 30,
+                "step": 1,
+            }
+        }
+        reported = {
+            "connectivityState": "connected",
+            "temperatureRepresentation": "CELSIUS",
+            "applianceState": "running",
+            "targetTemperatureC": 23,
+            "targetTemperatureF": 73.4,
+        }
+        coordinator = self._coordinator(capabilities, appliance_type="AC")
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureC",
+            reported,
+        )
+
+        assert entity._temperature_command_route() is None
+
+        await entity.async_set_native_value(24)
+
+        _, command = execute.call_args[0]
+        assert command == {"targetTemperatureC": 24}
+        coordinator.async_set_updated_data.assert_not_called()
+        coordinator._schedule_state_refresh.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_ac_f_control_stays_direct_when_f_capability_is_live(self):
+        """A genuinely F-writable AC keeps its direct F number control."""
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 16,
+                "max": 30,
+                "step": 1,
+            },
+            "targetTemperatureF": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 60,
+                "max": 86,
+                "step": 1,
+            },
+        }
+        reported = {
+            "connectivityState": "connected",
+            "applianceState": "running",
+            "targetTemperatureC": 23,
+            "targetTemperatureF": 73.4,
+        }
+        coordinator = self._coordinator(capabilities, appliance_type="AC")
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureF",
+            reported,
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+
+        assert entity._temperature_command_route() is None
+        assert entity._legacy_ac_celsius_command_capability() is None
+
+        await entity.async_set_native_value(75)
+
+        _, command = execute.call_args[0]
+        assert command == {"targetTemperatureF": 75}
+
+    def test_ac_f_control_unavailable_when_c_only_canonical_capability_disabled(self):
+        """Issue #72 follows the C route when the F AC field is only a mirror."""
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "disabled": True,
+                "min": 16,
+                "max": 30,
+                "step": 1,
+            }
+        }
+        reported = {
+            "connectivityState": "connected",
+            "applianceState": "running",
+            "targetTemperatureC": 24,
+            "targetTemperatureF": 75.2,
+        }
+        coordinator = self._coordinator(capabilities, appliance_type="CA")
+        entity, _ = self._entity(
+            coordinator,
+            "targetTemperatureF",
+            reported,
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+        entity._is_disabled_by_trigger = MagicMock(return_value=False)
+
+        assert entity.available is False
+
+    @pytest.mark.asyncio
+    async def test_refrigerator_temperature_uses_original_number_path(self):
+        """Fridge compartment controls are outside C/F companion routing."""
+        capabilities = {
+            "freezer": {
+                "targetTemperatureC": {
+                    "access": "readwrite",
+                    "type": "temperature",
+                    "min": -23,
+                    "max": -13,
+                    "step": 1,
+                }
+            }
+        }
+        reported = {
+            "connectivityState": "connected",
+            "freezer": {
+                "targetTemperatureC": -18,
+            },
+        }
+        coordinator = self._coordinator(capabilities, appliance_type="CR")
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureC",
+            reported,
+            entity_source="freezer",
+        )
+
+        assert entity._temperature_command_route() is None
+        assert entity.native_value == -18.0
+        assert entity.native_min_value == -23.0
+        assert entity.native_max_value == -13.0
+
+        await entity.async_set_native_value(-17)
+
+        _, command = execute.call_args[0]
+        assert command == {"freezer": {"targetTemperatureC": -17}}
+        coordinator.async_set_updated_data.assert_not_called()
+        coordinator._schedule_state_refresh.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_reported_temperature_without_live_capability_is_not_writable(self):
+        """Known capability inventories outrank reported mirror values."""
+        reported = {
+            "connectivityState": "connected",
+            "targetTemperatureC": 150,
+            "targetTemperatureF": 302,
+        }
+        coordinator = self._coordinator({})
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureF",
+            reported,
+            unit=UnitOfTemperature.FAHRENHEIT,
+        )
+
+        with pytest.raises(HomeAssistantError, match="no advertised writable capability"):
+            await entity.async_set_native_value(311)
+
+        execute.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_temperature_authentication_error_requests_reauthentication(self):
+        """Temperature routing preserves the generic command auth recovery."""
+        from custom_components.electrolux_custom.util import AuthenticationError
+
+        capabilities = {
+            "targetTemperatureC": {
+                "access": "readwrite",
+                "type": "temperature",
+                "min": 30,
+                "max": 230,
+                "step": 5,
+            }
+        }
+        coordinator = self._coordinator(capabilities)
+        coordinator.handle_authentication_error = AsyncMock()
+        entity, execute = self._entity(
+            coordinator,
+            "targetTemperatureC",
+            {
+                "connectivityState": "connected",
+                "targetTemperatureC": 150,
+            },
+        )
+        execute.side_effect = AuthenticationError("expired")
+
+        await entity.async_set_native_value(155)
+
+        coordinator.handle_authentication_error.assert_awaited_once()
+        assert entity.reported_state["targetTemperatureC"] == 150
+
+
+class TestUserSelectionsProgramUidGateContinued:
+    """Additional program-level userSelections write regressions."""
+
+    _coordinator_with = staticmethod(TestUserSelectionsProgramUidGate._coordinator_with)
+    _entity = staticmethod(TestUserSelectionsProgramUidGate._entity)
 
     @pytest.mark.asyncio
     async def test_appliance_level_key_warns_that_the_cloud_may_ignore_it(self, caplog):

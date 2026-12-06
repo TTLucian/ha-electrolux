@@ -182,6 +182,35 @@ class TestElectroluxClimate:
         assert climate_entity_f.native_temperature_unit == UnitOfTemperature.FAHRENHEIT
         assert climate_entity_f._attr_native_temperature_unit == UnitOfTemperature.FAHRENHEIT
 
+    def test_temperature_unit_prefers_celsius_when_both_capabilities_exist(
+        self,
+        mock_appliance,
+        mock_coordinator,
+    ):
+        """Dual-unit AC capabilities keep the climate entity on its C path."""
+        entity = ElectroluxClimate(
+            coordinator=mock_coordinator,
+            name="Test AC",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id=mock_appliance.pnc_id,
+            entity_type=CLIMATE,
+            entity_name="climate",
+            entity_attr="climate",
+            entity_source=None,
+            capability={
+                "targetTemperatureC": {"min": 16, "max": 30, "step": 1},
+                "targetTemperatureF": {"min": 60, "max": 86, "step": 1},
+            },
+            unit=None,
+            device_class=None,
+            entity_category=None,
+            icon="mdi:air-conditioner",
+            catalog_entry=None,
+        )
+
+        assert entity.native_temperature_unit == UnitOfTemperature.CELSIUS
+        assert entity._temp_suffix == "C"
+
     def test_temperature_unit_default_empty_capabilities(self, mock_coordinator):
         """Test temperature unit defaults to Celsius when capabilities have no temperature entry."""
         entity = ElectroluxClimate(

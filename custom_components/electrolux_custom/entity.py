@@ -193,17 +193,7 @@ class ElectroluxEntity(CoordinatorEntity):
             self._reported_state_cache = self.appliance_status.get("properties", {}).get("reported", {})
 
         # Performance cache: program support/constraints (cleared on program change)
-        # Initialize from current program if available (check multiple locations)
-        program_key = self._reported_state_cache.get("program")
-        if not program_key:
-            user_selections = self._reported_state_cache.get("userSelections", {})
-            if isinstance(user_selections, dict):
-                program_key = user_selections.get("programUID")
-        if not program_key:
-            cycle_personalization = self._reported_state_cache.get("cyclePersonalization", {})
-            if isinstance(cycle_personalization, dict):
-                program_key = cycle_personalization.get("programUID")
-        self._program_cache_key: str | None = program_key
+        self._program_cache_key = self._get_current_program_name()
         self._is_supported_cache: bool | None = None
         self._constraints_cache: dict[str, Any] = {}
 
@@ -340,18 +330,8 @@ class ElectroluxEntity(CoordinatorEntity):
         else:
             self._reported_state_cache = {}
 
-        # Performance: Invalidate program caches if program changed
-        # Check multiple locations where program might be stored
-        current_program = self._reported_state_cache.get("program")
-        if not current_program:
-            user_selections = self._reported_state_cache.get("userSelections", {})
-            if isinstance(user_selections, dict):
-                current_program = user_selections.get("programUID")
-        if not current_program:
-            cycle_personalization = self._reported_state_cache.get("cyclePersonalization", {})
-            if isinstance(cycle_personalization, dict):
-                current_program = cycle_personalization.get("programUID")
-
+        # Performance: Invalidate program caches if program changed.
+        current_program = self._get_current_program_name()
         if current_program != self._program_cache_key:
             self._program_cache_key = current_program
             self._is_supported_cache = None
@@ -669,7 +649,7 @@ class ElectroluxEntity(CoordinatorEntity):
             # back is a lightweight in-place update (same object reference).
             self.coordinator.async_set_updated_data(self.coordinator.data)
 
-    def _is_disabled_by_trigger(self) -> bool:
+    def _is_disabled_by_trigger(self, attr_name: str | None = None) -> bool:
         """Return True if this entity's attribute is dynamically disabled by a trigger.
 
         Some appliances declare triggers on one capability (e.g. Workmode) whose
@@ -681,7 +661,7 @@ class ElectroluxEntity(CoordinatorEntity):
         Only ``{operand_1: "value", operand_2: X, operator: "eq"}`` conditions are
         evaluated — these cover all known trigger shapes in the wild.
         """
-        attr_name = self.entity_attr
+        attr_name = attr_name or self.entity_attr
         if not attr_name:
             return False
 
@@ -1364,6 +1344,18 @@ class ElectroluxEntity(CoordinatorEntity):
 
         capabilities = appliance_data.capabilities
 
+        if self.entity_source:
+            scoped_capabilities: Any = capabilities
+            for part in self.entity_source.split("/"):
+                if not isinstance(scoped_capabilities, dict):
+                    scoped_capabilities = None
+                    break
+                scoped_capabilities = scoped_capabilities.get(part)
+            if isinstance(scoped_capabilities, dict):
+                program_caps = scoped_capabilities.get("program", {}).get("values", {}).get(current_program, {})
+                if program_caps:
+                    return program_caps
+
         # Try "program" location first (ovens, dishwashers, washers)
         program_caps = capabilities.get("program", {}).get("values", {}).get(current_program, {})
         if program_caps:
@@ -1391,6 +1383,18 @@ class ElectroluxEntity(CoordinatorEntity):
         Returns:
             str | None: The current program name, or None if not found
         """
+        if self.entity_source:
+            scoped_state: Any = self.reported_state
+            for part in self.entity_source.split("/"):
+                if not isinstance(scoped_state, dict):
+                    scoped_state = None
+                    break
+                scoped_state = scoped_state.get(part)
+            if isinstance(scoped_state, dict):
+                current_program = scoped_state.get("program")
+                if current_program:
+                    return current_program
+
         # Try "program" location first (ovens, dishwashers)
         current_program = self.reported_state.get("program")
         if current_program:
@@ -1431,19 +1435,7 @@ class ElectroluxEntity(CoordinatorEntity):
             self._is_supported_cache = True
             return True
 
-        # Get current program from various possible locations
-        # Different appliance types store program in different places
-        current_program = self.reported_state.get("program")
-        if not current_program:
-            # Try userSelections/programUID (used by dryers)
-            user_selections = self.reported_state.get("userSelections", {})
-            if isinstance(user_selections, dict):
-                current_program = user_selections.get("programUID")
-        if not current_program:
-            # Try cyclePersonalization/programUID (alternative location)
-            cycle_personalization = self.reported_state.get("cyclePersonalization", {})
-            if isinstance(cycle_personalization, dict):
-                current_program = cycle_personalization.get("programUID")
+        current_program = self._get_current_program_name()
 
         if not current_program:
             self._is_supported_cache = True
@@ -1467,7 +1459,10 @@ class ElectroluxEntity(CoordinatorEntity):
             if self.entity_attr.endswith("TemperatureF") or self.entity_attr.endswith("FoodProbeTemperatureF"):
                 # F entity: check for C counterpart
                 counterpart_attr = self.entity_attr[:-1] + "C"
-                entity_found = counterpart_attr in program_caps
+                counterpart_path = (
+                    f"{self.entity_source}/{counterpart_attr}" if self.entity_source else counterpart_attr
+                )
+                entity_found = counterpart_path in program_caps or counterpart_attr in program_caps
                 if entity_found:
                     _LOGGER.debug(
                         "F entity %s supported via C counterpart %s in program %s",
@@ -1478,7 +1473,10 @@ class ElectroluxEntity(CoordinatorEntity):
             elif self.entity_attr.endswith("TemperatureC") or self.entity_attr.endswith("FoodProbeTemperatureC"):
                 # C entity: check for F counterpart
                 counterpart_attr = self.entity_attr[:-1] + "F"
-                entity_found = counterpart_attr in program_caps
+                counterpart_path = (
+                    f"{self.entity_source}/{counterpart_attr}" if self.entity_source else counterpart_attr
+                )
+                entity_found = counterpart_path in program_caps or counterpart_attr in program_caps
                 if entity_found:
                     _LOGGER.debug(
                         "C entity %s supported via F counterpart %s in program %s",
@@ -1503,11 +1501,17 @@ class ElectroluxEntity(CoordinatorEntity):
             if self.entity_attr.endswith("TemperatureF") or self.entity_attr.endswith("FoodProbeTemperatureF"):
                 # F entity: try C counterpart
                 counterpart_attr = self.entity_attr[:-1] + "C"
-                entity_cap = program_caps.get(counterpart_attr)
+                counterpart_path = (
+                    f"{self.entity_source}/{counterpart_attr}" if self.entity_source else counterpart_attr
+                )
+                entity_cap = program_caps.get(counterpart_path) or program_caps.get(counterpart_attr)
             elif self.entity_attr.endswith("TemperatureC") or self.entity_attr.endswith("FoodProbeTemperatureC"):
                 # C entity: try F counterpart
                 counterpart_attr = self.entity_attr[:-1] + "F"
-                entity_cap = program_caps.get(counterpart_attr)
+                counterpart_path = (
+                    f"{self.entity_source}/{counterpart_attr}" if self.entity_source else counterpart_attr
+                )
+                entity_cap = program_caps.get(counterpart_path) or program_caps.get(counterpart_attr)
         disabled = False
         if isinstance(entity_cap, dict):
             disabled = entity_cap.get("disabled", False)
@@ -1647,6 +1651,28 @@ class ElectroluxEntity(CoordinatorEntity):
             return True
         return not found_program_metadata
 
+    def _get_program_constraint_for_attr(self, attr_name: str, key: str) -> int | float | str | bool | None:
+        """Get one program constraint for a specific entity attribute."""
+        current_program = self._get_current_program_name()
+        if not current_program:
+            return None
+
+        try:
+            program_caps = self._get_program_capabilities(current_program)
+        except AttributeError:
+            return None
+        except KeyError:
+            return None
+        if not program_caps:
+            return None
+
+        full_attr_path = f"{self.entity_source}/{attr_name}" if self.entity_source else attr_name
+        for path in (full_attr_path, attr_name):
+            capability = program_caps.get(path)
+            if isinstance(capability, dict) and key in capability:
+                return capability[key]
+        return None
+
     def _get_program_constraint(self, key: str) -> int | float | str | bool | None:
         """Get a specific constraint (min/max/step) for the current program.
 
@@ -1660,29 +1686,13 @@ class ElectroluxEntity(CoordinatorEntity):
         if key in self._constraints_cache:
             return self._constraints_cache[key]
 
-        # Compute constraint value
-        # Get current program from various possible locations
-        current_program = self.reported_state.get("program")
-        if not current_program:
-            user_selections = self.reported_state.get("userSelections", {})
-            if isinstance(user_selections, dict):
-                current_program = user_selections.get("programUID")
-        if not current_program:
-            cycle_personalization = self.reported_state.get("cyclePersonalization", {})
-            if isinstance(cycle_personalization, dict):
-                current_program = cycle_personalization.get("programUID")
-
+        current_program = self._get_current_program_name()
         if not current_program:
             return None
 
         try:
-            # Get program-specific capabilities from the correct location
-            program_caps = self._get_program_capabilities(current_program)
-            if not program_caps:
-                return None
-
-            # Try to get constraint for the entity's attribute
-            value = program_caps.get(self.entity_attr, {}).get(key)
+            # Try to get constraint for the entity's full path, then leaf attr.
+            value = self._get_program_constraint_for_attr(self.entity_attr, key)
 
             # If not found and this is a temperature entity, try the other unit
             # API may provide constraints in only C or only F depending on appliance region
@@ -1690,7 +1700,7 @@ class ElectroluxEntity(CoordinatorEntity):
                 if self.entity_attr.endswith("TemperatureF") or self.entity_attr.endswith("FoodProbeTemperatureF"):
                     # F entity: try C counterpart
                     counterpart_attr = self.entity_attr[:-1] + "C"  # temperatureF -> temperatureC
-                    value = program_caps.get(counterpart_attr, {}).get(key)
+                    value = self._get_program_constraint_for_attr(counterpart_attr, key)
                     if value is not None:
                         _LOGGER.debug(
                             "Using C constraint for F entity %s: %s=%s (from %s)",
@@ -1702,7 +1712,7 @@ class ElectroluxEntity(CoordinatorEntity):
                 elif self.entity_attr.endswith("TemperatureC") or self.entity_attr.endswith("FoodProbeTemperatureC"):
                     # C entity: try F counterpart
                     counterpart_attr = self.entity_attr[:-1] + "F"  # temperatureC -> temperatureF
-                    value = program_caps.get(counterpart_attr, {}).get(key)
+                    value = self._get_program_constraint_for_attr(counterpart_attr, key)
                     if value is not None:
                         _LOGGER.debug(
                             "Using F constraint for C entity %s: %s=%s (from %s)",

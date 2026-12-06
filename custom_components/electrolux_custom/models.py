@@ -30,6 +30,8 @@ from .const import (
     SENSOR,
     STATIC_ATTRIBUTES,
     SWITCH,
+    TEMPERATURE_UNIT_PAIR_APPLIANCE_TYPES,
+    TEMPERATURE_UNIT_PAIRS,
     TEXT,
 )
 from .model import ElectroluxDevice
@@ -96,6 +98,15 @@ class ApplianceState(TypedDict, total=False):
 # ``state_path`` would otherwise cause an unadvertised command entity to be
 # created on appliances that report ``Fanspeed`` but only advertise that key.
 CAPABILITY_REQUIRED_CATALOG_KEYS: frozenset[str] = frozenset({"targetMicrowavePower", "FanSpeed"})
+
+
+def _temperature_counterpart_path(catalog_key: str) -> str | None:
+    """Return the companion unit capability path for a writable temperature key."""
+    source, separator, leaf = catalog_key.rpartition("/")
+    counterpart = TEMPERATURE_UNIT_PAIRS.get(leaf)
+    if counterpart is None:
+        return None
+    return f"{source}/{counterpart}" if separator else counterpart
 
 
 class ApplianceData:
@@ -890,6 +901,15 @@ class Appliance:
                 is_always_created_entity = catalog_key == "manualSync" or (
                     has_food_probe and catalog_key in {"displayFoodProbeTemperatureF", "displayFoodProbeTemperatureC"}
                 )
+                temperature_counterpart_path = _temperature_counterpart_path(catalog_key)
+                counterpart_capability = (
+                    self.data.get_capability(temperature_counterpart_path) if temperature_counterpart_path else None
+                )
+                is_temperature_companion = bool(
+                    str(self.appliance_type or "").casefold() in TEMPERATURE_UNIT_PAIR_APPLIANCE_TYPES
+                    and isinstance(counterpart_capability, dict)
+                    and counterpart_capability.get("access") in {"readwrite", "write"}
+                )
 
                 # Check if entity is in appliance state
                 # Use get_state() to properly handle nested paths with slashes (e.g., "networkInterface/linkQualityIndicator")
@@ -924,7 +944,7 @@ class Appliance:
                     ):
                         attr_in_reported = True
 
-                if not (attr_in_reported or attr_at_top_level or is_always_created_entity):
+                if not (attr_in_reported or attr_at_top_level or is_always_created_entity or is_temperature_companion):
                     _LOGGER.debug(
                         "Skipping catalog entity %s - not in appliance state or API capabilities",
                         catalog_key,
