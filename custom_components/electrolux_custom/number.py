@@ -51,6 +51,11 @@ PARALLEL_UPDATES = 0
 # with the climate entity — set-value while applianceState=Off is rejected by
 # the Electrolux cloud.
 _AC_TEMPERATURE_ATTRS: frozenset[str] = frozenset({"targetTemperatureC", "targetTemperatureF"})
+_FUJI_HUMIDITY_TARGET_UNSUPPORTED = frozenset(
+    {
+        ("950011653", "VM235_A_05.11.00_FUJI"),
+    }
+)
 
 
 def _get_capability_constraint(capability: dict, key: str) -> float | None:
@@ -194,6 +199,37 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
         return self.entity_attr in _AC_TEMPERATURE_ATTRS and (
             appliance_type in LEGACY_AC_TEMPERATURE_APPLIANCE_TYPES or appliance_type == "dam_ac"
         )
+
+    def _fuji_humidity_target_blocked_signature(self) -> tuple[str, str] | None:
+        """Return the exact Fuji signature whose humidity command the API rejects."""
+        if self.entity_attr != "HumidityTarget" or self.entity_source is not None:
+            return None
+
+        appliance = self.get_appliance
+        capabilities = getattr(getattr(appliance, "data", None), "capabilities", None)
+        if not isinstance(capabilities, dict):
+            return None
+        capability = capabilities.get("HumidityTarget")
+        if not isinstance(capability, dict):
+            return None
+        if capability.get("access") != "readwrite" or str(capability.get("type", "")).casefold() != "number":
+            return None
+
+        try:
+            constraints = tuple(_get_capability_constraint(capability, key) for key in ("min", "max", "step"))
+        except TypeError, ValueError:
+            return None
+        if constraints != (40.0, 60.0, 10.0):
+            return None
+
+        appliance_data = self.reported_state.get("applianceData")
+        pnc = appliance_data.get("pnc") if isinstance(appliance_data, dict) else None
+        firmware = self.reported_state.get("VmNo_NIU")
+        if not isinstance(pnc, (str, int)) or not isinstance(firmware, str):
+            return None
+
+        signature = (str(pnc), firmware)
+        return signature if signature in _FUJI_HUMIDITY_TARGET_UNSUPPORTED else None
 
     def _temperature_path(self, attr: str) -> str:
         """Return the root or compartment-scoped capability/state path."""
@@ -884,6 +920,19 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
                 translation_domain=DOMAIN,
                 translation_key="control_disabled_by_mode",
                 translation_placeholders={"attr": self.entity_attr},
+            )
+
+        if signature := self._fuji_humidity_target_blocked_signature():
+            pnc, firmware = signature
+            model = f"{pnc} / {firmware}"
+            raise HomeAssistantError(
+                f"Cannot change 'HumidityTarget': the Developer API rejected this command for Fuji model {model}.",
+                translation_domain=DOMAIN,
+                translation_key="command_not_supported_by_model",
+                translation_placeholders={
+                    "attr": "HumidityTarget",
+                    "model": model,
+                },
             )
 
         # Check if entity is locked by program (min=max, step=0, or not supported)
