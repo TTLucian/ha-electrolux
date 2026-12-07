@@ -581,10 +581,17 @@ class ElectroluxFan(ElectroluxEntity, FanEntity):
             and "reported" in self.appliance_status["properties"]
         ):
             reported = self.appliance_status["properties"]["reported"]
+            cast(ElectroluxCoordinator, self.coordinator)._record_commanded_value(
+                self.pnc_id,
+                "applianceState",
+                reported.get("applianceState"),
+                state,
+            )
             reported["applianceState"] = state
             self._reported_state_cache["applianceState"] = state
             if self.entity_id:
                 self.async_write_ha_state()
+            self.coordinator.async_set_updated_data(self.coordinator.data)
 
     async def _send_workmode_command(self, mode: str) -> None:
         """Send Workmode command to appliance."""

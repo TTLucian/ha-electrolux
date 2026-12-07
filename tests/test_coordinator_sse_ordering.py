@@ -24,9 +24,11 @@ from custom_components.electrolux_custom import coordinator as coord_mod
 from custom_components.electrolux_custom.api import ElectroluxLibraryEntity
 from custom_components.electrolux_custom.const import CONF_API_KEY
 from custom_components.electrolux_custom.coordinator import ElectroluxCoordinator
+from custom_components.electrolux_custom.fan import ElectroluxFan
 from custom_components.electrolux_custom.models import Appliance, Appliances, _get_nested_value
 from custom_components.electrolux_custom.number import ElectroluxNumber
 from custom_components.electrolux_custom.sensor import ElectroluxSensor
+from custom_components.electrolux_custom.switch import ElectroluxSwitch
 
 PNC = "dw1"
 
@@ -292,6 +294,101 @@ class TestCommandedSelectionOrdering:
 
 
 class TestCommandedTopLevelOrdering:
+    @pytest.mark.asyncio
+    async def test_fuji_power_updates_shared_state_authority_and_siblings(self) -> None:
+        """Fuji executeCommand power shares semantic state with fan and switch."""
+        coord, _ = _make_coordinator()
+        state: dict[str, Any] = {
+            "properties": {
+                "reported": {
+                    "Workmode": "manual",
+                    "Fanspeed": 2,
+                    "applianceState": "off",
+                    "connectivityState": "connected",
+                }
+            }
+        }
+        appliance = Appliance(
+            coordinator=coord,
+            name="Fuji",
+            pnc_id=PNC,
+            brand="Electrolux",
+            model="Fuji",
+            appliance_type="Fuji",
+            state=state,
+        )
+        _wire(coord, appliance)
+        appliance.setup(
+            ElectroluxLibraryEntity(
+                name="Fuji",
+                status="connected",
+                state=state,
+                appliance_info={},
+                capabilities={
+                    "Workmode": {
+                        "access": "readwrite",
+                        "type": "string",
+                        "values": {"manual": {}, "auto": {}},
+                    },
+                    "Fanspeed": {
+                        "access": "readwrite",
+                        "type": "number",
+                        "min": 0,
+                        "max": 9,
+                        "step": 1,
+                    },
+                    "FanSpeed": {
+                        "access": "readwrite",
+                        "type": "number",
+                        "min": 0,
+                        "max": 9,
+                        "step": 1,
+                    },
+                    "executeCommand": {
+                        "access": "write",
+                        "type": "string",
+                        "values": {"on": {}, "off": {}},
+                    },
+                },
+            )
+        )
+        fan = next(entity for entity in appliance.entities if isinstance(entity, ElectroluxFan))
+        power = next(
+            entity
+            for entity in appliance.entities
+            if isinstance(entity, ElectroluxSwitch) and entity.entity_attr == "executeCommand"
+        )
+        fan._send_command = AsyncMock()
+        coord.async_set_updated_data = MagicMock()
+
+        await fan.async_turn_on()
+
+        fan._send_command.assert_awaited_once_with(
+            "executeCommand",
+            "on",
+            fan.get_capability("executeCommand"),
+        )
+        assert appliance.reported_state["applianceState"] == "running"
+        assert fan.is_on is True
+        assert power.is_on is True
+        assert set(coord._commanded_value_history[PNC]) == {"applianceState"}
+        coord.async_set_updated_data.assert_called_once_with(coord.data)
+
+        coord._apply_rest_status(appliance, _rest_body({"applianceState": "off"}))
+        assert appliance.reported_state["applianceState"] == "running"
+        assert set(coord._commanded_value_history[PNC]) == {"applianceState"}
+
+        coord._record_sse_values(PNC, {"applianceState": "running"})
+        assert set(coord._commanded_value_history[PNC]) == {"applianceState"}
+
+        coord._apply_rest_status(appliance, _rest_body({"applianceState": "running"}))
+        assert PNC not in coord._commanded_value_history
+
+        await fan.async_turn_off()
+        assert set(coord._commanded_value_history[PNC]) == {"applianceState"}
+        coord._record_sse_values(PNC, {"applianceState": "running"})
+        assert PNC not in coord._commanded_value_history
+
     @pytest.mark.asyncio
     async def test_fuji_fanspeed_number_uses_reported_path_for_state_and_authority(self) -> None:
         """Fuji writes FanSpeed but synchronizes reported Fanspeed and authority."""

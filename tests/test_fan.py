@@ -935,6 +935,35 @@ class TestSendCommand:
         )
         fan.coordinator.async_set_updated_data.assert_called_once_with(fan.coordinator.data)
 
+    @pytest.mark.parametrize(
+        ("previous", "state"),
+        [
+            ("off", "running"),
+            ("running", "off"),
+        ],
+    )
+    def test_apply_appliance_state_updates_siblings_and_records_command(self, previous, state):
+        """A Fuji power write records semantic applianceState authority."""
+        fan = _make_fan(
+            workmode="manual",
+            workmode_cap=_make_capability_workmode(("manual", "auto")),
+            execute_command_cap=_make_capability_execute_command(),
+            appliance_state=previous,
+        )
+        fan.coordinator._record_commanded_value = MagicMock()
+        fan.coordinator.async_set_updated_data = MagicMock()
+
+        fan._apply_appliance_state(state)
+
+        assert fan.reported_state["applianceState"] == state
+        fan.coordinator._record_commanded_value.assert_called_once_with(
+            fan.pnc_id,
+            "applianceState",
+            previous,
+            state,
+        )
+        fan.coordinator.async_set_updated_data.assert_called_once_with(fan.coordinator.data)
+
 
 # ---------------------------------------------------------------------------
 # Missing coverage: async_setup_entry, __init__ caps, percentage clamp,
