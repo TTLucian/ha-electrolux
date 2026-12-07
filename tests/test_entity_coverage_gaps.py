@@ -35,11 +35,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.const import EntityCategory, Platform
+from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.electrolux_custom.const import (
     FOOD_PROBE_STATE_NOT_INSERTED,
     NUMBER,
 )
+from custom_components.electrolux_custom.entity import UserSelectionsCommandPolicy
 from custom_components.electrolux_custom.number import ElectroluxNumber
 from custom_components.electrolux_custom.sensor import ElectroluxSensor
 
@@ -2462,3 +2464,286 @@ class TestCapabilityValueDisabledPredicate:
     def test_case_fallback_matches_an_upper_cased_value_map(self):
         caps = {"userSelections/x": {"values": {"DISABLED": {"disabled": True}}}}
         assert ElectroluxNumber._capability_value_disabled(caps, "userSelections/x", "disabled")
+
+
+class TestUserSelectionsCommandBuilder:
+    """Characterize the distinct legacy and DAM selection command policies."""
+
+    @staticmethod
+    def _entity(selections: dict) -> ElectroluxNumber:
+        entity = cast(
+            ElectroluxNumber,
+            make_entity(
+                entity_attr="testAttr",
+                entity_source="userSelections",
+                reported={"userSelections": selections},
+            ),
+        )
+        entity.appliance_status = {
+            "properties": {
+                "reported": {
+                    "userSelections": selections,
+                }
+            }
+        }
+        return entity
+
+    def test_classified_minimal_program_key_includes_program_uid(self):
+        entity = self._entity({"programUID": "ECO"})
+
+        with patch.object(entity, "_is_program_level_key", return_value=True):
+            result = entity._build_user_selections_command(
+                "ON",
+                policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+            )
+
+        assert result.command == {"userSelections": {"programUID": "ECO", "testAttr": "ON"}}
+        assert result.previous_selections is None
+        assert result.commanded_selections is None
+
+    def test_classified_minimal_appliance_key_stays_bare(self):
+        entity = self._entity({"programUID": "ECO"})
+
+        with (
+            patch.object(entity, "_is_program_level_key", return_value=False),
+            patch.object(entity, "_warn_if_appliance_level_write") as warn,
+        ):
+            result = entity._build_user_selections_command(
+                "ON",
+                policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+            )
+
+        assert result.command == {"userSelections": {"testAttr": "ON"}}
+        warn.assert_called_once_with("testAttr")
+
+    def test_exact_destructive_appliance_write_is_blocked(self):
+        entity = cast(
+            ElectroluxNumber,
+            make_entity(
+                entity_attr="autoDoorOpener",
+                entity_source="userSelections",
+                reported={"userSelections": {"programUID": "ECO"}},
+                capability={"access": "readwrite", "type": "boolean"},
+                pnc_id="911434933_00:SERIAL",
+            ),
+        )
+
+        with pytest.raises(HomeAssistantError, match="not supported"):
+            entity._build_user_selections_command(
+                True,
+                policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+            )
+
+    @pytest.mark.parametrize(
+        ("pnc_id", "capability"),
+        [
+            ("911434834_00:SERIAL", {"access": "readwrite", "type": "boolean"}),
+            ("911434933_00:SERIAL", {"access": "readwrite", "type": "string"}),
+            ("1:911434933_00:SERIAL", {"access": "readwrite", "type": "boolean"}),
+        ],
+    )
+    def test_destructive_write_guard_remains_exact(
+        self,
+        pnc_id: str,
+        capability: dict,
+    ):
+        entity = cast(
+            ElectroluxNumber,
+            make_entity(
+                entity_attr="autoDoorOpener",
+                entity_source="userSelections",
+                reported={"userSelections": {"programUID": "ECO"}},
+                capability=capability,
+                pnc_id=pnc_id,
+            ),
+        )
+
+        with patch.object(entity, "_is_program_level_key", return_value=False):
+            result = entity._build_user_selections_command(
+                True,
+                policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+            )
+
+        assert result.command == {"userSelections": {"autoDoorOpener": True}}
+
+    def test_required_program_uid_fails_closed_when_missing(self):
+        entity = self._entity({})
+
+        with (
+            patch.object(entity, "_is_program_level_key", return_value=True),
+            patch.object(entity, "_build_full_user_selections") as build_full,
+            pytest.raises(HomeAssistantError, match="state is incomplete"),
+        ):
+            entity._build_user_selections_command(
+                "ON",
+                policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+            )
+
+        build_full.assert_not_called()
+
+    def test_minimal_optional_policy_preserves_missing_program_uid_shape(self):
+        entity = self._entity({})
+
+        with patch.object(entity, "_is_program_level_key", return_value=True):
+            result = entity._build_user_selections_command(
+                "ON",
+                policy=UserSelectionsCommandPolicy.MINIMAL_OPTIONAL_PROGRAM_UID,
+            )
+
+        assert result.command == {"userSelections": {"programUID": None, "testAttr": "ON"}}
+
+    def test_minimal_policy_uses_current_status_not_stale_cache(self):
+        entity = self._entity({})
+        entity.appliance_status = None
+        entity._reported_state_cache = {"userSelections": {"programUID": "STALE"}}
+
+        with (
+            patch.object(entity, "_is_program_level_key", return_value=True),
+            pytest.raises(HomeAssistantError, match="state is incomplete"),
+        ):
+            entity._build_user_selections_command(
+                "ON",
+                policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+            )
+
+    def test_full_program_policy_preserves_missing_program_uid_shape(self):
+        entity = self._entity({"sibling": False})
+        full_selection = {"sibling": False, "testAttr": True}
+
+        with (
+            patch.object(entity, "_is_program_level_key", return_value=True),
+            patch.object(entity, "_build_full_user_selections", return_value=full_selection),
+        ):
+            result = entity._build_user_selections_command(
+                True,
+                policy=UserSelectionsCommandPolicy.FULL_IF_PROGRAM_LEVEL,
+            )
+
+        assert result.command == {"userSelections": full_selection}
+        assert result.previous_selections == {"sibling": False}
+        assert result.commanded_selections == full_selection
+
+    def test_full_program_policy_preserves_cached_previous_selections(self):
+        entity = self._entity({"programUID": "STATUS"})
+        entity._reported_state_cache = {
+            "userSelections": {
+                "programUID": "CACHE",
+                "sibling": False,
+            }
+        }
+        full_selection = {"programUID": "STATUS", "sibling": True, "testAttr": True}
+
+        with (
+            patch.object(entity, "_is_program_level_key", return_value=True),
+            patch.object(entity, "_build_full_user_selections", return_value=full_selection),
+        ):
+            result = entity._build_user_selections_command(
+                True,
+                policy=UserSelectionsCommandPolicy.FULL_IF_PROGRAM_LEVEL,
+            )
+
+        assert result.previous_selections == {"programUID": "CACHE", "sibling": False}
+        assert result.commanded_selections == full_selection
+
+    def test_full_program_policy_returns_authority_metadata(self):
+        entity = self._entity({"programUID": "ECO", "sibling": False})
+        full_selection = {"programUID": "ECO", "sibling": False, "testAttr": True}
+
+        with (
+            patch.object(entity, "_is_program_level_key", return_value=True),
+            patch.object(entity, "_build_full_user_selections", return_value=full_selection),
+        ):
+            result = entity._build_user_selections_command(
+                True,
+                policy=UserSelectionsCommandPolicy.FULL_IF_PROGRAM_LEVEL,
+            )
+
+        assert result.command == {"userSelections": full_selection}
+        assert result.previous_selections == {"programUID": "ECO", "sibling": False}
+        assert result.commanded_selections == full_selection
+
+    def test_full_if_program_uid_preserves_full_dam_payload(self):
+        entity = self._entity({"programUID": "ECO", "sibling": False})
+        full_selection = {"programUID": "ECO", "sibling": False, "testAttr": True}
+
+        with patch.object(entity, "_build_full_user_selections", return_value=full_selection):
+            result = entity._build_user_selections_command(
+                True,
+                policy=UserSelectionsCommandPolicy.FULL_IF_PROGRAM_UID,
+            )
+
+        assert result.command == {"userSelections": full_selection}
+        assert result.previous_selections == {"programUID": "ECO", "sibling": False}
+        assert result.commanded_selections == full_selection
+
+    def test_full_if_program_uid_preserves_bare_dam_fallback(self):
+        entity = self._entity({})
+
+        with patch.object(
+            entity,
+            "_build_full_user_selections",
+            return_value={"sibling": False, "testAttr": True},
+        ):
+            result = entity._build_user_selections_command(
+                True,
+                policy=UserSelectionsCommandPolicy.FULL_IF_PROGRAM_UID,
+            )
+
+        assert result.command == {"userSelections": {"testAttr": True}}
+        assert result.previous_selections == {}
+        assert result.commanded_selections == {"testAttr": True}
+
+    @pytest.mark.parametrize("program_uid", ["ECO", None])
+    def test_always_with_program_uid_preserves_dam_shape(self, program_uid: str | None):
+        selections = {} if program_uid is None else {"programUID": program_uid}
+        entity = self._entity(selections)
+
+        result = entity._build_user_selections_command(
+            "Auto",
+            policy=UserSelectionsCommandPolicy.ALWAYS_WITH_PROGRAM_UID,
+            attribute="Workmode",
+        )
+
+        assert result.command == {
+            "userSelections": {
+                "programUID": program_uid,
+                "Workmode": "Auto",
+            }
+        }
+
+    @pytest.mark.parametrize(
+        ("selections", "expected"),
+        [
+            (
+                {"programUID": "ECO"},
+                {"userSelections": {"programUID": "ECO", "testAttr": "NEW"}},
+            ),
+            (
+                {},
+                {"testAttr": "NEW"},
+            ),
+        ],
+    )
+    def test_program_uid_wrapper_policy_preserves_optional_flat_fallback(
+        self,
+        selections: dict,
+        expected: dict,
+    ):
+        entity = self._entity(selections)
+
+        result = entity._build_user_selections_command(
+            "NEW",
+            policy=UserSelectionsCommandPolicy.PROGRAM_UID_WRAPPER_OR_FLAT,
+        )
+
+        assert result.command == expected
+
+    def test_bare_policy_preserves_the_legacy_nested_shape(self):
+        entity = self._entity({})
+
+        result = entity._build_user_selections_command(
+            "START",
+            policy=UserSelectionsCommandPolicy.BARE,
+        )
+
+        assert result.command == {"userSelections": {"testAttr": "START"}}

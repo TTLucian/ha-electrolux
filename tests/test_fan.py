@@ -824,6 +824,30 @@ class TestSendCommand:
         assert cmd_arg == {"upperOven": {"executeCommand": "START"}}
 
     @pytest.mark.asyncio
+    async def test_send_command_legacy_user_selections_stays_bare(self):
+        fan = _make_fan(is_dam=False, entity_source="userSelections")
+        fan.api = MagicMock()
+
+        capability = {"access": "readwrite", "type": "string"}
+        with (
+            patch(
+                "custom_components.electrolux_custom.fan.format_command_for_appliance",
+                return_value="Auto",
+            ),
+            patch(
+                "custom_components.electrolux_custom.fan.execute_command_with_error_handling",
+                new_callable=AsyncMock,
+            ) as mock_exec,
+        ):
+            await fan._send_command("nestedMode", "Auto", capability)
+
+        assert mock_exec.call_args[0][2] == {
+            "userSelections": {
+                "nestedMode": "Auto",
+            }
+        }
+
+    @pytest.mark.asyncio
     async def test_send_command_auth_error_triggers_reauth(self):
         from custom_components.electrolux_custom.exceptions import AuthenticationError
 

@@ -32,7 +32,7 @@ from .const import (
 )
 from .coordinator import ElectroluxCoordinator
 from .discovery import async_setup_appliance_entities
-from .entity import ElectroluxEntity
+from .entity import ElectroluxEntity, UserSelectionsCommandPolicy
 from .util import (
     AuthenticationError,
     ElectroluxApiClient,
@@ -1151,37 +1151,10 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
             # Legacy appliances: send as top-level property, but respect entity_source
             # when the capability key has a slash (e.g. userSelections/antiCreaseValue).
             if self.entity_source == "userSelections":
-                reported = (
-                    self.appliance_status.get("properties", {}).get("reported", {}) if self.appliance_status else {}
-                )
-                program_uid = reported.get("userSelections", {}).get("programUID")
-                # Appliance-level keys (e.g. autoDoorOpener) are not listed by any
-                # program's constraint dict and are silently rejected by the cloud
-                # when bundled into a program-targeted payload, so they must be
-                # written on their own (fixes #232). Program-level keys keep the
-                # programUID bundle.
-                if self._is_program_level_key():
-                    if not program_uid:
-                        _LOGGER.error(
-                            "Cannot send command: programUID missing for appliance %s",
-                            self.pnc_id,
-                        )
-                        raise HomeAssistantError(
-                            "Cannot change setting: appliance state is incomplete. "
-                            "Please wait for the appliance to initialize.",
-                            translation_domain=DOMAIN,
-                            translation_key="appliance_state_incomplete",
-                        )
-
-                    command = {
-                        "userSelections": {
-                            "programUID": program_uid,
-                            self.entity_attr: formatted_value,
-                        }
-                    }
-                else:
-                    self._warn_if_appliance_level_write(self.entity_attr)
-                    command = {self.entity_source: {self.entity_attr: formatted_value}}
+                command = self._build_user_selections_command(
+                    formatted_value,
+                    policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+                ).command
             elif self.entity_source:
                 command = {self.entity_source: {self.entity_attr: formatted_value}}
             else:
@@ -1209,37 +1182,10 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
             # Assemble the final command with the entire block
             command = {"latamUserSelections": new_selections}
         elif self.entity_source == "userSelections":
-            # Safer access to avoid KeyError if userSelections is missing
-            reported = self.appliance_status.get("properties", {}).get("reported", {}) if self.appliance_status else {}
-            program_uid = reported.get("userSelections", {}).get("programUID")
-
-            # Appliance-level keys (e.g. autoDoorOpener) are not listed by any
-            # program's constraint dict and are silently rejected by the cloud
-            # when bundled into a program-targeted payload, so they must be
-            # written on their own (fixes #232). Program-level keys keep the
-            # programUID bundle.
-            if self._is_program_level_key():
-                if not program_uid:
-                    _LOGGER.error(
-                        "Cannot send command: programUID missing for appliance %s",
-                        self.pnc_id,
-                    )
-                    raise HomeAssistantError(
-                        "Cannot change setting: appliance state is incomplete. "
-                        "Please wait for the appliance to initialize.",
-                        translation_domain=DOMAIN,
-                        translation_key="appliance_state_incomplete",
-                    )
-
-                command = {
-                    self.entity_source: {
-                        "programUID": program_uid,
-                        self.entity_attr: formatted_value,
-                    },
-                }
-            else:
-                self._warn_if_appliance_level_write(self.entity_attr)
-                command = {self.entity_source: {self.entity_attr: formatted_value}}
+            command = self._build_user_selections_command(
+                formatted_value,
+                policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+            ).command
         elif self.entity_source:
             command = {self.entity_source: {self.entity_attr: formatted_value}}
         else:

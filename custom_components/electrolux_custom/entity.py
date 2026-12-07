@@ -4,11 +4,14 @@ import hashlib
 import logging
 import re
 import time
+from dataclasses import dataclass
+from enum import Enum, auto
 from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -39,6 +42,32 @@ _SOURCE_SPECIFIC_SELECT_SOURCES = frozenset({"cyclePersonalization", "dwywDataTo
 _SOURCE_SPECIFIC_SELECT_KEYS = frozenset(
     {"analogspinspeed", "analogtemperature", "extrarinsenumber", "programuid", "timemanagerlevel"}
 )
+_BLOCKED_USER_SELECTION_WRITES = frozenset(
+    {
+        ("911434933_00", "autoDoorOpener"),
+    }
+)
+
+
+class UserSelectionsCommandPolicy(Enum):
+    """Preserve the existing command-shape policy for one userSelections caller."""
+
+    MINIMAL_REQUIRED_PROGRAM_UID = auto()
+    MINIMAL_OPTIONAL_PROGRAM_UID = auto()
+    FULL_IF_PROGRAM_LEVEL = auto()
+    FULL_IF_PROGRAM_UID = auto()
+    ALWAYS_WITH_PROGRAM_UID = auto()
+    PROGRAM_UID_WRAPPER_OR_FLAT = auto()
+    BARE = auto()
+
+
+@dataclass(frozen=True, slots=True)
+class UserSelectionsCommand:
+    """Command plus optional full-selection authority metadata."""
+
+    command: dict[str, Any]
+    previous_selections: dict[str, Any] | None = None
+    commanded_selections: dict[str, Any] | None = None
 
 
 async def async_setup_entry(
@@ -904,6 +933,140 @@ class ElectroluxEntity(CoordinatorEntity):
                         merged[leaf] = default
 
         return merged
+
+    def _build_user_selections_command(
+        self,
+        new_value: Any,
+        *,
+        policy: UserSelectionsCommandPolicy,
+        attribute: str | None = None,
+    ) -> UserSelectionsCommand:
+        """Build a ``userSelections`` command without changing its wire shape."""
+        changed_attr = attribute or self.entity_attr
+        blocked_model = self._blocked_user_selections_write(changed_attr)
+        if blocked_model:
+            _LOGGER.error(
+                "Cannot send userSelections/%s for appliance %s: tested command shapes reset the selected program",
+                changed_attr,
+                self.pnc_id,
+            )
+            raise HomeAssistantError(
+                f"Command for {changed_attr} is not supported by this appliance model.",
+                translation_domain=DOMAIN,
+                translation_key="command_not_supported_by_model",
+                translation_placeholders={"model": blocked_model},
+            )
+
+        if policy in {
+            UserSelectionsCommandPolicy.FULL_IF_PROGRAM_LEVEL,
+            UserSelectionsCommandPolicy.FULL_IF_PROGRAM_UID,
+        }:
+            reported = self.reported_state
+        else:
+            reported = (
+                cast(dict[str, Any], self.appliance_status).get("properties", {}).get("reported", {})
+                if self.appliance_status
+                else {}
+            )
+        raw_selections = reported.get("userSelections", {})
+        current_selections = dict(raw_selections) if isinstance(raw_selections, dict) else {}
+        program_uid = current_selections.get("programUID")
+
+        if policy is UserSelectionsCommandPolicy.PROGRAM_UID_WRAPPER_OR_FLAT:
+            if program_uid:
+                return UserSelectionsCommand(
+                    command={
+                        "userSelections": {
+                            "programUID": program_uid,
+                            changed_attr: new_value,
+                        }
+                    },
+                )
+            return UserSelectionsCommand(command={changed_attr: new_value})
+
+        if policy is UserSelectionsCommandPolicy.BARE:
+            return UserSelectionsCommand(
+                command={"userSelections": {changed_attr: new_value}},
+            )
+
+        if policy is UserSelectionsCommandPolicy.ALWAYS_WITH_PROGRAM_UID:
+            return UserSelectionsCommand(
+                command={
+                    "userSelections": {
+                        "programUID": program_uid,
+                        changed_attr: new_value,
+                    }
+                },
+            )
+
+        if policy is UserSelectionsCommandPolicy.FULL_IF_PROGRAM_UID:
+            selections = self._build_full_user_selections(changed_attr, new_value)
+            if selections.get("programUID"):
+                return UserSelectionsCommand(
+                    command={"userSelections": selections},
+                    previous_selections=current_selections,
+                    commanded_selections=selections,
+                )
+            selections = {changed_attr: new_value}
+            return UserSelectionsCommand(
+                command={"userSelections": selections},
+                previous_selections=current_selections,
+                commanded_selections=selections,
+            )
+
+        if not self._is_program_level_key():
+            self._warn_if_appliance_level_write(changed_attr)
+            return UserSelectionsCommand(
+                command={"userSelections": {changed_attr: new_value}},
+            )
+
+        if policy is UserSelectionsCommandPolicy.FULL_IF_PROGRAM_LEVEL:
+            selections = self._build_full_user_selections(changed_attr, new_value)
+            return UserSelectionsCommand(
+                command={"userSelections": selections},
+                previous_selections=current_selections,
+                commanded_selections=selections,
+            )
+
+        if policy is UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID and not program_uid:
+            _LOGGER.error(
+                "Cannot send command: programUID missing for appliance %s",
+                self.pnc_id,
+            )
+            raise HomeAssistantError(
+                "Cannot change setting: appliance state is incomplete. Please wait for the appliance to initialize.",
+                translation_domain=DOMAIN,
+                translation_key="appliance_state_incomplete",
+            )
+
+        if policy in {
+            UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+            UserSelectionsCommandPolicy.MINIMAL_OPTIONAL_PROGRAM_UID,
+        }:
+            return UserSelectionsCommand(
+                command={
+                    "userSelections": {
+                        "programUID": program_uid,
+                        changed_attr: new_value,
+                    }
+                },
+            )
+
+        raise ValueError(f"Unsupported userSelections command policy: {policy}")
+
+    def _blocked_user_selections_write(self, attribute: str) -> str | None:
+        """Return the exact PNC for a userSelections write known to be destructive."""
+        if self.entity_source != "userSelections":
+            return None
+        if self.capability.get("access") != "readwrite" or self.capability.get("type") != "boolean":
+            return None
+        if self.pnc_id.startswith("1:"):
+            return None
+
+        pnc = self.pnc_id.partition(":")[0]
+        if (pnc, attribute) in _BLOCKED_USER_SELECTION_WRITES:
+            return pnc
+        return None
 
     @staticmethod
     def _capability_value_disabled(caps: dict[str, Any], cap_key: str, value: Any) -> bool:

@@ -15,7 +15,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN, SWITCH
 from .coordinator import ElectroluxCoordinator
 from .discovery import async_setup_appliance_entities
-from .entity import ElectroluxEntity
+from .entity import ElectroluxEntity, UserSelectionsCommandPolicy
 from .util import (
     AuthenticationError,
     ElectroluxApiClient,
@@ -211,40 +211,26 @@ class ElectroluxSwitch(ElectroluxEntity, SwitchEntity):
             # Legacy appliances: send as top-level property, but respect entity_source
             # when the capability key has a slash.
             if self.entity_source == "userSelections":
-                # Appliance-level keys (e.g. autoDoorOpener) are not listed by any
-                # program's constraint dict and are silently rejected by the cloud
-                # when bundled into a program-targeted payload, so they must be
-                # written on their own (fixes #232). Program-level keys keep the
-                # programUID bundle.
-                if self._is_program_level_key():
-                    # Build the full current userSelections payload so that appliances
-                    # which treat partial writes as full replacements (resetting omitted
-                    # options to defaults) keep their sibling options intact.
-                    current_selections = self.reported_state.get("userSelections", {})
-                    previous_selections = dict(current_selections) if isinstance(current_selections, dict) else {}
-                    full_selections = self._build_full_user_selections(self.entity_attr, command_value)
-                    commanded_selections = full_selections
-                    command = {"userSelections": full_selections}
-                else:
-                    self._warn_if_appliance_level_write(self.entity_attr)
-                    command = {self.entity_source: {self.entity_attr: command_value}}
+                selection_command = self._build_user_selections_command(
+                    command_value,
+                    policy=UserSelectionsCommandPolicy.FULL_IF_PROGRAM_LEVEL,
+                )
+                command = selection_command.command
+                previous_selections = selection_command.previous_selections
+                commanded_selections = selection_command.commanded_selections
             elif self.entity_source:
                 command = {self.entity_source: {self.entity_attr: command_value}}
             else:
                 command = {self.entity_attr: command_value}
         elif self.entity_source:
             if self.entity_source == "userSelections":
-                # DAM appliances: the payload must carry programUID for every
-                # userSelections sub-property.
-                current_selections = self.reported_state.get("userSelections", {})
-                previous_selections = dict(current_selections) if isinstance(current_selections, dict) else {}
-                full_selections = self._build_full_user_selections(self.entity_attr, command_value)
-                if full_selections.get("programUID"):
-                    commanded_selections = full_selections
-                    command = {self.entity_source: full_selections}
-                else:
-                    commanded_selections = {self.entity_attr: command_value}
-                    command = {self.entity_source: {self.entity_attr: command_value}}
+                selection_command = self._build_user_selections_command(
+                    command_value,
+                    policy=UserSelectionsCommandPolicy.FULL_IF_PROGRAM_UID,
+                )
+                command = selection_command.command
+                previous_selections = selection_command.previous_selections
+                commanded_selections = selection_command.commanded_selections
             else:
                 command = {self.entity_source: {self.entity_attr: command_value}}
         else:
