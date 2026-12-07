@@ -1305,7 +1305,9 @@ class ElectroluxNumber(ElectroluxEntity, NumberEntity):
                 command_value,
                 "API value, will be confirmed by SSE",
             )
-            if self.entity_attr == "Fanspeed" and not self.entity_source:
+            if (self.entity_attr == "Fanspeed" and not self.entity_source) or (
+                self.catalog_entry is not None and self.catalog_entry.command_state_path is not None
+            ):
                 # The read-only speed sensor shares this reported value, and a
                 # matching SSE confirmation may be discarded as a duplicate.
                 self.coordinator.async_set_updated_data(self.coordinator.data)

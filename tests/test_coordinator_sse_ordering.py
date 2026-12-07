@@ -293,6 +293,98 @@ class TestCommandedSelectionOrdering:
 
 class TestCommandedTopLevelOrdering:
     @pytest.mark.asyncio
+    async def test_fuji_fanspeed_number_uses_reported_path_for_state_and_authority(self) -> None:
+        """Fuji writes FanSpeed but synchronizes reported Fanspeed and authority."""
+        coord, _ = _make_coordinator()
+        state: dict[str, Any] = {
+            "properties": {
+                "reported": {
+                    "Workmode": "Manual",
+                    "Fanspeed": 2,
+                    "connectivityState": "connected",
+                }
+            }
+        }
+        appliance = Appliance(
+            coordinator=coord,
+            name="Fuji",
+            pnc_id=PNC,
+            brand="Electrolux",
+            model="Fuji",
+            state=state,
+            appliance_type="Fuji",
+        )
+        _wire(coord, appliance)
+        capability = {
+            "access": "readwrite",
+            "type": "number",
+            "min": 0,
+            "max": 9,
+            "step": 1,
+        }
+        appliance.setup(
+            ElectroluxLibraryEntity(
+                name="Fuji",
+                status="connected",
+                state=state,
+                appliance_info={},
+                capabilities={
+                    "FanSpeed": capability,
+                    "Fanspeed": capability,
+                },
+            )
+        )
+        number = next(
+            entity
+            for entity in appliance.entities
+            if isinstance(entity, ElectroluxNumber) and entity.entity_attr == "FanSpeed"
+        )
+        sensor = next(
+            entity
+            for entity in appliance.entities
+            if isinstance(entity, ElectroluxSensor) and entity.entity_attr == "FanspeedState"
+        )
+        published: list[datetime | int | float | str | None] = []
+        number._rate_limit_command = AsyncMock()
+        object.__setattr__(
+            sensor,
+            "async_write_ha_state",
+            MagicMock(side_effect=lambda: published.append(sensor.native_value)),
+        )
+        coord.async_set_updated_data = MagicMock(side_effect=lambda _data: sensor._handle_coordinator_update())
+
+        with patch(
+            "custom_components.electrolux_custom.number.execute_command_with_error_handling",
+            new_callable=AsyncMock,
+        ) as send_command:
+            await number.async_set_native_value(4)
+
+        assert send_command.call_args.args[2] == {"FanSpeed": 4}
+        assert appliance.reported_state["Fanspeed"] == 4
+        assert "FanSpeed" not in appliance.reported_state
+        assert set(coord._commanded_value_history[PNC]) == {"Fanspeed"}
+        assert published == [4]
+
+        coord._apply_rest_status(appliance, _rest_body({"Fanspeed": 2}))
+        assert appliance.reported_state["Fanspeed"] == 4
+        assert set(coord._commanded_value_history[PNC]) == {"Fanspeed"}
+
+        coord._apply_rest_status(appliance, _rest_body({"Fanspeed": 4}))
+        assert PNC not in coord._commanded_value_history
+
+        with patch(
+            "custom_components.electrolux_custom.number.execute_command_with_error_handling",
+            new_callable=AsyncMock,
+        ):
+            await number.async_set_native_value(5)
+
+        assert set(coord._commanded_value_history[PNC]) == {"Fanspeed"}
+        coord._record_sse_values(PNC, {"Fanspeed": 5})
+        assert set(coord._commanded_value_history[PNC]) == {"Fanspeed"}
+        coord._record_sse_values(PNC, {"Fanspeed": 3})
+        assert PNC not in coord._commanded_value_history
+
+    @pytest.mark.asyncio
     async def test_fanspeed_number_updates_sensor_before_duplicate_sse(self) -> None:
         """A successful number write publishes the shared speed without waiting for SSE."""
         coord, _ = _make_coordinator()

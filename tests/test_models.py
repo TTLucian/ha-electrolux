@@ -1157,6 +1157,7 @@ class TestApplianceSetup:
         assert speed_entities[0].entity_attr == "FanSpeed"
         assert speed_entities[0].capability["min"] == 1
         assert speed_entities[0].catalog_entry.state_path == "Fanspeed"
+        assert speed_entities[0].catalog_entry.command_state_path == "Fanspeed"
 
     def test_setup_maps_ca_flap_position_enum_to_numeric_state(self):
         """CA reports flapPosition as an index for its POSITION_n select values."""
@@ -1236,6 +1237,7 @@ class TestApplianceSetup:
         assert len(speed_entities) == 1
         assert speed_entities[0].entity_attr == "Fanspeed"
         assert speed_entities[0].capability == data.get_capability("Fanspeed")
+        assert speed_entities[0].catalog_entry.command_state_path is None
 
         from custom_components.electrolux_custom.sensor import ElectroluxSensor
 

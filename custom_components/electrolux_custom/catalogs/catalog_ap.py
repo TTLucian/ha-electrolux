@@ -151,6 +151,7 @@ CATALOG_AP = {
             "step": 1,
         },
         state_path="Fanspeed",
+        command_state_path="Fanspeed",
         device_class=None,
         unit=None,
         entity_category=None,
