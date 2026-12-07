@@ -42,6 +42,11 @@ class ElectroluxDevice:
     # state shape differ (for example dishwasher maintenance item 1).
     state_path: str | None = None
 
+    # Optional canonical reported-state path used after a successful command.
+    # Keep this explicit rather than treating every state_path as a command
+    # alias: state_path also serves read-only sensors and discovery-only fields.
+    command_state_path: str | None = None
+
     # suggested display unit override (e.g., suggest minutes while native is seconds)
     # when None, the sensor platform applies a smart default for duration sensors
     suggested_unit: str | None = None

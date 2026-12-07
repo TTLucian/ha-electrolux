@@ -25,7 +25,7 @@ from .const import (
 )
 from .coordinator import ElectroluxCoordinator
 from .model import ElectroluxDevice
-from .models import Appliance, Appliances, ApplianceState
+from .models import Appliance, Appliances, ApplianceState, _set_nested_value
 from .util import ElectroluxApiClient
 
 # Numbered care and maintenance entries, e.g. "applianceCareAndMaintenance0/3".
@@ -389,6 +389,13 @@ class ElectroluxEntity(CoordinatorEntity):
             # Also update the cache for testing (normally done by _handle_coordinator_update)
             self._reported_state_cache = value
 
+    def _command_state_path(self, attr: str) -> str:
+        """Return the reported-state path corresponding to a command attribute."""
+        command_path = f"{self.entity_source}/{attr}" if self.entity_source else attr
+        if attr != self.entity_attr or self.catalog_entry is None:
+            return command_path
+        return self.catalog_entry.command_state_path or command_path
+
     def _apply_optimistic_update(self, attr: str, value: Any, log_message: str | None = None) -> None:
         """Apply optimistic state update after successful command.
 
@@ -414,15 +421,19 @@ class ElectroluxEntity(CoordinatorEntity):
         ):
             reported = self.appliance_status["properties"]["reported"]
             command_path = f"{self.entity_source}/{attr}" if self.entity_source else attr
-            previous_value = self.get_state_attr(command_path)
+            state_path = self._command_state_path(attr)
+            previous_value = self.get_state_attr(state_path)
             cast(ElectroluxCoordinator, self.coordinator)._record_commanded_value(
                 self.pnc_id,
-                command_path,
+                state_path,
                 previous_value,
                 value,
             )
 
-            if self.entity_source:
+            if state_path != command_path:
+                _set_nested_value(reported, state_path, value)
+                _set_nested_value(self._reported_state_cache, state_path, value)
+            elif self.entity_source:
                 if "/" in self.entity_source:
                     # Multi-level source path — navigate to the innermost dict
                     r_target: dict[str, Any] = reported
@@ -455,17 +466,15 @@ class ElectroluxEntity(CoordinatorEntity):
             # Log with custom message or default
             if log_message:
                 _LOGGER.debug(
-                    "Optimistically updated %s/%s to %s (%s)",
-                    self.entity_source or "root",
-                    attr,
+                    "Optimistically updated %s to %s (%s)",
+                    state_path,
                     value,
                     log_message,
                 )
             else:
                 _LOGGER.debug(
-                    "Optimistically updated %s/%s to %s (will be confirmed by SSE)",
-                    self.entity_source or "root",
-                    attr,
+                    "Optimistically updated %s to %s (will be confirmed by SSE)",
+                    state_path,
                     value,
                 )
 
