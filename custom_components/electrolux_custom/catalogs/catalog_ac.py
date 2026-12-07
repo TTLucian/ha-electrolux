@@ -622,11 +622,12 @@ CATALOG_AC: dict[str, ElectroluxDevice] = {
     # Read-only current operating mode (mirrors the writable `mode` field)
     "modeState": ElectroluxDevice(
         capability_info={"access": "read", "type": "string"},
+        state_path="mode",
         device_class=None,
         unit=None,
-        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_category=None,
         entity_icon="mdi:fan",
-        entity_registry_enabled_default=False,
+        entity_registry_enabled_default=True,
     ),
     # Sound volume: 0 = silent, 1 = on — binary, modeled as a switch
     "soundVolume": ElectroluxDevice(

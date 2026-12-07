@@ -427,14 +427,15 @@ class TestElectroluxSelect:
         # so SelectEntity does not warn that current_option is missing.
         assert "Off" in entity.options
 
-    def test_current_option_disabled_autoclean_returns_readonly_label(self, mock_coordinator):
+    def test_current_option_disabled_autoclean_uses_readonly_companion(self, mock_coordinator):
         """``mode=autoClean`` is marked disabled in the Bogong AC catalog.
 
         When the appliance enters autoClean on its own (e.g. user pressed
-        the panel button), HA must show ``Auto Clean`` as a read-only
-        label, not ``unknown``. The label is included in ``options`` only
-        while the value is current, then disappears.
+        the panel button), the Select keeps writable-only options and becomes
+        unknown while the separate mode-state sensor preserves visibility.
         """
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+
         capability = {
             "access": "readwrite",
             "type": "string",
@@ -465,11 +466,64 @@ class TestElectroluxSelect:
         entity.hass = mock_coordinator.hass
         entity.appliance_status = {"properties": {"reported": {"mode": "autoClean"}}}
         entity.reported_state = {"mode": "autoClean"}
+        appliance = MagicMock()
+        appliance.catalog = {"modeState": CATALOG_AC["modeState"]}
+        mock_coordinator.data = {
+            "appliances": MagicMock(get_appliance=MagicMock(return_value=appliance)),
+        }
 
         assert entity.current_option == "Autoclean"
-        assert "Autoclean" in entity.options
+        assert "Autoclean" not in entity.options
+        assert entity.state is None
         # No persistence in the catalog-derived options list.
         assert "Autoclean" not in entity.options_list
+
+    @pytest.mark.asyncio
+    async def test_disabled_current_value_is_not_writable_through_select(self, mock_coordinator):
+        """A disabled current mode is never accepted as a Select write."""
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+
+        capability = {
+            "access": "readwrite",
+            "type": "string",
+            "values": {"COOL": {}, "AUTOCLEAN": {"disabled": True}},
+        }
+        entity = ElectroluxSelect(
+            coordinator=mock_coordinator,
+            capability=capability,
+            name="Mode",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id="TEST_PNC",
+            entity_type=SELECT,
+            entity_name="mode",
+            entity_attr="mode",
+            entity_source=None,
+            unit=None,
+            device_class="",
+            entity_category=EntityCategory.CONFIG,
+            icon="mdi:fan",
+        )
+        entity.hass = mock_coordinator.hass
+        entity.appliance_status = {
+            "properties": {
+                "reported": {
+                    "mode": "autoClean",
+                    "connectivityState": "connected",
+                }
+            }
+        }
+        entity.reported_state = entity.appliance_status["properties"]["reported"]
+        entity.api.execute_appliance_command = AsyncMock()
+        appliance = MagicMock()
+        appliance.catalog = {"modeState": CATALOG_AC["modeState"]}
+        mock_coordinator.data = {
+            "appliances": MagicMock(get_appliance=MagicMock(return_value=appliance)),
+        }
+
+        with pytest.raises(HomeAssistantError, match="Invalid option"):
+            await entity.async_select_option("Autoclean")
+
+        entity.api.execute_appliance_command.assert_not_awaited()
 
     def test_options_drops_transient_label_when_value_changes(self, mock_coordinator):
         """Transient label is included only while the device is in the
@@ -500,7 +554,7 @@ class TestElectroluxSelect:
         )
         entity.hass = mock_coordinator.hass
 
-        # Start in autoClean → transient label present.
+        # Without a read-only companion, preserve the legacy transient label.
         entity.appliance_status = {"properties": {"reported": {"mode": "autoClean"}}}
         entity.reported_state = {"mode": "autoClean"}
         assert "Autoclean" in entity.options

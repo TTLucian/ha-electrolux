@@ -1241,7 +1241,7 @@
         "name": "Pm10"
       },
       "modestate": {
-        "name": "Mode state"
+        "name": "Current mode"
       },
       "filterruntime": {
         "name": "Filter runtime"
