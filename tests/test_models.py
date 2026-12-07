@@ -1121,6 +1121,56 @@ class TestApplianceSetup:
         app.setup(data)
         assert isinstance(app.entities, list)
 
+    def test_ac_mode_state_sensor_mirrors_reported_mode_without_capability(self):
+        """AC Select visibility has a read-only companion even without modeState capability."""
+        from custom_components.electrolux_custom.sensor import ElectroluxSensor
+
+        state = {
+            "properties": {
+                "reported": {
+                    "applianceInfo": {"applianceType": "Bogong"},
+                    "connectivityState": "connected",
+                    "mode": "autoClean",
+                }
+            }
+        }
+        app = Appliance(
+            coordinator=_make_coordinator(),
+            name="Test AC",
+            pnc_id="AC_PNC",
+            brand="Electrolux",
+            model="Bogong",
+            state=state,
+            appliance_type="Bogong",
+        )
+        data = self._make_data(
+            {
+                "mode": {
+                    "access": "readwrite",
+                    "type": "string",
+                    "values": {
+                        "COOL": {},
+                        "AUTO": {},
+                        "AUTOCLEAN": {"disabled": True},
+                    },
+                }
+            },
+            reported=state["properties"]["reported"],
+        )
+
+        app.setup(data)
+
+        mode_state = next(
+            entity
+            for entity in app.entities
+            if isinstance(entity, ElectroluxSensor) and entity.entity_attr == "modeState"
+        )
+        assert mode_state.catalog_entry is not None
+        assert mode_state.catalog_entry.state_path == "mode"
+        assert mode_state.entity_registry_enabled_default is True
+        mode_state.reported_state = state["properties"]["reported"]
+        assert mode_state.native_value == "Autoclean"
+
     def test_setup_prefers_advertised_fanspeed_command_alias(self):
         """Fuji exposes FanSpeed as the command key and Fanspeed as reported state."""
         state = {

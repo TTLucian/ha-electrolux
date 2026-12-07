@@ -456,11 +456,7 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
             str_value = str(value) if value is not None else ""
             is_numeric_capability = self.capability.get("type") == "number"
             is_numeric_sentinel = str_value != "" and str_value.lstrip("-").isdigit() and not is_numeric_capability
-            cap_values: dict = self.capability.get("values") or {}
-            is_disabled_value = any(
-                k.upper() == str_value.upper() and isinstance(v, dict) and v.get("disabled")
-                for k, v in cap_values.items()
-            )
+            is_disabled_value = self._is_disabled_capability_value(value)
             if str_value and not is_numeric_sentinel and not is_disabled_value:
                 label = self.format_label(value)
                 if label is not None and value is not None:
@@ -492,6 +488,31 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
                 )
 
         return str(label or "")
+
+    def _is_disabled_capability_value(self, value: Any) -> bool:
+        """Return whether a value is explicitly disabled in the static capability."""
+        values = self.capability.get("values")
+        if not isinstance(values, dict) or value is None:
+            return False
+        normalized = str(value).casefold()
+        return any(
+            str(raw_value).casefold() == normalized and isinstance(metadata, dict) and bool(metadata.get("disabled"))
+            for raw_value, metadata in values.items()
+        )
+
+    def _disabled_current_value_has_read_only_companion(self) -> bool:
+        """Return whether the disabled current value has a catalog state companion."""
+        if not self._is_disabled_capability_value(self.extract_value()):
+            return False
+
+        try:
+            appliance = self.get_appliance
+            companion = appliance.catalog.get(f"{self.entity_attr}State")
+        except AttributeError, KeyError, TypeError:
+            return False
+        return bool(
+            companion and companion.capability_info.get("access") == "read" and companion.state_path == self.entity_attr
+        )
 
     async def async_select_option(self, option: str) -> None:
         """Change the selected option."""
@@ -654,11 +675,9 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
         2. Check for program-specific value constraints
         3. Filter options to only include program-allowed values
         4. Fall back to all options if no program constraints exist
-        5. If ``current_option`` resolves to a label not in ``options_list``
-           (a disabled capability value reported by the device), append it
-           so ``SelectEntity``'s ``current_option in options`` invariant
-           holds (#58). Read-only by virtue of being absent from
-           ``options_list`` — the user can see the state but not select it.
+        5. Keep an out-of-list current label only when no read-only companion
+           exposes the disabled capability value. A cataloged companion keeps
+           the Select's ``options`` writable-only while preserving visibility.
 
         Returns:
             list[str]: Filtered list of selectable option labels
@@ -684,12 +703,11 @@ class ElectroluxSelect(ElectroluxEntity, SelectEntity):
                     if value in self._discovered_values and label not in all_options:
                         all_options.append(label)
 
-        # Append the current label if it falls outside the persistent
-        # options_list — currently only happens for disabled capability
-        # values (#58). Reusing ``current_option`` keeps the disabled-value
-        # detection in one place.
+        # Static disabled values can still be the appliance's current state.
+        # Exclude them only when a read-only state companion exposes the value;
+        # otherwise retain the legacy fallback until a visibility surface exists.
         current = self.current_option
-        if current and current not in all_options:
+        if current and current not in all_options and not self._disabled_current_value_has_read_only_companion():
             all_options.append(current)
 
         return all_options

@@ -582,6 +582,16 @@ class TestCatalogAirConditioner:
 
         assert "mode" in CATALOG_AC or "executeCommand" in CATALOG_AC
 
+    def test_mode_state_mirrors_mode_as_visible_sensor(self):
+        """Current AC mode remains visible without making it selectable."""
+        from custom_components.electrolux_custom.catalogs.catalog_ac import CATALOG_AC
+
+        entry = CATALOG_AC["modeState"]
+        assert entry.state_path == "mode"
+        assert entry.capability_info == {"access": "read", "type": "string"}
+        assert entry.entity_category is None
+        assert entry.entity_registry_enabled_default is True
+
     def test_start_stop_time_use_seconds(self):
         """startTime/stopTime use seconds (max=86400, step=1800), not minutes."""
         from homeassistant.const import UnitOfTime
