@@ -18,14 +18,41 @@ A comprehensive Home Assistant integration for Electrolux appliances using the o
 
 **Key Features:**
 - ✅ Real-time appliance status updates via Server-Sent Events (SSE)
-- ✅ Remote control with safety validation (respects appliance safety locks)
-- ✅ Automatic model detection from Product Number Codes (PNC)
+- ✅ Command-authority and stale REST protection so successful writes are not reverted by delayed snapshots
+- ✅ Immediate sibling updates for shared command/report values such as purifier fan speed
+- ✅ Remote control with translated errors and evidence-backed model/capability safety guards
+- ✅ Automatic model detection from Product Number Codes (PNC) plus runtime appliance discovery
+- ✅ Capability-driven entity creation with rich model catalogs and report-only state companions
+- ✅ Native Home Assistant entities for purifiers, dehumidifiers, hoods, ovens, climate devices and robot vacuums
+- ✅ Robot room/area cleaning, including Gordias and Cybele memory-map rooms
+- ✅ Capability-driven C/F routing and explicit command-to-reported path mapping
 - ✅ Comprehensive sensor coverage (temperatures, states, diagnostics)
 - ✅ Control entities (buttons, switches, numbers, selects)
 - ✅ Multi-language support
 - ✅ Robust error handling and connection management
 
 **⚠️ Disclaimer:** This Home Assistant integration was not made by Electrolux. It is not official, not developed, and not supported by Electrolux.
+
+## Why Electrolux Custom alongside the official integration?
+
+Home Assistant 2026.12+ includes an official Electrolux integration. It is a good choice for Core-supported setups whose appliances fit the SDK's curated appliance classes. Electrolux Custom uses the same Electrolux Developer API and SDK, but deliberately goes further where real diagnostics, API traces, and model testing expose cases that a generic typed integration cannot safely infer.
+
+The following comparison is based on the official Home Assistant 2026.12 integration source and Electrolux Custom v4.1.0. It is not a claim that the official integration lacks every capability below:
+
+| Area | Official Home Assistant integration | Electrolux Custom strength |
+|---|---|---|
+| Entity coverage | Curated entities built around supported SDK appliance classes | Capability-driven entities across all appliance types, enriched with real diagnostic catalogs, report-only state, units, icons, names, and categories |
+| State synchronization | SSE updates plus a coordinator refresh after commands | Bounded command authority, ordered SSE/REST reconciliation, stale snapshot protection, optimistic updates, and targeted sibling refresh |
+| Command/report differences | Primarily follows typed SDK mappings | Explicit separation of outbound command path and canonical reported path, including model-specific aliases such as Fuji `FanSpeed` / `Fanspeed` |
+| Trigger metadata | Base capability helpers drive the supported typed entities | Shared recursive trigger evaluation/action infrastructure plus targeted consumers and fail-closed model behavior; unsupported precedence remains conservative rather than guessed |
+| Payload safety | Narrow SDK builders for supported operations | Preserves verified legacy/DAM payload differences, reconstructs full laundry selections where required, and blocks only exact proven-destructive requests |
+| Model-specific API limitations | Relies on normal API validation | Keeps state readable while preventing exact commands known to fail or corrupt state, such as verified CA flap and Fuji humidity/firmware combinations |
+| Native appliance surfaces | Fan, humidifier, light, vacuum, climate and other Core entities for supported SDK classes | Native dehumidifier, purifier, oven/cavity and hood-light behavior with diagnostic-driven controls, compatibility routing and additive entities |
+| Diagnostics and recovery | Standard Core setup and coordinator behavior | Broader cloud diagnostics, SSE liveness/reconnect work, exact config-entry identity checks, security filtering, and repair-friendly failure paths |
+
+The official integration and Electrolux Custom can coexist because they use different Home Assistant domains. They must use independently generated API access/refresh token pairs: Electrolux refresh tokens are single-use, so sharing one pair can invalidate one integration when the other refreshes it.
+
+Use the official integration when you prefer its narrower Core-supported surface and it already covers your appliance. Use Electrolux Custom when you need broader model coverage, report-only sensors, model-specific command/state fixes, stronger stale-state handling, or faster diagnostic-driven compatibility fixes.
 
 ## 🔌 Supported Devices
 
@@ -65,7 +92,7 @@ The table below lists all appliance types and the known-tested diagnostic sample
 | `AC` / `CA` / `Azul` / `Bogong` / `Panther` / `Telica` | Air Conditioner | Full (`AC`, `Bogong`, `Telica` verified) | `AC-910280820`; `Bogong` — `VM211_A_04.43.06_BOGONG` (3 units, AU) — see [Bogong device notes](docs/devices/bogong.md); `Telica` — `Telica-950011709`, `Telica-950011775` (#199) — `CA`/`Azul`/`Panther` unverified, [submit yours](https://github.com/TTLucian/ha-electrolux/issues) |
 | `DAM_AC` | DAM Air Conditioner | Catalog *(unverified)* | No samples — [submit yours](https://github.com/TTLucian/ha-electrolux/issues) |
 | `DW` | Dishwasher | Full | `DW-911434654`, `DW-911434834`, `DW-911438465`, `DW-911472038`, `DW-911473025` |
-| `Muju` / `Verbier` / `PUREA9` / `Fuji` / `WELLA5` / `WELLA7` | Air Purifier | Full (`Muju` / `Verbier` / `PUREA9` verified) | `Muju-956006959323006505087076`; `Verbier-950011588246002195087076`; `PUREA9-950011384027000695087076` — `Fuji`/`WELLA5`/`WELLA7` unverified, [submit yours](https://github.com/TTLucian/ha-electrolux/issues) |
+| `Muju` / `Verbier` / `PUREA9` / `Fuji` / `WELLA5` / `WELLA7` | Air Purifier | Full (`Muju` / `Verbier` / `PUREA9` verified; `Fuji` diagnostic/reporter verified with one exact API limitation) | `Muju-956006959323006505087076`; `Verbier-950011588246002195087076`; `PUREA9-950011384027000695087076`; `Fuji-950011653` — Fuji state/power/speed behavior is covered and its exact rejected humidity command is guarded; WELLA5/WELLA7 remain unverified, [submit yours](https://github.com/TTLucian/ha-electrolux/issues) |
 | `DH` / `Husky` | Dehumidifier | Full (`DH` + `Husky` verified) | `DH-950133061` (Frigidaire FGAC5044W1, SRAC); `Husky-950011736609073751119313` (Frigidaire FHDD5034Y1, #277) |
 | `PUREi9` / `Gordias` / `Cybele` / `700series` | Robot Vacuum | Full | `RVC - Pure i9`; `RVC - Purei9 2`; `Cybele-900402424543002761139298`; `Gordias`/`700series` verified from diagnostics in #149, #159, #228 |
 | `HB` | Induction Hob | Full | `HB-949597943` (AEG CCS84779CB, #276) |
@@ -85,7 +112,7 @@ If you own one of these appliances, please download your diagnostics from **Sett
 |-----------|-------------|--------|
 | ❄️ **DAM Air Conditioner** (`DAM_AC`) | `DAM_AC diagnostics — [your model]` | Catalog added in v3.5.6, unverified |
 | ❄️ **AC variants** (`CA`, `Azul`, `Panther`) | `AC variant diagnostics — [your type/model]` | Registered in v3.5.6, unverified (`AC`, `Bogong`, `Telica` verified — see above) |
-| 💨 **AP variants** (`Fuji`, `WELLA5`, `WELLA7`) | `AP variant diagnostics — [your type/model]` | `Muju`, `Verbier`, and `PUREA9` verified from root `samples/`; `Fuji` / `WELLA5` / `WELLA7` still unverified |
+| 💨 **AP variants** (`WELLA5`, `WELLA7`) | `AP variant diagnostics — [your type/model]` | `Muju`, `Verbier`, `PUREA9`, and `Fuji` are verified from diagnostics/reporter evidence; `WELLA5` / `WELLA7` remain unverified |
 
 Washing machines, tumble dryers, dishwashers, washer dryers and ovens are already covered by the current sample set, so no further `WM`, `TD`, `DW`, `WD`, `OV` samples are needed at this time. Upload them only if there are problems with their entities.
 
@@ -174,7 +201,7 @@ If you installed integrations through the previous catalog before upgrading to H
 
 Home Assistant 2026.12 includes an official Electrolux integration under the `electrolux` domain. Electrolux Custom uses `electrolux_custom`, so both integrations can coexist.
 
-Electrolux Custom v4.0.1 does not migrate legacy credentials or registry records. Both integrations use API keys and refresh-token pairs, and sharing one pair can cause one entry to invalidate the other.
+Electrolux Custom v4.1.0 does not migrate legacy credentials or registry records. Both integrations use API keys and refresh-token pairs, and sharing one pair can cause one entry to invalidate the other.
 
 1. Keep the official Electrolux entry if you want official integration entities.
 2. Identify the old custom entry under **Electrolux Custom** or the former `electrolux` domain. Do not remove the official entry.
@@ -184,7 +211,7 @@ Electrolux Custom v4.0.1 does not migrate legacy credentials or registry records
 6. If you use both integrations, give the official entry and Electrolux Custom independent credential sets.
 7. Reload or restart Home Assistant, then verify appliances, entities, dashboards, automations, and scenes.
 
-A fresh setup may recreate entity IDs. Update dashboard references if IDs change. Electrolux Custom v4.0.1 can remove an entity-free duplicate `Electrolux Cloud` service device during setup, but it preserves the active device and any device that still owns entities. Do not delete appliance entities or official Electrolux entities as a workaround.
+A fresh setup may recreate entity IDs. Update dashboard references if IDs change. Electrolux Custom v4.1.0 can remove an entity-free duplicate `Electrolux Cloud` service device during setup, but it preserves the active device and any device that still owns entities. Do not delete appliance entities or official Electrolux entities as a workaround.
 
 The internal domain uses an underscore because Home Assistant domains may contain lowercase letters, numbers, and underscores, but not hyphens. `electrolux-custom` is therefore presented as **Electrolux Custom**; its technical domain is `electrolux_custom`.
 
