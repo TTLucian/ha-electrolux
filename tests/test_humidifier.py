@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -55,6 +56,8 @@ DH_CAPABILITIES = {
     },
     "sensorHumidity": {"access": "read", "type": "number"},
 }
+DH_MODE_CAPABILITY = cast(dict[str, Any], DH_CAPABILITIES["mode"])
+DH_TARGET_HUMIDITY_CAPABILITY = cast(dict[str, Any], DH_CAPABILITIES["targetHumidity"])
 HUSKY_CAPABILITIES = {
     **DH_CAPABILITIES,
     "executeCommand": {
@@ -448,6 +451,243 @@ class TestNativeDehumidifierCommands:
 
         with pytest.raises(HomeAssistantError, match="offline"):
             await entity.async_turn_on()
+
+
+class TestTargetHumidityTriggerParity:
+    """Characterize the existing humidifier trigger-consumer behavior."""
+
+    @staticmethod
+    def _entity(
+        *,
+        mode_capability: Any = DH_MODE_CAPABILITY,
+        target_capability: Any = DH_TARGET_HUMIDITY_CAPABILITY,
+        mode: Any = "DRY",
+    ) -> ElectroluxHumidifier:
+        capabilities: dict[str, Any] = {
+            key: value for key, value in DH_CAPABILITIES.items() if key not in {"mode", "targetHumidity"}
+        }
+        capabilities["targetHumidity"] = target_capability
+        if mode_capability is not ...:
+            capabilities["mode"] = mode_capability
+        reported: dict[str, Any] = {
+            "applianceState": "RUNNING",
+            "targetHumidity": 35,
+            "sensorHumidity": 55,
+            "connectivityState": "connected",
+        }
+        if mode is not ...:
+            reported["mode"] = mode
+        entity, _, _ = _make_humidifier(reported=reported, capabilities=capabilities)
+        return entity
+
+    @pytest.mark.parametrize(
+        ("mode_capability", "mode"),
+        [
+            (..., "DRY"),
+            ({**DH_MODE_CAPABILITY, "triggers": None}, "DRY"),
+            ({**DH_MODE_CAPABILITY, "triggers": {}}, "DRY"),
+            ({**DH_MODE_CAPABILITY, "triggers": [None, "invalid", {}]}, "DRY"),
+            (DH_MODE_CAPABILITY, ...),
+        ],
+    )
+    def test_missing_or_malformed_mode_inputs_keep_base_behavior(self, mode_capability, mode):
+        entity = self._entity(mode_capability=mode_capability, mode=mode)
+
+        assert entity._target_humidity_writable() is True
+
+    @pytest.mark.parametrize(
+        ("condition", "matches"),
+        [
+            (None, False),
+            ("invalid", False),
+            ({"operand_1": "value", "operator": "eq"}, False),
+            ({}, True),
+            (
+                {
+                    "operator": "and",
+                    "operand_1": {
+                        "operator": "eq",
+                        "operand_1": "value",
+                        "operand_2": "dry",
+                    },
+                    "operand_2": {
+                        "operator": "ne",
+                        "operand_1": "value",
+                        "operand_2": "AUTO",
+                    },
+                },
+                True,
+            ),
+            (
+                {
+                    "operator": "or",
+                    "operand_1": {
+                        "operator": "eq",
+                        "operand_1": "value",
+                        "operand_2": "AUTO",
+                    },
+                    "operand_2": {
+                        "operator": "eq",
+                        "operand_1": "value",
+                        "operand_2": "DRY",
+                    },
+                },
+                True,
+            ),
+        ],
+    )
+    def test_condition_shapes_keep_existing_match_semantics(self, condition, matches):
+        mode_capability = {
+            **DH_MODE_CAPABILITY,
+            "triggers": [
+                {
+                    "condition": condition,
+                    "action": {"targetHumidity": {"disabled": True}},
+                }
+            ],
+        }
+        entity = self._entity(mode_capability=mode_capability, mode="dRy")
+
+        assert entity._target_humidity_writable() is (not matches)
+
+    @pytest.mark.parametrize(
+        "trigger",
+        [
+            {"action": {"targetHumidity": {"disabled": True}}},
+            {
+                "condition": {
+                    "operator": "unsupported",
+                    "operand_1": "value",
+                    "operand_2": "DRY",
+                },
+                "action": {"targetHumidity": {"disabled": True}},
+            },
+        ],
+    )
+    def test_missing_condition_and_unknown_operator_do_not_match(self, trigger):
+        mode_capability = {
+            **DH_MODE_CAPABILITY,
+            "triggers": [trigger],
+        }
+        entity = self._entity(mode_capability=mode_capability)
+
+        assert entity._target_humidity_writable() is True
+
+    @pytest.mark.parametrize(
+        ("operator", "operand_2", "writable"),
+        [
+            ("eq", "DRY", False),
+            ("ne", "dry", True),
+            ("ne", "AUTO", False),
+        ],
+    )
+    def test_eq_and_ne_are_case_insensitive(self, operator, operand_2, writable):
+        mode_capability = {
+            **DH_MODE_CAPABILITY,
+            "triggers": [
+                {
+                    "condition": {
+                        "operator": operator,
+                        "operand_1": "value",
+                        "operand_2": operand_2,
+                    },
+                    "action": {"targetHumidity": {"disabled": True}},
+                }
+            ],
+        }
+        entity = self._entity(mode_capability=mode_capability, mode="dry")
+
+        assert entity._target_humidity_writable() is writable
+
+    @pytest.mark.parametrize(
+        ("action_value", "writable"),
+        [
+            (True, False),
+            (False, True),
+            (1, False),
+            (0, False),
+            ("true", False),
+            (None, False),
+        ],
+    )
+    def test_only_boolean_disabled_actions_change_writability(self, action_value, writable):
+        target_capability = {
+            **DH_TARGET_HUMIDITY_CAPABILITY,
+            "disabled": True,
+        }
+        mode_capability = {
+            **DH_MODE_CAPABILITY,
+            "triggers": [
+                {
+                    "condition": {
+                        "operator": "eq",
+                        "operand_1": "value",
+                        "operand_2": "DRY",
+                    },
+                    "action": {"targetHumidity": {"disabled": action_value}},
+                }
+            ],
+        }
+        entity = self._entity(
+            mode_capability=mode_capability,
+            target_capability=target_capability,
+        )
+
+        assert entity._target_humidity_writable() is writable
+
+    @pytest.mark.parametrize(
+        "action",
+        [
+            {},
+            {"targetHumidity": None},
+            {"targetHumidity": "disabled"},
+            {"targetHumidity": {}},
+            {"other": {"disabled": False}},
+        ],
+    )
+    def test_only_boolean_target_actions_change_writability(self, action):
+        mode_capability = {
+            **DH_MODE_CAPABILITY,
+            "triggers": [
+                {
+                    "condition": {
+                        "operator": "eq",
+                        "operand_1": "value",
+                        "operand_2": "DRY",
+                    },
+                    "action": action,
+                }
+            ],
+        }
+        entity = self._entity(mode_capability=mode_capability)
+
+        assert entity._target_humidity_writable() is True
+
+    @pytest.mark.parametrize(
+        ("disabled_values", "writable"),
+        [
+            ([True, False], True),
+            ([False, True], False),
+        ],
+    )
+    def test_multiple_matching_actions_preserve_trigger_order(self, disabled_values, writable):
+        mode_capability = {
+            **DH_MODE_CAPABILITY,
+            "triggers": [
+                {
+                    "condition": {
+                        "operator": "eq",
+                        "operand_1": "value",
+                        "operand_2": "DRY",
+                    },
+                    "action": {"targetHumidity": {"disabled": disabled}},
+                }
+                for disabled in disabled_values
+            ],
+        }
+        entity = self._entity(mode_capability=mode_capability)
+
+        assert entity._target_humidity_writable() is writable
 
 
 def test_translation_key_exists_in_source_and_english():
