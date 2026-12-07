@@ -18,6 +18,7 @@ from .const import DOMAIN, HUMIDIFIER
 from .coordinator import ElectroluxCoordinator
 from .discovery import async_setup_appliance_entities
 from .entity import ElectroluxEntity
+from .trigger_conditions import evaluate_trigger_condition
 from .util import execute_command_with_error_handling
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
@@ -46,6 +47,13 @@ def _live_capability(appliance: Any, attr_name: str) -> dict[str, Any] | None:
     except AttributeError, KeyError, TypeError:
         return None
     return capability if isinstance(capability, dict) else None
+
+
+def _live_capabilities(appliance: Any) -> dict[str, Any]:
+    """Return the live capability mapping."""
+    data = getattr(appliance, "data", None)
+    capabilities = getattr(data, "capabilities", None)
+    return capabilities if isinstance(capabilities, dict) else {}
 
 
 def _writable_values(capability: dict[str, Any] | None) -> dict[str, Any]:
@@ -390,8 +398,17 @@ class ElectroluxHumidifier(ElectroluxEntity, HumidifierEntity):
         triggers = mode_capability.get("triggers")
         if not isinstance(triggers, list):
             return enabled
+        capabilities = _live_capabilities(self.get_appliance)
         for trigger in triggers:
-            if not isinstance(trigger, dict) or not self._trigger_matches(trigger.get("condition"), mode):
+            if not isinstance(trigger, dict):
+                continue
+            if not evaluate_trigger_condition(
+                trigger.get("condition"),
+                trigger_capability=_MODE_ATTR,
+                reported_state=self.reported_state,
+                capabilities=capabilities,
+                value_override=mode,
+            ):
                 continue
             action = trigger.get("action")
             if not isinstance(action, dict):
@@ -400,30 +417,3 @@ class ElectroluxHumidifier(ElectroluxEntity, HumidifierEntity):
             if isinstance(target_action, dict) and isinstance(target_action.get("disabled"), bool):
                 enabled = not target_action["disabled"]
         return enabled
-
-    @classmethod
-    def _trigger_matches(cls, condition: Any, mode: Any) -> bool:
-        """Evaluate a mode capability trigger condition."""
-        if not isinstance(condition, dict):
-            return False
-        operator = str(condition.get("operator", "eq")).casefold()
-        left = cls._resolve_trigger_operand(condition.get("operand_1"), mode)
-        right = cls._resolve_trigger_operand(condition.get("operand_2"), mode)
-        if operator == "and":
-            return bool(left) and bool(right)
-        if operator == "or":
-            return bool(left) or bool(right)
-        if operator == "eq":
-            return _casefold(left) == _casefold(right)
-        if operator == "ne":
-            return _casefold(left) != _casefold(right)
-        return False
-
-    @classmethod
-    def _resolve_trigger_operand(cls, operand: Any, mode: Any) -> Any:
-        """Resolve nested mode trigger operands."""
-        if operand == "value":
-            return mode
-        if isinstance(operand, dict):
-            return cls._trigger_matches(operand, mode)
-        return operand
