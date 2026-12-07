@@ -11,10 +11,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, TEXT
+from .const import TEXT
 from .coordinator import ElectroluxCoordinator
 from .discovery import async_setup_appliance_entities
-from .entity import ElectroluxEntity
+from .entity import ElectroluxEntity, UserSelectionsCommandPolicy
 from .model import ElectroluxDevice
 from .util import (
     AuthenticationError,
@@ -149,64 +149,20 @@ class ElectroluxText(ElectroluxEntity, TextEntity):
             # Legacy appliances: send as top-level property, but respect entity_source
             # when the capability key has a slash.
             if self.entity_source == "userSelections":
-                reported = (
-                    self.appliance_status.get("properties", {}).get("reported", {}) if self.appliance_status else {}
-                )
-                program_uid = reported.get("userSelections", {}).get("programUID")
-                # Appliance-level keys (e.g. autoDoorOpener) are not listed by any
-                # program's constraint dict and are silently rejected by the cloud
-                # when bundled into a program-targeted payload, so they must be
-                # written on their own (fixes #232). Program-level keys keep the
-                # programUID bundle.
-                if self._is_program_level_key():
-                    command = {
-                        "userSelections": {
-                            "programUID": program_uid,
-                            self.entity_attr: value,
-                        }
-                    }
-                else:
-                    self._warn_if_appliance_level_write(self.entity_attr)
-                    command = {self.entity_source: {self.entity_attr: value}}
+                command = self._build_user_selections_command(
+                    value,
+                    policy=UserSelectionsCommandPolicy.MINIMAL_OPTIONAL_PROGRAM_UID,
+                ).command
             elif self.entity_source:
                 command = {self.entity_source: {self.entity_attr: value}}
             else:
                 command = {self.entity_attr: value}
         elif self.entity_source:
             if self.entity_source == "userSelections":
-                # Safer access to avoid KeyError if userSelections is missing
-                reported = (
-                    self.appliance_status.get("properties", {}).get("reported", {}) if self.appliance_status else {}
-                )
-                program_uid = reported.get("userSelections", {}).get("programUID")
-
-                # Appliance-level keys (e.g. autoDoorOpener) are not listed by any
-                # program's constraint dict and are silently rejected by the cloud
-                # when bundled into a program-targeted payload, so they must be
-                # written on their own (fixes #232). Program-level keys keep the
-                # programUID bundle.
-                if self._is_program_level_key():
-                    if program_uid:
-                        command = {
-                            self.entity_source: {
-                                "programUID": program_uid,
-                                self.entity_attr: value,
-                            },
-                        }
-                    else:
-                        _LOGGER.error(
-                            "Cannot send command: programUID missing for appliance %s",
-                            self.pnc_id,
-                        )
-                        raise HomeAssistantError(
-                            "Cannot change setting: appliance state is incomplete. "
-                            "Please wait for the appliance to initialize.",
-                            translation_domain=DOMAIN,
-                            translation_key="appliance_state_incomplete",
-                        )
-                else:
-                    self._warn_if_appliance_level_write(self.entity_attr)
-                    command = {self.entity_source: {self.entity_attr: value}}
+                command = self._build_user_selections_command(
+                    value,
+                    policy=UserSelectionsCommandPolicy.MINIMAL_REQUIRED_PROGRAM_UID,
+                ).command
             else:
                 command = {self.entity_source: {self.entity_attr: value}}
         else:

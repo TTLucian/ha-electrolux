@@ -15,7 +15,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import BUTTON, CONF_API_KEY, icon_mapping
 from .coordinator import ElectroluxCoordinator
 from .discovery import async_setup_appliance_entities
-from .entity import ElectroluxEntity
+from .entity import ElectroluxEntity, UserSelectionsCommandPolicy
 from .execute_command_states import (
     execute_phase_states_from_capabilities,
     execute_states_from_capabilities,
@@ -368,23 +368,21 @@ class ElectroluxButton(ElectroluxEntity, ButtonEntity):
         if not self.is_dam_appliance:
             # Legacy appliances: send as top-level property, but respect entity_source
             # when the capability key has a slash (e.g. upperOven/executeCommand).
-            if self.entity_source:
+            if self.entity_source == "userSelections":
+                command = self._build_user_selections_command(
+                    value,
+                    policy=UserSelectionsCommandPolicy.BARE,
+                ).command
+            elif self.entity_source:
                 command = {self.entity_source: {self.entity_attr: value}}
             else:
                 command = {self.entity_attr: value}
         elif self.entity_source:
             if self.entity_source == "userSelections":
-                # Safer access to avoid KeyError if userSelections is missing
-                reported = (
-                    self.appliance_status.get("properties", {}).get("reported", {}) if self.appliance_status else {}
-                )
-                program_uid = reported.get("userSelections", {}).get("programUID")
-                command = {
-                    self.entity_source: {
-                        "programUID": program_uid,
-                        self.entity_attr: value,
-                    },
-                }
+                command = self._build_user_selections_command(
+                    value,
+                    policy=UserSelectionsCommandPolicy.ALWAYS_WITH_PROGRAM_UID,
+                ).command
             else:
                 command = {self.entity_source: {self.entity_attr: value}}
         else:

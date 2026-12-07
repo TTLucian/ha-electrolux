@@ -470,6 +470,34 @@ class TestTextSetValueAdvancedPaths:
             await entity.async_set_value("hello")
 
     @pytest.mark.asyncio
+    async def test_legacy_user_selections_missing_program_uid_preserves_shape(self, mock_coordinator, mock_capability):
+        """Legacy text writes continue to carry a missing programUID as null."""
+        entity = self._make_text(
+            mock_coordinator,
+            mock_capability,
+            entity_source="userSelections",
+        )
+        entity.appliance_status = {
+            "properties": {
+                "reported": {
+                    "connectivityState": "connected",
+                    "userSelections": {},
+                }
+            }
+        }
+        entity._reported_state_cache = {
+            "connectivityState": "connected",
+            "userSelections": {},
+        }
+
+        await entity.async_set_value("hello")
+
+        entity.api.execute_appliance_command.assert_called_once_with(  # type: ignore[union-attr]
+            "TEST_PNC",
+            {"userSelections": {"programUID": None, "testAttr": "hello"}},
+        )
+
+    @pytest.mark.asyncio
     async def test_dam_user_selections_wraps_command(self, mock_coordinator, mock_capability):
         """Test DAM appliance with userSelections entity_source builds correct command."""
         entity = self._make_text(

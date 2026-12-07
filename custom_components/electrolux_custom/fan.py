@@ -46,7 +46,7 @@ from homeassistant.util.percentage import (
 from .const import DOMAIN, FAN
 from .coordinator import ElectroluxCoordinator
 from .discovery import async_setup_appliance_entities
-from .entity import ElectroluxEntity
+from .entity import ElectroluxEntity, UserSelectionsCommandPolicy
 from .util import (
     AuthenticationError,
     ElectroluxApiClient,
@@ -621,23 +621,23 @@ class ElectroluxFan(ElectroluxEntity, FanEntity):
             # "upperOven/executeCommand" (entity_source="upperOven", attr_name not top-level)
             # vs. "Workmode/fan" (entity_source="Workmode" IS a top-level flat capability,
             # so send {"Workmode": mode} instead of {"Workmode": {"Workmode": mode}}).
-            if self.entity_source and not self.get_capability(attr_name):
+            if self.entity_source == "userSelections" and not self.get_capability(attr_name):
+                command = self._build_user_selections_command(
+                    command_value,
+                    policy=UserSelectionsCommandPolicy.BARE,
+                    attribute=attr_name,
+                ).command
+            elif self.entity_source and not self.get_capability(attr_name):
                 command = {self.entity_source: {attr_name: command_value}}
             else:
                 command = {attr_name: command_value}
         elif self.entity_source:
             if self.entity_source == "userSelections":
-                # Safer access to avoid KeyError if userSelections is missing
-                reported = (
-                    self.appliance_status.get("properties", {}).get("reported", {}) if self.appliance_status else {}
-                )
-                program_uid = reported.get("userSelections", {}).get("programUID")
-                command = {
-                    self.entity_source: {
-                        "programUID": program_uid,
-                        attr_name: command_value,
-                    },
-                }
+                command = self._build_user_selections_command(
+                    command_value,
+                    policy=UserSelectionsCommandPolicy.ALWAYS_WITH_PROGRAM_UID,
+                    attribute=attr_name,
+                ).command
             elif not self.get_capability(attr_name):
                 command = {self.entity_source: {attr_name: command_value}}
             else:

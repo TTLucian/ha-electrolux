@@ -1036,6 +1036,34 @@ class TestNumberAsyncSetNativeValueAdvanced:
         assert call_args[1] == {"testAttr": 50}
 
     @pytest.mark.asyncio
+    async def test_set_native_value_legacy_user_selections_missing_program_uid(self, mock_coordinator):
+        """Legacy number writes keep the existing fail-closed programUID behavior."""
+        entity = self._make_entity(
+            mock_coordinator,
+            entity_attr="antiCreaseValue",
+            entity_source="userSelections",
+        )
+        entity._is_locked_by_program = MagicMock(return_value=False)
+        entity._is_supported_by_program = MagicMock(return_value=True)
+        entity.appliance_status = {
+            "properties": {
+                "reported": {
+                    "remoteControl": "ENABLED",
+                    "userSelections": {},
+                }
+            }
+        }
+
+        with (
+            patch(
+                "custom_components.electrolux_custom.number.format_command_for_appliance",
+                return_value=30,
+            ),
+            pytest.raises(HomeAssistantError, match="state is incomplete"),
+        ):
+            await entity.async_set_native_value(30.0)
+
+    @pytest.mark.asyncio
     async def test_set_native_value_dam_user_selections_missing_program_uid(self, mock_coordinator):
         """DAM appliance with userSelections source but no programUID raises error."""
         entity = self._make_entity(
