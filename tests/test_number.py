@@ -883,6 +883,126 @@ class TestNumberAsyncSetNativeValueAdvanced:
         object.__setattr__(entity, "async_write_ha_state", write_mock)
         return entity
 
+    def _make_fuji_humidity_entity(
+        self,
+        coordinator,
+        *,
+        pnc="950011653",
+        firmware="VM235_A_05.11.00_FUJI",
+        capability=None,
+    ):
+        if capability is None:
+            capability = {
+                "access": "readwrite",
+                "type": "Number",
+                "min": 40,
+                "max": 60,
+                "step": 10,
+            }
+        entity = self._make_entity(
+            coordinator,
+            entity_attr="HumidityTarget",
+            pnc_id=f"Fuji-{pnc}",
+            capability=capability,
+        )
+        entity._is_locked_by_program = MagicMock(return_value=False)
+        entity._is_supported_by_program = MagicMock(return_value=True)
+        entity.reported_state = {
+            "HumidityTarget": 50,
+            "Workmode": "Manual",
+            "connectivityState": "connected",
+            "remoteControl": "ENABLED",
+            "applianceData": {"pnc": pnc},
+            "VmNo_NIU": firmware,
+        }
+        appliance = MagicMock()
+        appliance.appliance_type = "Fuji"
+        appliance.model = f"Fuji-{pnc}"
+        appliance.data.capabilities = {"HumidityTarget": capability}
+        coordinator.data = {
+            "appliances": MagicMock(get_appliance=MagicMock(return_value=appliance)),
+        }
+        return entity
+
+    @pytest.mark.asyncio
+    async def test_fuji_humidity_target_exact_signature_is_blocked_before_transport(self, mock_coordinator):
+        """The verified Fuji API rejection becomes a local translated error."""
+        entity = self._make_fuji_humidity_entity(mock_coordinator)
+
+        assert entity.native_value == 50
+        assert entity.available is True
+        with pytest.raises(HomeAssistantError, match="Developer API rejected"):
+            await entity.async_set_native_value(60.0)
+
+        entity.api.execute_appliance_command.assert_not_awaited()  # type: ignore[union-attr]
+        assert entity.native_value == 50
+
+    @pytest.mark.asyncio
+    async def test_fuji_humidity_auto_mode_keeps_mode_disabled_error(self, mock_coordinator):
+        """Dynamic mode locking takes precedence over the exact model guard."""
+        entity = self._make_fuji_humidity_entity(mock_coordinator)
+        entity._is_disabled_by_trigger = MagicMock(return_value=True)
+
+        with pytest.raises(HomeAssistantError, match="current mode"):
+            await entity.async_set_native_value(60.0)
+
+        entity.api.execute_appliance_command.assert_not_awaited()  # type: ignore[union-attr]
+
+    @pytest.mark.parametrize(
+        ("pnc", "firmware", "capability"),
+        [
+            ("950011654", "VM235_A_05.11.00_FUJI", None),
+            ("950011653", "VM235_A_05.12.00_FUJI", None),
+            ("950011653", None, None),
+            (
+                "950011653",
+                "VM235_A_05.11.00_FUJI",
+                {"access": "read", "type": "number", "min": 40, "max": 60, "step": 10},
+            ),
+            (
+                "950011653",
+                "VM235_A_05.11.00_FUJI",
+                {"access": "readwrite", "type": "string", "min": 40, "max": 60, "step": 10},
+            ),
+            (
+                "950011653",
+                "VM235_A_05.11.00_FUJI",
+                {"access": "readwrite", "type": "number", "min": 40, "max": 65, "step": 10},
+            ),
+        ],
+    )
+    def test_fuji_humidity_guard_remains_exact(
+        self,
+        mock_coordinator,
+        pnc,
+        firmware,
+        capability,
+    ):
+        """Similar PNCs, firmware and capability shapes retain existing writes."""
+        entity = self._make_fuji_humidity_entity(
+            mock_coordinator,
+            pnc=pnc,
+            firmware=firmware,
+            capability=capability,
+        )
+
+        assert entity._fuji_humidity_target_blocked_signature() is None
+
+    @pytest.mark.asyncio
+    async def test_fuji_newer_firmware_humidity_write_keeps_existing_path(self, mock_coordinator):
+        """A newer Fuji firmware is not blocked without matching evidence."""
+        entity = self._make_fuji_humidity_entity(
+            mock_coordinator,
+            firmware="VM235_A_05.12.00_FUJI",
+        )
+
+        await entity.async_set_native_value(60.0)
+
+        entity.api.execute_appliance_command.assert_awaited_once_with(  # type: ignore[union-attr]
+            "Fuji-950011653",
+            {"HumidityTarget": 60},
+        )
+
     @pytest.mark.asyncio
     async def test_set_native_value_non_dam_with_entity_source(self, mock_coordinator):
         """Non-DAM entity with entity_source wraps command under source key."""
