@@ -97,7 +97,9 @@ class ApplianceState(TypedDict, total=False):
 # ``FanSpeed`` is Fuji's command-key alias for reported ``Fanspeed``. Its
 # ``state_path`` would otherwise cause an unadvertised command entity to be
 # created on appliances that report ``Fanspeed`` but only advertise that key.
-CAPABILITY_REQUIRED_CATALOG_KEYS: frozenset[str] = frozenset({"targetMicrowavePower", "FanSpeed"})
+CAPABILITY_REQUIRED_CATALOG_KEYS: frozenset[str] = frozenset(
+    {"targetMicrowavePower", "FanSpeed", "heatingQualitativeLevel"}
+)
 
 
 def _temperature_counterpart_path(catalog_key: str) -> str | None:

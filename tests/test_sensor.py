@@ -585,6 +585,49 @@ class TestValueMapping:
         assert basic_sensor_entity.native_value == "Running"
 
 
+class TestHobBoostLevel:
+    """A hob zone reports Boost as the integer 253 (capability name POWER_LEVEL_P)."""
+
+    @pytest.fixture
+    def zone_sensor(self, mock_coordinator) -> ElectroluxSensor:
+        from custom_components.electrolux_custom.catalogs.catalog_hb import CATALOG_HB
+
+        entity = ElectroluxSensor(
+            coordinator=mock_coordinator,
+            name="Hob zone 2 heating qualitative level",
+            config_entry=mock_coordinator.config_entry,
+            pnc_id="TEST_PNC",
+            entity_type=Platform.SENSOR,
+            entity_name="heatingQualitativeLevel",
+            entity_attr="heatingQualitativeLevel",
+            entity_source="hobZone2",
+            capability={
+                "access": "read",
+                "type": "number",
+                "min": 0,
+                "max": 9,
+                "step": 1,
+                "values": {"POWER_LEVEL_P": {}},
+            },
+            unit=None,
+            device_class=None,
+            entity_category=None,
+            icon=None,
+            catalog_entry=CATALOG_HB["hobZone2/heatingQualitativeLevel"],
+        )
+        entity.hass = mock_coordinator.hass
+        entity.reported_state = {"hobZone2": {"heatingQualitativeLevel": 253}}
+        return entity
+
+    def test_boost_is_shown_by_its_capability_name(self, zone_sensor: ElectroluxSensor):
+        assert zone_sensor.native_value == "Power Level P"
+
+    @pytest.mark.parametrize("level", [0, 1, 7, 9])
+    def test_normal_levels_stay_numeric(self, zone_sensor: ElectroluxSensor, level: int):
+        zone_sensor.reported_state["hobZone2"]["heatingQualitativeLevel"] = level
+        assert zone_sensor.native_value == level
+
+
 class TestTimeUnitConversion:
     @pytest.fixture
     def time_sensor_entity(self, mock_coordinator) -> ElectroluxSensor:

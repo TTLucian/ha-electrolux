@@ -175,8 +175,25 @@ class TestCreationGate:
         assert _microwave_entity_attrs(None) == set()
 
     def test_gate_is_narrow(self):
-        """Only explicitly capability-required catalog keys are gated."""
-        assert CAPABILITY_REQUIRED_CATALOG_KEYS == frozenset({"targetMicrowavePower", "FanSpeed"})
+        """Only explicitly capability-required catalog keys are gated.
+
+        heatingQualitativeLevel joined for the hob zone catalog: its entries
+        cover hobZone1-8 so every hob gets the Boost mapping, and the gate is
+        what keeps a five-zone hob from growing zones it does not have.
+        """
+        assert CAPABILITY_REQUIRED_CATALOG_KEYS == frozenset(
+            {"targetMicrowavePower", "FanSpeed", "heatingQualitativeLevel"}
+        )
+
+    def test_hob_gets_only_the_zones_it_advertises(self):
+        level = {"access": "read", "type": "number", "min": 0, "max": 9, "values": {"POWER_LEVEL_P": {}}}
+        caps = {f"hobZone{zone}": {"heatingQualitativeLevel": level} for zone in (1, 2, 3, 4, 5, 7)}
+        reported = {f"hobZone{zone}": {"heatingQualitativeLevel": 0} for zone in (1, 2, 3, 4, 5)}
+        appliance = _build_appliance(caps, reported, appliance_type="HB")
+        appliance.setup(appliance.data)
+
+        zones = {str(e.entity_source) for e in appliance.entities if str(e.entity_attr) == "heatingQualitativeLevel"}
+        assert zones == {"hobZone1", "hobZone2", "hobZone3", "hobZone4", "hobZone5", "hobZone7"}
 
     def test_undeclared_catalog_entities_are_still_created(self):
         """targetDuration-style undeclared keys keep the generic behaviour."""
