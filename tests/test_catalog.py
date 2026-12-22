@@ -1213,6 +1213,25 @@ class TestHobEntityQuality:
         offenders = [key for key, entry in CATALOG_HB.items() if not entry.entity_registry_enabled_default]
         assert offenders == [], f"{offenders} would be hidden; #276 is fixed by renaming, not disabling"
 
+    def test_every_hob_zone_maps_boost_to_its_capability_name(self):
+        """Zones report Boost as 253; the capability calls it POWER_LEVEL_P."""
+        from custom_components.electrolux_custom.catalogs.catalog_hb import CATALOG_HB, HOB_ZONE_COUNT
+
+        for zone in range(1, HOB_ZONE_COUNT + 1):
+            entry = CATALOG_HB[f"hobZone{zone}/heatingQualitativeLevel"]
+            assert entry.value_mapping == {253: "POWER_LEVEL_P"}
+            # Mapping only: the entry must not rename, re-icon or reclassify the entity
+            assert entry.friendly_name is None
+            assert entry.entity_icon is None
+            assert entry.device_class is None
+            assert entry.entity_category is None
+
+    def test_hob_zone_entries_never_create_zones_the_hob_lacks(self):
+        """A hob with five zones must not grow hobZone6/hobZone8 from the catalog."""
+        from custom_components.electrolux_custom.models import CAPABILITY_REQUIRED_CATALOG_KEYS
+
+        assert "heatingQualitativeLevel" in CAPABILITY_REQUIRED_CATALOG_KEYS
+
     @pytest.mark.parametrize(
         ("translation_key", "expected"),
         [

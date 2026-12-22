@@ -112,3 +112,29 @@ CATALOG_HB: dict[str, ElectroluxDevice] = {
         friendly_name="Hood Filter Needs Cleaning",
     ),
 }
+
+
+# ── Cooking zones: Boost is reported as 253 ─────────────────────────────────
+# Each zone reports heatingQualitativeLevel as an integer: 0-9 for the normal
+# power levels and 253 while Boost runs. The capability names that value
+# POWER_LEVEL_P ({"min": 0, "max": 9, "values": {"POWER_LEVEL_P": {}}}), but
+# the reported state never carries the name, so the sensor showed a bare 253.
+# Verified on an Electrolux HOX890PMC (HB-949599390_00): zone 2 went 9 -> 253
+# -> 9 while the measured current on its phase rose from 8.5 A to 14.4 A and
+# fell back.
+#
+# The entries add only the mapping. Names, icons and platforms are unchanged,
+# and heatingQualitativeLevel is capability-required in models.py, so a zone
+# the hob does not advertise is never created from this catalog.
+HOB_BOOST_LEVEL = 253
+HOB_ZONE_COUNT = 8
+
+for _zone in range(1, HOB_ZONE_COUNT + 1):
+    CATALOG_HB[f"hobZone{_zone}/heatingQualitativeLevel"] = ElectroluxDevice(
+        capability_info={"access": "read", "type": "number"},
+        device_class=None,
+        unit=None,
+        entity_category=None,
+        entity_icon=None,
+        value_mapping={HOB_BOOST_LEVEL: "POWER_LEVEL_P"},
+    )
