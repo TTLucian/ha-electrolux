@@ -887,10 +887,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - **Discussions**: [GitHub Discussions](https://github.com/TTLucian/ha-electrolux/discussions)
 - **Documentation**: [Electrolux Developer Portal](https://developer.electrolux.one/)
 
-
-# 👨‍💻 Status update:
-Due to the recent GitHub Copilot usage price skyrocketing starting from 1st of July 2026, future updates and fixes for this integration will be released at a much slower pace.
-
-In the past, I was able to fully develop major features of this integration with just a $10 Github Copilot subscription. However, at the current pricing, I rely only on donations, other developers/users code contributions and free AI agents. Maintaining the previous fast development cycle is no longer feasible.
-
 The project remains active, but development will continue at a reduced, sustainable pace.
