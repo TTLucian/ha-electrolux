@@ -29,7 +29,7 @@ dev = [
     "pre-commit",
     # Ships the shellcheck binary inside the venv, so the workflow linter
     # gets a pinned shellcheck without a system install or Docker.
-    "shellcheck-py>=0.11.0",
+    "shellcheck-py>=0.12.0.1",
 ]
 
 # The coverage floor lives here and nowhere else. CI (ci.yml) and the
