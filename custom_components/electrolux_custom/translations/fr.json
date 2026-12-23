@@ -3,11 +3,11 @@
         "step": {
             "user": {
                 "title": "Configuration Electrolux Custom",
-                "description": "Connectez vos appareils Electrolux à l'aide des informations d'identification API du portail des développeurs Electrolux.\n\n**Pour obtenir les informations d'identification de l'API :**\n1. Visitez {url}\n2. Inscrivez-vous et créez une application\n3. Obtenez votre clé API, votre jeton d'accès et votre jeton d'actualisation\n\nSi vous avez besoin d'aide, visitez la documentation d'intégration.",
+                "description": "Connectez vos appareils Electrolux à l'aide des informations d'identification API du portail des développeurs Electrolux.\n\n**Pour obtenir les informations d'identification de l'API :**\n1. Visitez {url}\n2. Inscrivez-vous et créez une application\n3. Obtenez votre clé API, votre jeton d'accès et votre jeton d'actualisation\n\nSi vous avez besoin d'aide, visitez la documentation d'intégration.",
                 "data": {
                     "api_key": "Clé API",
                     "access_token": "Jeton d'accès",
-                    "refresh_token": "Actualiser le jeton"
+                    "refresh_token": "Jeton d'actualisation"
                 }
             },
             "reauth_validate": {
@@ -16,7 +16,7 @@
                 "data": {
                     "api_key": "Clé API",
                     "access_token": "Jeton d'accès",
-                    "refresh_token": "Actualiser le jeton"
+                    "refresh_token": "Jeton d'actualisation"
                 }
             },
             "reconfigure": {
@@ -25,7 +25,7 @@
                 "data": {
                     "api_key": "Clé API",
                     "access_token": "Jeton d'accès",
-                    "refresh_token": "Actualiser le jeton"
+                    "refresh_token": "Jeton d'actualisation"
                 }
             }
         },
@@ -46,11 +46,11 @@
         "step": {
             "user": {
                 "title": "Options Electrolux Custom",
-                "description": "Mettez à jour vos informations d'identification API Electrolux si elles ont expiré.\n\n**Pour générer de nouveaux identifiants :**\n1. Visitez {url}\n2. Générez une nouvelle clé API, un jeton d'accès et un jeton d'actualisation\n3. Mettez à jour les champs ci-dessous\n\n**Remarque de sécurité :** Les champs Jeton d'accès et Jeton d'actualisation sont intentionnellement laissés vides. Générez toujours de nouveaux jetons à partir du portail - ne réutilisez ni ne partagez jamais les jetons existants.",
+                "description": "Mettez à jour vos informations d'identification API Electrolux si elles ont expiré.\n\n**Pour générer de nouveaux identifiants :**\n1. Visitez {url}\n2. Générez une nouvelle clé API, un jeton d'accès et un jeton d'actualisation\n3. Mettez à jour les champs ci-dessous\n\n**Remarque de sécurité :** Les champs Jeton d'accès et Jeton d'actualisation sont intentionnellement laissés vides. Générez toujours de nouveaux jetons à partir du portail - ne réutilisez ni ne partagez jamais les jetons existants.",
                 "data": {
                     "api_key": "Clé API",
                     "access_token": "Jeton d'accès",
-                    "refresh_token": "Actualiser le jeton"
+                    "refresh_token": "Jeton d'actualisation"
                 }
             }
         },
@@ -67,11 +67,11 @@
                 "step": {
                     "confirm_repair": {
                         "title": "Mettre à jour les informations d'identification de l'API Electrolux Custom",
-                        "description": "Vos jetons API Electrolux ont expiré et l'actualisation automatique a échoué. Veuillez saisir de nouvelles informations d'identification à partir du portail des développeurs Electrolux pour restaurer la fonctionnalité.\n\n**Pour générer de nouveaux identifiants :**\n1. Visitez {url}\n2. Générez une nouvelle clé API, un jeton d'accès et un jeton d'actualisation\n3. Saisissez-les ci-dessous",
+                        "description": "Vos jetons API Electrolux ont expiré et l'actualisation automatique a échoué. Veuillez saisir de nouvelles informations d'identification à partir du portail des développeurs Electrolux pour restaurer la fonctionnalité.\n\n**Pour générer de nouveaux identifiants :**\n1. Visitez {url}\n2. Générez une nouvelle clé API, un jeton d'accès et un jeton d'actualisation\n3. Saisissez-les ci-dessous",
                         "data": {
                             "api_key": "Clé API",
                             "access_token": "Jeton d'accès",
-                            "refresh_token": "Actualiser le jeton"
+                            "refresh_token": "Jeton d'actualisation"
                         }
                     }
                 },
@@ -89,20 +89,26 @@
         }
     },
     "exceptions": {
+        "area_cleaning_not_supported": {
+            "message": "Le nettoyage par zone n'est pas pris en charge par cet appareil."
+        },
         "appliance_disconnected": {
             "message": "L'appareil est déconnecté ou n'est pas disponible. Vérifiez la connexion réseau de l'appareil."
         },
         "appliance_offline": {
-            "message": "L'appareil est hors ligne (état actuel : {state}). Veuillez vérifier que l'appliance est branchée, dispose d'une connectivité réseau et est connectée aux services cloud."
+            "message": "L'appareil est hors ligne (état actuel : {state}). Veuillez vérifier que l'appareil est branché, dispose d'une connectivité réseau et est connecté aux services cloud."
         },
         "appliance_state_incomplete": {
-            "message": "Impossible de modifier le réglage : l'état de l'appareil est incomplet. Veuillez attendre que l'appareil s'initialise."
+            "message": "Impossible de modifier le réglage : l'état de l'appareil est incomplet. Veuillez attendre que l'appareil s'initialise."
         },
         "command_not_accepted": {
             "message": "Commande non acceptée par l'appareil. Vérifiez que l'appareil prend en charge cette opération."
         },
+        "command_not_supported_by_model": {
+            "message": "Impossible de changer le réglage {attr} : l'API Electrolux ne prend pas en charge cette commande pour le modèle d'appareil actuel."
+        },
         "command_rate_limited": {
-            "message": "Trop de commandes envoyées. Veuillez patienter un moment et réessayer."
+            "message": "Trop de commandes envoyées. Veuillez patienter quelques instants et réessayer."
         },
         "control_disabled_by_mode": {
             "message": "{attr} ne peut pas être ajusté dans le mode actuel."
@@ -126,10 +132,16 @@
             "message": "Option non valide sélectionnée."
         },
         "invalid_preset_mode": {
-            "message": "Mode prédéfini non valide {mode}. Modes disponibles : {modes}."
+            "message": "Mode prédéfini non valide {mode}. Modes disponibles : {modes}."
+        },
+        "invalid_vacuum_segment": {
+            "message": "Zone d'aspiration {segment} invalide."
+        },
+        "no_current_vacuum_map": {
+            "message": "Aucune carte d'aspiration actuellement disponible. Sélectionnez une carte dans l'application Electrolux et réessayez."
         },
         "not_supported_by_program": {
-            "message": "Impossible de modifier {attr} : non pris en charge par le programme actuel {program}."
+            "message": "Impossible de modifier {attr} : non pris en charge par le programme actuel {program}."
         },
         "remote_control_disabled": {
             "message": "La télécommande est désactivée pour cet appareil. Veuillez l'activer sur le panneau de commande de l'appareil."
@@ -141,7 +153,7 @@
             "message": "Impossible de régler {attr} lorsque l'appareil est éteint. Allumez d’abord l’appareil."
         },
         "type_mismatch": {
-            "message": "Erreur d'intégration : incompatibilité de type de données pour {attr}. Booléen attendu."
+            "message": "Erreur d'intégration : incompatibilité de type de données pour {attr}. Booléen attendu."
         },
         "value_above_maximum": {
             "message": "La valeur {value} est supérieure au maximum {max_val} pour {attr}."
@@ -157,7 +169,7 @@
             "fields": {
                 "persistent_map_id": {
                     "name": "ID de carte persistant",
-                    "description": "UUID de la carte persistante à utiliser (à partir des diagnostics : persistentMapsCreated/mapId).",
+                    "description": "UUID de la carte persistante à utiliser (à partir des diagnostics : persistentMapsCreated/mapId).",
                     "example": "afb13c1b-b557-4a11-84a6-5bfaef90304e"
                 },
                 "zones": {
@@ -171,10 +183,10 @@
     "entity": {
         "binary_sensor": {
             "tankbreserve": {
-                "name": "Réserve du réservoir B"
+                "name": "Bac B niveau bas"
             },
             "tankareserve": {
-                "name": "une réservation"
+                "name": "Bac A niveau bas"
             },
             "cloud_api": {
                 "name": "API"
@@ -183,13 +195,13 @@
                 "name": "Diffusion en direct"
             },
             "connectivitystate": {
-                "name": "État de la connectivité"
+                "name": "État de la connexion"
             },
             "doorstate": {
                 "name": "État de la porte"
             },
             "dish_alarm_rinse_aid_low": {
-                "name": "Produit de Rinçage"
+                "name": "Liquide de rinçage faible"
             },
             "dish_alarm_salt_missing": {
                 "name": "Sel manquant"
@@ -198,13 +210,13 @@
                 "name": "Sonde alimentaire"
             },
             "foodprobesupported": {
-                "name": "Prise en charge de la sonde alimentaire"
+                "name": "Prise en charge sonde alimentaire"
             },
             "watertrayinsertionstate": {
-                "name": "Bac à eau"
+                "name": "Bac à eau inséré"
             },
             "watertankempty": {
-                "name": "Réservoir d'eau vide"
+                "name": "Bac à eau vide"
             },
             "cleaningreminder": {
                 "name": "Rappel de nettoyage"
@@ -213,136 +225,136 @@
                 "name": "Tiroir"
             },
             "humancentriclighteventstate": {
-                "name": "Une lumière centrée sur l’humain"
+                "name": "Éclairage centré sur l’humain"
             },
             "hoodautoswitchoffevent": {
-                "name": "Arrêt automatique"
+                "name": "Arrêt auto"
             },
             "appliancestate": {
                 "name": "État du congélateur"
             },
             "fanstate": {
-                "name": "État du ventilateur de cavité supplémentaire"
+                "name": "État du ventilateur de cavité"
             },
             "autosense": {
                 "name": "Détection automatique"
             },
             "maint1_occured": {
-                "name": "Entretien requis"
+                "name": "Entretien 1 requis"
             },
             "maint2_occured": {
-                "name": "L'élément de maintenance 2 s'est produit"
+                "name": "Entretien 2 requis"
             },
             "maint3_occured": {
-                "name": "L'élément de maintenance 3 s'est produit"
+                "name": "Entretien 3 requis"
             },
             "maint4_occured": {
-                "name": "L'élément de maintenance 4 s'est produit"
+                "name": "Entretien 4 requis"
             },
             "maint5_occured": {
-                "name": "L'élément de maintenance 5 s'est produit"
+                "name": "Entretien 5 requis"
             },
             "maint6_occured": {
-                "name": "L'élément de maintenance 6 s'est produit"
+                "name": "Entretien 6 requis"
             },
             "maint7_occured": {
-                "name": "L'élément de maintenance 7 s'est produit"
+                "name": "Entretien 7 requis"
             },
             "maint8_occured": {
-                "name": "L'élément de maintenance 8 s'est produit"
+                "name": "Entretien 8 requis"
             },
             "maint9_occured": {
-                "name": "L'élément de maintenance 9 s'est produit"
+                "name": "Entretien 9 requis"
             },
             "maint10_occured": {
-                "name": "L'élément de maintenance 10 s'est produit"
+                "name": "Entretien 10 requis"
             },
             "occured": {
-                "name": "La maintenance {index} a eu lieu"
+                "name": "Entretien {index} requis"
             },
             "ecomode": {
                 "name": "Mode éco"
             },
             "hmepn_acairfilterclean": {
-                "name": "Nettoyage du filtre à air requis"
+                "name": "Nettoyage filtre à air requis"
             },
             "hmepn_acalerts": {
-                "name": "Alertes AC prises en charge"
+                "name": "Alertes climatisation prises en charge"
             },
             "hepafilterinsertedstate": {
-                "name": "Filtre Hepa inséré"
+                "name": "Filtre HEPA inséré"
             },
             "dooropen": {
                 "name": "Porte ouverte"
             },
             "watertraylevellow": {
-                "name": "Niveau du bac à eau bas"
+                "name": "Niveau du réservoir à eau bas"
             },
             "autodustcollection": {
-                "name": "Dépoussiérage automatique"
+                "name": "Dépoussiérage auto"
             },
             "automoparmextension": {
-                "name": "Extension automatique du bras de vadrouille"
+                "name": "Extension auto de la serpillière"
             },
             "automopdry": {
-                "name": "Séchage automatique par vadrouille"
+                "name": "Séchage auto de la serpillière"
             },
             "automopwash": {
-                "name": "Lavage automatique à la vadrouille"
+                "name": "Lavage auto de la serpillière"
             },
             "autodetergentusage": {
-                "name": "Utilisation de détergent automatique"
+                "name": "Utilisation auto du détergent"
             },
             "mopinstalled": {
-                "name": "Vadrouille installée"
+                "name": "Serpillière installée"
             },
             "incharger": {
-                "name": "Dans le chargeur"
+                "name": "Sur la station de charge"
             },
             "returntowash": {
                 "name": "Retour au lavage"
             },
             "roomselected": {
-                "name": "Chambre sélectionnée"
+                "name": "Pièce sélectionnée"
             },
             "carpetboost": {
-                "name": "Coup de pouce au tapis"
+                "name": "Mode CarpetBoost"
             },
             "carpetavoid": {
-                "name": "Tapis à éviter"
+                "name": "Éviter les tapis"
             },
             "carpetdisplay": {
-                "name": "Présentoir de tapis"
+                "name": "Afficher les tapis"
             },
             "obstacleavoidance": {
-                "name": "Évitement d'obstacles"
+                "name": "Éviter les obstacles"
             },
             "dndenabled": {
-                "name": "Ne pas déranger activé"
+                "name": "Ne pas déranger"
             },
             "dnddisableairdry": {
-                "name": "Ne pas désactiver le séchage à l'air libre"
+                "name": "Désactiver AirDry en mode Ne pas déranger"
             },
             "isdndpausingairdry": {
-                "name": "Ne pas faire une pause pour sécher à l'air libre"
+                "name": "AirDry en pause"
             },
             "multifloormap": {
-                "name": "Carte à plusieurs étages"
+                "name": "Carte multi-étages"
             },
             "multifloormapautoswitch": {
                 "name": "Changement automatique de carte multi-étages"
             },
             "robotposereliable": {
-                "name": "Pose du robot fiable"
+                "name": "Position robot fiable"
             },
             "ovwater_tank_empty": {
-                "name": "État du réservoir d'eau"
+                "name": "Bac à eau vide"
             },
             "ovcleaning_ended": {
-                "name": "Statut de nettoyage"
+                "name": "État du nettoyage du four"
             },
             "ovfood_probe_end_of_cooking": {
-                "name": "Sonder Fin de Cuisson"
+                "name": "Fin de cuisson par sonde"
             },
             "reverseplus": {
                 "name": "Marche arrière plus"
@@ -360,19 +372,19 @@
                 "name": "Repassage facile"
             },
             "ewx1493a_steammode": {
-                "name": "Mode Vapeur"
+                "name": "Mode vapeur"
             },
             "ewx1493a_ultramix": {
-                "name": "Ultra Mix"
+                "name": "UltraMix"
             },
             "ewx1493a_wetmode": {
-                "name": "Mode Pluie"
+                "name": "Mode humide"
             },
             "adlocalfinetuning": {
-                "name": "Réglage fin local du dosage automatique"
+                "name": "AutoDose Dosage fin"
             },
             "defaultsoftplus": {
-                "name": "Soft Plus par défaut"
+                "name": "SoftPlus par défaut"
             }
         },
         "button": {
@@ -386,7 +398,7 @@
                 "name": "Synchronisation manuelle"
             },
             "executecommand": {
-                "name": "Pouvoir"
+                "name": "Lancer"
             },
             "executecommand_on": {
                 "name": "Allumer"
@@ -404,7 +416,7 @@
                 "name": "Reprendre"
             },
             "executecommand_stopreset": {
-                "name": "ARRÊT / RÉINITIALISATION"
+                "name": "Arrêter / Réinitialiser"
             },
             "waterfilterstatereset": {
                 "name": "Réinitialiser le filtre à eau"
@@ -419,13 +431,13 @@
                 "name": "Commande de liste de programmes de raccourci"
             },
             "filterreset": {
-                "name": "Réinitialisation du filtre"
+                "name": "Réinitialiser compteur filtre"
             },
             "hepafilterreset": {
-                "name": "Réinitialisation du filtre Hepa"
+                "name": "Réinitialiser compteur filtre HEPA"
             },
             "findme": {
-                "name": "Trouvez-moi"
+                "name": "Localiser l'appareil"
             },
             "clearcyclepersonalizationcmd": {
                 "name": "Supprimer la personnalisation du cycle"
@@ -436,6 +448,16 @@
                 "name": "Purificateur d'air"
             }
         },
+        "humidifier": {
+            "dehumidifier": {
+                "name": "Déshumidificateur"
+            }
+        },
+        "light": {
+            "hood_light": {
+                "name": "Éclairage de hotte"
+            }
+        },
         "number": {
             "starttime": {
                 "name": "Heure de début"
@@ -444,124 +466,124 @@
                 "name": "Durée cible"
             },
             "targetfoodprobetemperaturec": {
-                "name": "Température cible de la sonde alimentaire c"
+                "name": "Température sonde alimentaire cible °C"
             },
             "targetfoodprobetemperaturef": {
-                "name": "Température cible de la sonde alimentaire f"
+                "name": "Température sonde alimentaire cible °F"
             },
             "targettemperaturec": {
-                "name": "Température cible c"
+                "name": "Température cible °C"
             },
             "targettemperaturef": {
-                "name": "Température cible f"
+                "name": "Température cible °F"
             },
             "remindertime": {
-                "name": "Heure de rappel du four supérieur"
+                "name": "Heure de rappel"
             },
             "appliancelocaltimeoffset": {
-                "name": "Décalage horaire local de l'appareil"
+                "name": "Décalage horaire de l'appareil"
             },
             "lightintensity": {
                 "name": "Intensité lumineuse"
             },
             "lightcolortemperature": {
-                "name": "Température de couleur de la lumière"
+                "name": "Température de couleur"
             },
             "stoptime": {
                 "name": "Arrêter le temps"
             },
             "adtankadetstandarddose": {
-                "name": "Réservoir d'une dose standard de détergent"
+                "name": "Bac A Dose standard lessive"
             },
             "adtankbdetstandarddose": {
-                "name": "Réservoir b dose standard de détergent"
+                "name": "Bac B Dose standard lessive"
             },
             "adtankbsoftstandarddose": {
-                "name": "Réservoir B dose standard adoucisseur"
+                "name": "Bac B Dose standard adoucissant"
             },
             "adfinetunedetlevel": {
-                "name": "Ajuster le niveau de détergent"
+                "name": "Niveau de détergent"
             },
             "adfinetunesoftlevel": {
-                "name": "Ajuster le niveau d'adoucissant"
+                "name": "Niveau d'adoucissant"
             },
             "extrarinsenumber": {
                 "name": "Rinçages supplémentaires"
             },
             "maint1_id": {
-                "name": "Identifiant de l'élément d'entretien 1"
+                "name": "ID entretien 1"
             },
             "maint2_id": {
-                "name": "Identifiant de l'élément d'entretien 2"
+                "name": "ID entretien 2"
             },
             "maint2_threshold": {
-                "name": "Seuil de l'élément de maintenance 2"
+                "name": "Seuil entretien 2"
             },
             "maint3_id": {
-                "name": "Identifiant de l'élément d'entretien 3"
+                "name": "ID entretien 3"
             },
             "maint3_threshold": {
-                "name": "Seuil de l'élément de maintenance 3"
+                "name": "Seuil entretien 3"
             },
             "maint4_id": {
-                "name": "Identifiant de l'élément d'entretien 4"
+                "name": "ID entretien 4"
             },
             "maint4_threshold": {
-                "name": "Seuil de l'élément de maintenance 4"
+                "name": "Seuil entretien 4"
             },
             "maint5_id": {
-                "name": "Identifiant de l'élément d'entretien 5"
+                "name": "ID entretien 5"
             },
             "maint5_threshold": {
-                "name": "Seuil de l'élément de maintenance 5"
+                "name": "Seuil entretien 5"
             },
             "maint6_id": {
-                "name": "Identifiant de l'élément d'entretien 6"
+                "name": "ID entretien 6"
             },
             "maint6_threshold": {
-                "name": "Seuil du point d'entretien 6"
+                "name": "Seuil entretien 6"
             },
             "maint7_id": {
-                "name": "Identifiant de l'élément d'entretien 7"
+                "name": "ID entretien 7"
             },
             "maint7_threshold": {
-                "name": "Seuil du point de maintenance 7"
+                "name": "Seuil entretien 7"
             },
             "maint8_id": {
-                "name": "Identifiant de l'élément d'entretien 8"
+                "name": "ID entretien 8"
             },
             "maint8_threshold": {
-                "name": "Seuil du point de maintenance 8"
+                "name": "Seuil entretien 8"
             },
             "maint9_id": {
-                "name": "Identifiant de l'élément d'entretien 9"
+                "name": "ID entretien 9"
             },
             "maint9_threshold": {
-                "name": "Seuil du point d'entretien 9"
+                "name": "Seuil entretien 9"
             },
             "maint10_id": {
-                "name": "Identifiant de l'élément d'entretien 10"
+                "name": "ID entretien 10"
             },
             "maint10_threshold": {
-                "name": "Seuil de l'élément d'entretien 10"
+                "name": "Seuil entretien 10"
             },
             "clearcyclepersonalizationcmd": {
-                "name": "Personnalisation claire du cycle"
+                "name": "Réinitialiser la personnalisation du cycle"
             },
             "memoryid": {
                 "name": "Emplacement mémoire"
             },
             "dryingtime": {
-                "name": "Séchage minuté (actif)"
+                "name": "Temps de séchage"
             },
             "timetonotify": {
-                "name": "Il est temps de prévenir"
+                "name": "Délai de notification"
             },
             "anticreasevalue": {
-                "name": "Anti-froissage (actif)"
+                "name": "Niveau anti-froissage"
             },
             "rinseaidlevel": {
-                "name": "Niveau de produit de rinçage"
+                "name": "Niveau liquide de rinçage"
             },
             "targethumidity": {
                 "name": "Humidité cible"
@@ -584,10 +606,10 @@
         },
         "select": {
             "humiditytarget": {
-                "name": "Cible d'humidité"
+                "name": "Humidité cible"
             },
             "watersoftenermode": {
-                "name": "ADOUCISSANT"
+                "name": "Adoucisseur d'eau"
             },
             "waterhardness": {
                 "name": "Dureté de l'eau"
@@ -599,19 +621,19 @@
                 "name": "Son de fin de cycle"
             },
             "defaultextrarinse": {
-                "name": "Rinçage supplémentaire par défaut"
+                "name": "Rinçage plus par défaut"
             },
             "adtankbconfiguration": {
-                "name": "Configuration du réservoir B"
+                "name": "Bac B Type de produit"
             },
             "adtankaconfiguration": {
-                "name": "Configuration du réservoir A"
+                "name": "Bac A Type de produit"
             },
             "displaylight": {
                 "name": "Lumière d'affichage"
             },
             "targettemperaturec": {
-                "name": "Température de la cavité supplémentaire"
+                "name": "Température du compartiment supplémentaire °C"
             },
             "mode": {
                 "name": "Mode"
@@ -619,56 +641,59 @@
             "fanspeedsetting": {
                 "name": "Vitesse du ventilateur"
             },
+            "flapposition": {
+                "name": "Position du volet"
+            },
             "hoodfiltergreaseindication": {
                 "name": "Indication du filtre à graisse"
             },
             "adtankasel": {
-                "name": "Réservoir de dosage automatique A"
+                "name": "Sélection Bac A"
             },
             "adtankbsel": {
-                "name": "Réservoir de dosage automatique B"
+                "name": "Sélection Bac B"
             },
             "drynessvalue": {
-                "name": "(DEGRÉ DE SÉCHAGE)"
+                "name": "Degré de séchage"
             },
             "steamvalue": {
                 "name": "Niveau de vapeur"
             },
             "command": {
-                "name": "Dwyw : commande"
+                "name": "Commande"
             },
             "analogspinspeed": {
-                "name": "Vitesse d’essorage"
+                "name": "Vitesse d’essorage cible"
             },
             "analogtemperature": {
-                "name": "Température"
+                "name": "Température cible"
             },
             "extrarinsenumber": {
-                "name": "Rinçages supplémentaires"
+                "name": "Nombre rinçages supplémentaires cible"
             },
             "programuid": {
-                "name": "Identifiant unique du programme"
+                "name": "Nom du programme actif"
             },
             "timemanagerlevel": {
-                "name": "gestionnaire"
+                "name": "Durée active"
             },
             "cyclepersonalization_analogspinspeed": {
-                "name": "Personnalisation du cycle : vitesse d’essorage"
+                "name": "Vitesse d’essorage"
             },
             "cyclepersonalization_analogtemperature": {
-                "name": "Température de personnalisation du cycle"
+                "name": "Sélecteur de température"
             },
             "cyclepersonalization_extrarinsenumber": {
-                "name": "Personnalisation du cycle : rinçages supplémentaires"
+                "name": "Nombre de rinçages supplémentaires"
             },
             "cyclepersonalization_programuid": {
-                "name": "UID du programme de personnalisation du cycle"
+                "name": "Programme de lavage"
             },
             "cyclepersonalization_timemanagerlevel": {
-                "name": "Gestionnaire du temps de personnalisation du cycle"
+                "name": "Durée"
             },
             "dwywdatatodryer_programuid": {
-                "name": "Données Dwyw vers l’UID du programme du sèche-linge"
+                "name": "Programme sèche-linge suggéré"
             },
             "cleaningcommand": {
                 "name": "Commande de nettoyage"
@@ -694,34 +719,34 @@
                 "name": "État de l'appareil"
             },
             "temperaturerepresentation": {
-                "name": "Représentation de la température"
+                "name": "Unité de température"
             },
             "linkqualityindicator": {
-                "name": "Indicateur de qualité de liaison d’interface réseau"
+                "name": "Qualité signal réseau"
             },
             "niuswupdatecurrentdescription": {
-                "name": "Description de la mise à jour de Niu sw"
+                "name": "Détail mise à jour logicielle"
             },
             "otastate": {
-                "name": "État de l'interface réseau"
+                "name": "Statut mise à jour logicielle"
             },
             "swancandrevision": {
-                "name": "Échange et révision"
+                "name": "Version logicielle ANC"
             },
             "swversion": {
-                "name": "Version logicielle de l'interface réseau"
+                "name": "Version firmware"
             },
             "endofcyclesound": {
                 "name": "Son de fin de cycle"
             },
             "programuid": {
-                "name": "UID du programme"
+                "name": "Programme actif"
             },
             "appliancetype": {
                 "name": "Type d'appareil"
             },
             "capabilityhash": {
-                "name": "Hachage de capacité"
+                "name": "Hash des capacités"
             },
             "cpv": {
                 "name": "CPV"
@@ -733,31 +758,31 @@
                 "name": "Compteur total de cycles"
             },
             "appliancetotalworkingtime": {
-                "name": "Temps de travail total de l'appareil"
+                "name": "Temps de fonctionnement total"
             },
             "timetoend": {
-                "name": "Il est temps de finir"
+                "name": "Temps restant"
             },
             "displayfoodprobetemperature": {
-                "name": "Afficher la température de la sonde alimentaire"
+                "name": "Température sonde alimentaire"
             },
             "displayfoodprobetemperaturec": {
-                "name": "Affichage de la température de la sonde alimentaire c"
+                "name": "Température sonde alimentaire °C"
             },
             "displayfoodprobetemperaturef": {
-                "name": "Affichage de la température de la sonde alimentaire f"
+                "name": "Température sonde alimentaire °F"
             },
             "displaytemperature": {
                 "name": "Température d'affichage"
             },
             "displaytemperaturec": {
-                "name": "Affichage de la température c"
+                "name": "Température °C"
             },
             "displaytemperaturef": {
-                "name": "Affichage de la température f"
+                "name": "Température °F"
             },
             "processphase": {
-                "name": "Phase de processus"
+                "name": "Étape du cycle"
             },
             "program": {
                 "name": "Programme"
@@ -766,25 +791,25 @@
                 "name": "Durée de fonctionnement"
             },
             "fastheatupfeature": {
-                "name": "Fonction de préchauffage rapide du four supérieur"
+                "name": "Préchauffage rapide"
             },
             "preheatcomplete": {
-                "name": "Préchauffage du four supérieur terminé"
+                "name": "Préchauffage du four terminé"
             },
             "targetdurationendaction": {
-                "name": "Durée cible du four supérieur action de fin"
+                "name": "Action fin de minuterie"
             },
             "targetfoodprobetemperatureendaction": {
-                "name": "Action de fin de température de la sonde alimentaire cible du four supérieur"
+                "name": "Action température sonde atteinte"
             },
             "watertanklevel": {
-                "name": "Niveau du réservoir d'eau du four supérieur"
+                "name": "Niveau bac à eau"
             },
             "waterhardness": {
                 "name": "Dureté de l'eau"
             },
             "descalingreminderstate": {
-                "name": "Rappel de détartrage"
+                "name": "Rappel détartrage"
             },
             "clockstyle": {
                 "name": "Style d'horloge"
@@ -793,10 +818,10 @@
                 "name": "Langue"
             },
             "localtimeautomaticmode": {
-                "name": "Mode automatique de l'heure locale"
+                "name": "Heure locale automatique"
             },
             "autolocaltimeoffset": {
-                "name": "Décalage automatique de l'heure locale"
+                "name": "Décalage heure locale automatique"
             },
             "favoriteorder": {
                 "name": "Commande préférée"
@@ -817,7 +842,7 @@
                 "name": "Mode appareil"
             },
             "hobtohoodfanspeed": {
-                "name": "Vitesse du ventilateur de la hotte"
+                "name": "Vitesse ventilateur hotte"
             },
             "hobtohoodstate": {
                 "name": "État du capot"
@@ -826,10 +851,10 @@
                 "name": "Niveau du ventilateur"
             },
             "hoodcharcfiltertimer": {
-                "name": "Minuterie du filtre à charbon"
+                "name": "Durée utilisation filtre à charbon"
             },
             "hoodgreasefiltertimer": {
-                "name": "Minuterie du filtre à graisse"
+                "name": "Durée utilisation filtre à graisse"
             },
             "tvocfiltertime": {
                 "name": "Temps de filtre TVOC"
@@ -847,10 +872,10 @@
                 "name": "Humidité"
             },
             "waterfilterstate": {
-                "name": "État du filtre à eau"
+                "name": "État filtre à eau"
             },
             "waterfilterlifetime": {
-                "name": "Durée de vie du filtre à eau"
+                "name": "Durée de vie filtre à eau"
             },
             "waterfilterflow": {
                 "name": "Débit du filtre à eau"
@@ -862,10 +887,10 @@
                 "name": "Durée de vie du filtre à air"
             },
             "coolingvalvestate": {
-                "name": "État de la vanne de refroidissement"
+                "name": "État vanne de refroidissement"
             },
             "defrostroutinestate": {
-                "name": "Etat de routine de dégivrage"
+                "name": "État cycle de dégivrage"
             },
             "compressorstate": {
                 "name": "État du compresseur"
@@ -874,28 +899,28 @@
                 "name": "Vitesse du compresseur"
             },
             "coefficient": {
-                "name": "Coefficient de vitesse du compresseur"
+                "name": "Coefficient vitesse du compresseur"
             },
             "exponent": {
-                "name": "Exposant de vitesse du compresseur"
+                "name": "Exposant vitesse du compresseur"
             },
             "clonetargettemperaturemode": {
-                "name": "Mode clonage de cavité supplémentaire"
+                "name": "Synchronisation température cible"
             },
             "temperatureadjustingstate": {
-                "name": "Réglage de la cavité supplémentaire"
+                "name": "État régulation température"
             },
             "defrosttemperaturec": {
-                "name": "Température de dégivrage de la machine à glaçons"
+                "name": "Température de dégivrage de la machine à glaçons °C"
             },
             "evaporatorfanstate": {
-                "name": "État du ventilateur de la machine à glaçons"
+                "name": "État ventilateur évaporateur"
             },
             "icedispenserstate": {
-                "name": "État du distributeur de glace"
+                "name": "État du distributeur de glaçons"
             },
             "icetraywaterfillsetting": {
-                "name": "Réglage de remplissage du bac à glaçons"
+                "name": "Remplissage eau bac à glaçons"
             },
             "airfilterlifetimebuythreshold": {
                 "name": "Seuil d'achat du filtre à air"
@@ -928,40 +953,40 @@
                 "name": "Sous-phase du cycle"
             },
             "measuredloadweight": {
-                "name": "Poids de charge mesuré"
+                "name": "Poids de la charge"
             },
             "doorlock": {
-                "name": "Serrure de porte"
+                "name": "Verrou de porte"
             },
             "totalwashcyclescount": {
-                "name": "Cycles de lavage totaux"
+                "name": "Nombre total de cycles de lavage"
             },
             "totalwashingtime": {
                 "name": "Temps de lavage total"
             },
             "fcoptisenseloadweight": {
-                "name": "Poids de la charge"
+                "name": "Charge OptiSense"
             },
             "washingnominalloadweight": {
-                "name": "Poids de la charge de lavage"
+                "name": "Charge nominale de lavage"
             },
             "adtankaconfiguration": {
-                "name": "Réservoir une configuration"
+                "name": "AutoDose Bac A Configuration"
             },
             "adtankbconfiguration": {
-                "name": "Configuration du réservoir B"
+                "name": "AutoDose Bac B Configuration"
             },
             "steamvalue": {
                 "name": "Niveau de vapeur"
             },
             "timemanagerlevel": {
-                "name": "Gestionnaire de temps"
+                "name": "Temps"
             },
             "adtankasel": {
-                "name": "Réservoir auto-doseur a"
+                "name": "Sélection Bac A"
             },
             "adtankbsel": {
-                "name": "Réservoir auto-doseur b"
+                "name": "Sélection Bac B"
             },
             "analogspinspeed": {
                 "name": "Vitesse d'essorage"
@@ -973,13 +998,13 @@
                 "name": "Mode adoucisseur d'eau"
             },
             "maint1_threshold": {
-                "name": "Seuil de maintien"
+                "name": "Seuil entretien 1"
             },
             "detergentextradosage": {
-                "name": "Dosage supplémentaire de détergent"
+                "name": "Dosage supplémentaire de lessive"
             },
             "optisenseresult": {
-                "name": "Poids de la charge"
+                "name": "Résultat OptiSense"
             },
             "softenerextradosage": {
                 "name": "Dosage supplémentaire d'adoucissant"
@@ -988,25 +1013,25 @@
                 "name": "Réservoir avec une charge définie pour le poids nominal"
             },
             "tankareserve": {
-                "name": "Réservoir une réserve"
+                "name": "Bac A niveau bas"
             },
             "tankbdetloadfornominalweight": {
-                "name": "Réservoir b det charge pour poids nominal"
+                "name": "Bac B Dose charge pleine"
             },
             "tankbreserve": {
-                "name": "Réservoir b réserve"
+                "name": "Bac B niveau bas"
             },
             "waterusage": {
                 "name": "Consommation d'eau"
             },
             "adtankadetloaded": {
-                "name": "Réservoir un détergent chargé"
+                "name": "Bac A Lessive chargée"
             },
             "adtankbdetloaded": {
-                "name": "Réservoir b de détergent chargé"
+                "name": "Bac B Lessive chargée"
             },
             "adtankbsoftloaded": {
-                "name": "Réservoir b adoucisseur chargé"
+                "name": "Bac B Adoucissant chargé"
             },
             "ecolevel": {
                 "name": "Niveau éco"
@@ -1024,19 +1049,19 @@
                 "name": "Mode économie"
             },
             "adfinetunedetlevel": {
-                "name": "Réglage précis du détergent à dose automatique"
+                "name": "Niveau ajustement lessive"
             },
             "adfinetunesoftlevel": {
-                "name": "Réglage précis de l'adoucisseur à dose automatique"
+                "name": "Niveau ajustement adoucissant"
             },
             "extrarinsenumber": {
                 "name": "Rinçage supplémentaire"
             },
             "threshold": {
-                "name": "Seuil de maintien {index}"
+                "name": "Seuil d'alerte {index}"
             },
             "timezonedatabasename": {
-                "name": "Base de données des fuseaux horaires"
+                "name": "Fuseau horaire"
             },
             "totalsteamcyclecounter": {
                 "name": "Compteur total de cycles de vapeur"
@@ -1051,52 +1076,52 @@
                 "name": "Cible d'humidité (active)"
             },
             "tankalevel": {
-                "name": "Réservoir un niveau"
+                "name": "Bac A Niveau"
             },
             "tankblevel": {
-                "name": "Niveau réservoir b"
+                "name": "Bac B Niveau"
             },
             "totaldrycyclescount": {
-                "name": "Cycles de séchage totaux"
+                "name": "Nombre total de cycles de séchage"
             },
             "totaldryingtime": {
                 "name": "Temps de séchage total"
             },
             "totalwashdrycyclescount": {
-                "name": "Cycles de lavage et de séchage totaux"
+                "name": "Nombre total de cycles de lavage et de séchage"
             },
             "programsorder": {
-                "name": "Ordre du programme"
+                "name": "Ordre des programmes"
             },
             "carelevel": {
-                "name": "Niveau de soins"
+                "name": "Niveau de soin"
             },
             "drynessvalue": {
-                "name": "Niveau de sécheresse (actif)"
+                "name": "Niveau de séchage"
             },
             "wmloadweight": {
-                "name": "Dwyw : poids de la charge de lavage"
+                "name": "Charge du tambour"
             },
             "wmloadmoisture": {
-                "name": "Dwyw : lavage de l'humidité de la charge"
+                "name": "Taux d'humidité charge"
             },
             "tdcloudtte": {
-                "name": "Dwyw : temps de séchage estimé"
+                "name": "Fin estimée séchage"
             },
             "tdecpoverload": {
-                "name": "Dwyw : indicateur de surcharge de charge"
+                "name": "Surcharge sèche-linge"
             },
             "wmloaderror": {
-                "name": "Dwyw : erreur de chargement de lavage"
+                "name": "Erreur mesure charge"
             },
             "wmsn": {
-                "name": "Dwyw : série de laveuses jumelées"
+                "name": "Numéro de série"
             },
             "command": {
-                "name": "Dwyw : commande"
+                "name": "Commande"
             },
             "displayonfloor": {
-                "name": "Affichage au sol"
+                "name": "Voyant au sol"
             },
             "energyscore": {
                 "name": "Score énergétique"
@@ -1111,16 +1136,16 @@
                 "name": "Etat divers"
             },
             "ambienttemperaturec": {
-                "name": "Température ambiante c"
+                "name": "Température ambiante °C"
             },
             "ambienttemperaturef": {
-                "name": "Température ambiante f"
+                "name": "Température ambiante °F"
             },
             "fanmode": {
                 "name": "Mode ventilateur"
             },
             "swingmode": {
-                "name": "Mode balançoire"
+                "name": "Mode oscillation"
             },
             "ambienthumidity": {
                 "name": "Humidité ambiante"
@@ -1129,25 +1154,25 @@
                 "name": "Statut du filtre"
             },
             "powerconsumption": {
-                "name": "Consommation d'énergie"
+                "name": "Consommation électrique"
             },
             "energyconsumption": {
                 "name": "Consommation d'énergie"
             },
             "fanspeedstate": {
-                "name": "État de la vitesse du ventilateur"
+                "name": "Vitesse ventilateur"
             },
             "filterstate": {
                 "name": "État du filtre"
             },
             "hepafilterlifetime": {
-                "name": "Durée de vie du filtre Hepa"
+                "name": "Durée de vie du filtre HEPA"
             },
             "appliancecategory": {
                 "name": "Catégorie d'appareil"
             },
             "vmno_niu": {
-                "name": "Version Niu"
+                "name": "Build logiciel NIU"
             },
             "vmno_mcu": {
                 "name": "Version MCU"
@@ -1171,31 +1196,31 @@
                 "name": "Température de l'unité principale"
             },
             "loge": {
-                "name": "Connectez-vous"
+                "name": "Journal diagnostic"
             },
             "logw": {
-                "name": "Connectez-vous avec"
+                "name": "Journal diagnostic"
             },
             "demandresponseau": {
-                "name": "Réponse à la demande au"
+                "name": "Effacement réseau"
             },
             "pm25": {
-                "name": "Pm2,5"
+                "name": "PM2.5"
             },
             "pm10": {
-                "name": "10h"
+                "name": "PM10"
             },
             "modestate": {
                 "name": "État du mode"
             },
             "filterruntime": {
-                "name": "Filtrer l'exécution"
+                "name": "Durée d'utilisation du filtre"
             },
             "hepafilterstate": {
-                "name": "État du filtre Hepa"
+                "name": "État du filtre HEPA"
             },
             "airqualitylevel": {
-                "name": "Niveau de qualité de l'air"
+                "name": "Niveau qualité de l'air"
             },
             "temperature": {
                 "name": "Température ambiante"
@@ -1213,13 +1238,13 @@
                 "name": "PM1"
             },
             "pm2_5": {
-                "name": "Pm2,5"
+                "name": "PM2.5"
             },
             "tvoc": {
-                "name": "Covt"
+                "name": "COVT"
             },
             "eco2": {
-                "name": "Eco2"
+                "name": "eCO2"
             },
             "filtertype": {
                 "name": "Type de filtre"
@@ -1228,22 +1253,22 @@
                 "name": "Durée de vie du filtre"
             },
             "workmode": {
-                "name": "Mode de travail"
+                "name": "Mode de fonctionnement"
             },
             "aqilight": {
-                "name": "Lumière Aqi"
+                "name": "Voyant qualité d'air"
             },
             "louverswing": {
-                "name": "Balançoire à persiennes"
+                "name": "Balayage vertical"
             },
             "quietfan": {
                 "name": "Ventilateur silencieux"
             },
             "humidificationfilter_resetdate": {
-                "name": "Date de réinitialisation du filtre d'humidification"
+                "name": "Date de réinitialisation du filtre humidification"
             },
             "filterlife_1": {
-                "name": "Durée de vie du filtre"
+                "name": "Durée de vie du filtre 1"
             },
             "filterlife_2": {
                 "name": "Durée de vie du filtre 2"
@@ -1255,31 +1280,31 @@
                 "name": "Type de filtre 2"
             },
             "filteruid_1": {
-                "name": "Filtrer 1 UID de balise NFC"
+                "name": "ID NFC filtre 1"
             },
             "filteruid_2": {
-                "name": "Filtrer 2 UID de balise NFC"
+                "name": "ID NFC filtre 2"
             },
             "pm2_5_approximate": {
-                "name": "Pm2,5 (approximatif)"
+                "name": "PM2.5 (approximatif)"
             },
             "uvruntime": {
-                "name": "Durée d'exécution UV"
+                "name": "Durée utilisation lampe UV"
             },
             "schedulingstate": {
                 "name": "État de planification"
             },
             "errimpellerstuck": {
-                "name": "Erreur : roue bloquée"
+                "name": "Erreur turbine bloquée"
             },
             "errpmnotresp": {
-                "name": "Erreur : le capteur pm ne répond pas"
+                "name": "Défaut capteur particules"
             },
             "errcommsensordisplaybrd": {
-                "name": "Erreur : communication du tableau d'affichage"
+                "name": "Erreur communication carte affichage"
             },
             "errcommsensoruibrd": {
-                "name": "Erreur : communication de la carte ui"
+                "name": "Erreur communication carte capteur"
             },
             "signalstrength": {
                 "name": "Force du signal"
@@ -1291,34 +1316,34 @@
                 "name": "Filtre RFID"
             },
             "errgasnotresp": {
-                "name": "Erreur : le capteur de gaz ne répond pas"
+                "name": "Défaut capteur gaz"
             },
             "errnfctagnotpres_1": {
-                "name": "Erreur : filtre 1, balise NFC non présente"
+                "name": "Défaut filtre 1 : balise NFC absente"
             },
             "errnfctagnotpres_2": {
-                "name": "Erreur : filtre 2, balise NFC non présente"
+                "name": "Défaut filtre 2 : balise NFC absente"
             },
             "errnfctagpresnotvalid_1": {
-                "name": "Erreur : filtre 1 balise NFC invalide"
+                "name": "Défaut filtre 1 : balise NFC invalide"
             },
             "errnfctagpresnotvalid_2": {
-                "name": "Erreur : balise NFC du filtre 2 invalide"
+                "name": "Défaut filtre 2 : balise NFC invalide"
             },
             "errnfctransceiver_1": {
-                "name": "Erreur : filtre 1 émetteur-récepteur NFC"
+                "name": "Erreur lecteur NFC filtre 1"
             },
             "errnfctransceiver_2": {
-                "name": "Erreur : filtre 2 de l'émetteur-récepteur NFC"
+                "name": "Erreur lecteur NFC filtre 2"
             },
             "errtemprhnotresp": {
-                "name": "Erreur : le capteur de température/humidité ne répond pas"
+                "name": "Défaut capteur température/humidité"
             },
             "errwatertrayremoved": {
-                "name": "Erreur : bac à eau retiré"
+                "name": "Erreur : bac à eau retiré"
             },
             "waterbucketlevel": {
-                "name": "Niveau du seau d'eau"
+                "name": "Remplissage bac condensats"
             },
             "batterystatus": {
                 "name": "Batterie"
@@ -1327,19 +1352,19 @@
                 "name": "Statut du robot",
                 "state": {
                     "cleaning": "Nettoyage",
-                    "paused_cleaning": "En pause",
-                    "spot_cleaning": "Nettoyage de tâches",
-                    "paused_spot_cleaning": "Nettoyage ponctuel en pause",
-                    "returning": "Reprenant",
-                    "paused_returning": "Retour à la station d'accueil en pause",
-                    "returning_for_pitstop": "Retour pour la recharge",
-                    "paused_returning_for_pitstop": "Retour pour la recharge en pause",
+                    "paused_cleaning": "Nettoyage en pause",
+                    "spot_cleaning": "Nettoyage ciblé",
+                    "paused_spot_cleaning": "Nettoyage ciblé en pause",
+                    "returning": "Retour à la station",
+                    "paused_returning": "Retour à la station en pause",
+                    "returning_for_pitstop": "Retour pour recharge intermédiaire",
+                    "paused_returning_for_pitstop": "Retour pour recharge en pause",
                     "charging": "En charge",
-                    "sleeping": "Prêt à nettoyer",
+                    "sleeping": "En veille (Prêt)",
                     "error": "Erreur",
-                    "pitstop": "Recharge pour reprendre",
-                    "manual_steering": "direction non-assistée",
-                    "firmware_upgrade": "Mises à jour des logiciels"
+                    "pitstop": "Recharge intermédiaire en cours",
+                    "manual_steering": "Pilotage manuel",
+                    "firmware_upgrade": "Mise à jour du logiciel"
                 }
             },
             "cleaningcommand": {
@@ -1348,20 +1373,20 @@
             "dustbinstatus": {
                 "name": "Statut de la poubelle",
                 "state": {
-                    "connected": "Inséré",
+                    "connected": "Insérée",
                     "not_connected": "Non insérée",
-                    "full": "Complet",
-                    "empty": "Les"
+                    "full": "Pleine",
+                    "empty": "Vide"
                 }
             },
             "mainbrushsqm": {
-                "name": "Utilisation de la brosse principale"
+                "name": "Surface brosse principale m2"
             },
             "sidebrushsqm": {
-                "name": "Utilisation de la brosse latérale"
+                "name": "Surface brosse latérale"
             },
             "filtersqm": {
-                "name": "Utilisation du filtre"
+                "name": "Surface filtre"
             },
             "state": {
                 "name": "État de nettoyage"
@@ -1370,7 +1395,7 @@
                 "name": "État de charge"
             },
             "vacuummode": {
-                "name": "Mode vide"
+                "name": "Mode d'aspiration"
             },
             "cleaningtype": {
                 "name": "Type de nettoyage"
@@ -1379,82 +1404,82 @@
                 "name": "Mode nettoyage"
             },
             "waterpumprate": {
-                "name": "Taux de pompe à eau"
+                "name": "Débit d'eau (Serpillière)"
             },
             "waterstationaction": {
-                "name": "Action sur la station d'eau"
+                "name": "Action station de lavage"
             },
             "moproute": {
-                "name": "Itinéraire de la vadrouille"
+                "name": "Parcours de lavage"
             },
             "notificationevent": {
                 "name": "Événement de notification"
             },
             "dirtcleanmode": {
-                "name": "Mode de nettoyage des saletés"
+                "name": "Mode détection de saleté"
             },
             "faultcode": {
                 "name": "Code défaut"
             },
             "filterusage": {
-                "name": "Utilisation du filtre"
+                "name": "Utilisation filtre"
             },
             "cleansize": {
-                "name": "Taille propre"
+                "name": "Surface nettoyée"
             },
             "cleantime": {
                 "name": "Temps de nettoyage"
             },
             "dustbagusage": {
-                "name": "Utilisation du sac à poussière"
+                "name": "Utilisation sac à poussière"
             },
             "dustboxusage": {
-                "name": "Utilisation du bac à poussière"
+                "name": "Utilisation bac à poussière"
             },
             "emptyingtime": {
                 "name": "Temps de vidange"
             },
             "mainbrushusage": {
-                "name": "Utilisation de la brosse principale"
+                "name": "Utilisation brosse principale"
             },
             "sidebrushusage": {
-                "name": "Utilisation de la brosse latérale"
+                "name": "Utilisation brosse latérale"
             },
             "mopusage": {
-                "name": "Utilisation de la vadrouille"
+                "name": "Utilisation de la serpillière"
             },
             "moparmextensionfreq": {
-                "name": "Fréquence d'extension du bras de vadrouille"
+                "name": "Fréquence d'extension du bras de serpillière"
             },
             "mopdrytime": {
-                "name": "Temps de séchage de la vadrouille"
+                "name": "Temps de séchage de la serpillière"
             },
             "mopwashfreqarea": {
-                "name": "Zone de fréquence de lavage à la vadrouille"
+                "name": "Fréquence lavage serpillière (Surface)"
             },
             "mopwashfreqtime": {
-                "name": "Durée de fréquence de lavage de la vadrouille"
+                "name": "Fréquence lavage serpillière (Durée)"
             },
             "mopwashfreqtype": {
-                "name": "Type de fréquence de lavage à la vadrouille"
+                "name": "Fréquence lavage serpillière (Type)"
             },
             "numberofcleaningrepetitions": {
-                "name": "Répétitions de nettoyage"
+                "name": "Nombre de passages"
             },
             "voicevolume": {
                 "name": "Volume de la voix"
             },
             "upgradeprogress": {
-                "name": "Progression de la mise à niveau"
+                "name": "Progression de la mise à jour"
             },
             "stationupgradestatus": {
-                "name": "Statut de mise à niveau de la station"
+                "name": "Statut mise à jour station"
             },
             "upgradestate": {
-                "name": "État de mise à niveau"
+                "name": "État de mise à jour"
             },
             "selectedroomid": {
-                "name": "ID de la salle sélectionnée"
+                "name": "ID de pièce sélectionnée"
             },
             "maxusagedustbox": {
                 "name": "Utilisation maximale du bac à poussière"
@@ -1463,40 +1488,40 @@
                 "name": "Utilisation maximale du sac de station"
             },
             "dndstarttime": {
-                "name": "Heure de début du NPD"
+                "name": "Début Ne pas déranger"
             },
             "dndendtime": {
-                "name": "Heure de fin du NPD"
+                "name": "Fin Ne pas déranger"
             },
             "datamodelversion": {
                 "name": "Version du modèle de données"
             },
             "basestationversion": {
-                "name": "Version borne d'accès"
+                "name": "Version de la station"
             },
             "deviceid": {
                 "name": "Identifiant de l'appareil"
             },
             "timezonedaylightrule": {
-                "name": "Règle d'heure d'été du fuseau horaire"
+                "name": "Règle heure d'été/hiver"
             },
             "timezonestandardname": {
-                "name": "Nom standard du fuseau horaire"
+                "name": "Fuseau horaire"
             },
             "bintank": {
-                "name": "Réservoir poubelle"
+                "name": "Bac à poussière"
             },
             "setvoicevolume": {
                 "name": "Niveau de volume de la voix"
             },
             "mapid": {
-                "name": "ID de carte persistant"
+                "name": "ID de la carte"
             },
             "sessionid": {
-                "name": "Identifiant de la session de nettoyage"
+                "name": "ID de session"
             },
             "completion": {
-                "name": "Achèvement du nettoyage"
+                "name": "Achèvement"
             },
             "areacovered": {
                 "name": "Zone couverte"
@@ -1511,22 +1536,22 @@
                 "name": "État du réservoir d'eau"
             },
             "foodprobeinsertionstate": {
-                "name": "Sonde alimentaire"
+                "name": "État sonde thermique"
             },
             "ovcleaning_ended": {
-                "name": "Statut de nettoyage"
+                "name": "État du nettoyage du four"
             },
             "ovfood_probe_end_of_cooking": {
-                "name": "Sonder Fin de Cuisson"
+                "name": "Fin de cuisson sonde alimentaire"
             },
             "connectivitystate": {
-                "name": "État de la connectivité"
+                "name": "État de la connexion"
             },
             "executionstate": {
                 "name": "État d'exécution"
             },
             "docktype": {
-                "name": "Type de quai"
+                "name": "Type de station d'accueil"
             },
             "filtercleanthreshold": {
                 "name": "Seuil de nettoyage du filtre"
@@ -1550,61 +1575,61 @@
                 "name": "Position Y"
             },
             "xsize": {
-                "name": "Largeur du pas :"
+                "name": "Largeur du pas :"
             },
             "ysize": {
-                "name": "Hauteur du pas :"
+                "name": "Hauteur du pas :"
             },
             "hobcoil": {
-                "name": "bobine"
+                "name": "Zone de cuisson"
             },
             "fcpn_wmalert": {
-                "name": "Fonction d’alerte de lave-linge"
+                "name": "Alerte du lave-linge"
             },
             "fcpn_wmmaintenances": {
-                "name": "Fonction d’entretien du lave-linge"
+                "name": "Entretien du lave-linge"
             },
             "pnwmanticreaseextension": {
-                "name": "Extension anti-froissement"
+                "name": "Prolongation anti-froissage"
             },
             "starttime": {
                 "name": "Démarrage différé"
             },
             "appliancefeaturefinishin": {
-                "name": "Finition de la fonctionnalité"
+                "name": "Fin dans"
             },
             "appliancefeaturememoryposition": {
-                "name": "Fonction de position mémorisée"
+                "name": "Position mémorisée"
             },
             "categorymycare": {
-                "name": "Catégorie Mes soins"
+                "name": "MyCare"
             },
             "categorymyhome": {
-                "name": "Ma catégorie Accueil"
+                "name": "Linge de maison"
             },
             "categorymysport": {
-                "name": "Catégorie du sport"
+                "name": "Sport"
             },
             "cycledefaultnotoverwritable": {
-                "name": "Programme par défaut non remplaçable"
+                "name": "Réglages cycle non modifiables"
             },
             "cyclesoncontrolpanel": {
-                "name": "Programmes sur le panneau de commande"
+                "name": "Programmes sur le bandeau"
             },
             "pntdanticreaseextension": {
-                "name": "Extension anti-froissement"
+                "name": "Prolongation anti-froissage"
             },
             "appliancefeatureeudwywstep2": {
-                "name": "Fonctionnalité Dwyw de l’UE étape 2"
+                "name": "SyncDry Étape 2"
             },
             "adtankadetstandarddose": {
-                "name": "Réservoir pour une dose standard de détergent"
+                "name": "Bac A Dose standard lessive"
             },
             "adtankbdetstandarddose": {
-                "name": "Dose standard de détergent du réservoir B"
+                "name": "Bac B Dose standard lessive"
             },
             "adtankbsoftstandarddose": {
-                "name": "Dose standard d’adoucisseur du réservoir B"
+                "name": "Bac B Dose standard adoucissant"
             },
             "mainbrushremaining": {
                 "name": "Brosse cylindrique"
@@ -1619,13 +1644,13 @@
                 "name": "Début du dernier nettoyage"
             },
             "lastcleaningend": {
-                "name": "Dernier nettoyage"
+                "name": "Dernier nettoyage terminé"
             },
             "lastcleaningduration": {
                 "name": "Durée du dernier nettoyage"
             },
             "lastcleaningarea": {
-                "name": "ZONE DE NETTOAYGE"
+                "name": "Surface du dernier nettoyage"
             },
             "lastcleaningrecharges": {
                 "name": "Derniers rechargements pour le nettoyage"
@@ -1633,13 +1658,13 @@
         },
         "switch": {
             "remotenotificationpending": {
-                "name": "Notification à distance en attente"
+                "name": "Notification distante en attente"
             },
             "uilockmode": {
-                "name": "Sécurité enfants interne"
+                "name": "Verrouillage bandeau"
             },
             "cavitylight": {
-                "name": "Lumière de cavité"
+                "name": "Éclairage du four"
             },
             "childlock": {
                 "name": "Sécurité enfants"
@@ -1654,7 +1679,7 @@
                 "name": "Notification de fenêtre"
             },
             "hoodfiltercharcenable": {
-                "name": "Activation du filtre à charbon"
+                "name": "Alerte filtre à charbon"
             },
             "fastmode": {
                 "name": "Mode congélateur rapide"
@@ -1666,16 +1691,16 @@
                 "name": "Mode éco"
             },
             "ui2lockmode": {
-                "name": "Mode de verrouillage de l'interface utilisateur 2"
+                "name": "Verrouillage bandeau v2"
             },
             "ewx1493a_prewashphase": {
                 "name": "Prélavage"
             },
             "ewx1493a_anticreasenosteam": {
-                "name": "Anti-froissage (pas de vapeur)"
+                "name": "Anti-froissage sans vapeur"
             },
             "ewx1493a_anticreasewsteam": {
-                "name": "Anti-froissage à la vapeur"
+                "name": "Anti-froissage avec vapeur"
             },
             "ewx1493a_nightcycle": {
                 "name": "Cycle de nuit"
@@ -1702,31 +1727,31 @@
                 "name": "Repassage facile"
             },
             "ewx1493a_pod": {
-                "name": "Cosse"
+                "name": "Compartiment capsules"
             },
             "ewx1493a_steammode": {
                 "name": "Mode vapeur"
             },
             "ewx1493a_ultramix": {
-                "name": "Ultra-mélange"
+                "name": "UltraMix"
             },
             "ewx1493a_wetmode": {
                 "name": "Mode humide"
             },
             "networkinterfacealwayson": {
-                "name": "Réseau toujours actif"
+                "name": "Réseau permanent"
             },
             "adlocalfinetuning": {
-                "name": "Réglage précis local de la dose automatique"
+                "name": "AutoDose Dosage fin"
             },
             "anticreasenosteam": {
                 "name": "Anti-froissage sans vapeur"
             },
             "anticreasewsteam": {
-                "name": "Anti-froissage à la vapeur"
+                "name": "Anti-froissage avec vapeur"
             },
             "ultramix": {
-                "name": "Ultra-mélange"
+                "name": "UltraMix"
             },
             "prewashphase": {
                 "name": "Prélavage"
@@ -1738,7 +1763,7 @@
                 "name": "Cycle de nuit"
             },
             "wmeconomy": {
-                "name": "Mode économie"
+                "name": "Mode éco"
             },
             "rinsehold": {
                 "name": "Arrêt de rinçage"
@@ -1753,13 +1778,13 @@
                 "name": "Adoucisseur"
             },
             "defaultsoftplus": {
-                "name": "Soft Plus par défaut"
+                "name": "SoftPlus par défaut"
             },
             "intensive": {
                 "name": "Intensif"
             },
             "reverseplus": {
-                "name": "Inverser plus"
+                "name": "Option Reverse Plus"
             },
             "tdeconomy_eco": {
                 "name": "Mode éco"
@@ -1771,40 +1796,40 @@
                 "name": "Mode rapide"
             },
             "refresh": {
-                "name": "Programme de rafraîchissement"
+                "name": "Mode rafraîchir"
             },
             "keytone": {
                 "name": "Tonalité des touches"
             },
             "preselectlast": {
-                "name": "Pré-sélectionner le dernier"
+                "name": "Préselectionner le dernier programme"
             },
             "extrapoweroption": {
                 "name": "Puissance supplémentaire"
             },
             "extrasilentoption": {
-                "name": "Très silencieux"
+                "name": "Extra silencieux"
             },
             "glasscareoption": {
-                "name": "Entretien du verre"
+                "name": "Option GlassCare"
             },
             "sprayzoneoption": {
-                "name": "Zone de pulvérisation"
+                "name": "Option SprayZone"
             },
             "autodooropener": {
                 "name": "Ouvre-porte automatique"
             },
             "sanitizeoption": {
-                "name": "Désinfecter"
+                "name": "Option Hygiène"
             },
             "onerackoption": {
-                "name": "Un support"
+                "name": "Demi-charge"
             },
             "zonecleanoption": {
-                "name": "Zone propre"
+                "name": "Option ZoneClean"
             },
             "xtradryoption": {
-                "name": "Très sec"
+                "name": "Option XtraDry"
             },
             "cleanairmode": {
                 "name": "Mode air pur"
@@ -1816,7 +1841,7 @@
                 "name": "Mode planificateur par lots"
             },
             "verticalswing": {
-                "name": "Balançoire verticale"
+                "name": "Balayage vertical"
             },
             "turbofunction": {
                 "name": "Fonction turbo"
@@ -1825,19 +1850,19 @@
                 "name": "Mode économie d'énergie"
             },
             "autocleantrigger": {
-                "name": "Déclencheur de nettoyage automatique"
+                "name": "Auto-nettoyage"
             },
             "flappositionavoiduser": {
-                "name": "Position du rabat à éviter à l'utilisateur"
+                "name": "Évitement flux d'air"
             },
             "horizontalswing": {
-                "name": "Balançoire horizontale"
+                "name": "Balayage horizontal"
             },
             "humidification": {
                 "name": "Humidification"
             },
             "uilight": {
-                "name": "Lumière de l'interface utilisateur"
+                "name": "Éclairage bandeau"
             },
             "safetylock": {
                 "name": "Verrouillage de sécurité"
@@ -1852,7 +1877,7 @@
                 "name": "Muet"
             },
             "hoodfiltercharcindication": {
-                "name": "Indication du filtre à charbon"
+                "name": "Alerte filtre à charbon"
             }
         },
         "image": {
