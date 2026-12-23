@@ -12,7 +12,7 @@
             },
             "reauth_validate": {
                 "title": "Réauthentifier Electrolux Custom",
-                "description": "Vos jetons API Electrolux ont expirés ou ne sont pas valides. Veuillez les mettre à jour avec de nouveaux jetons du portail des développeurs Electrolux.\n\nVisitez {url} pour générer de nouveaux jetons.",
+                "description": "Vos jetons API Electrolux ont expiré ou ne sont pas valides. Veuillez les mettre à jour avec de nouveaux jetons du portail des développeurs Electrolux.\n\nVisitez {url} pour générer de nouveaux jetons.",
                 "data": {
                     "api_key": "Clé API",
                     "access_token": "Jeton d'accès",
@@ -104,6 +104,9 @@
         "command_not_accepted": {
             "message": "Commande non acceptée par l'appareil. Vérifiez que l'appareil prend en charge cette opération."
         },
+        "command_not_supported_by_model": {
+            "message": "Impossible de changer le réglage {attr} : l'API Electrolux ne prend pas en charge cette commande pour le modèle d'appareil actuel."
+        },
         "command_rate_limited": {
             "message": "Trop de commandes envoyées. Veuillez patienter quelques instants et réessayer."
         },
@@ -130,6 +133,12 @@
         },
         "invalid_preset_mode": {
             "message": "Mode prédéfini non valide {mode}. Modes disponibles : {modes}."
+        },
+        "invalid_vacuum_segment": {
+            "message": "Zone d'aspiration {segment} invalide."
+        },
+        "no_current_vacuum_map": {
+            "message": "Aucune carte d'aspiration actuellement disponible. Sélectionnez une carte dans l'application Electrolux et réessayez."
         },
         "not_supported_by_program": {
             "message": "Impossible de modifier {attr} : non pris en charge par le programme actuel {program}."
@@ -261,7 +270,7 @@
                 "name": "Entretien 10 requis"
             },
             "occured": {
-                "name": "Entretien {index} réalisé"
+                "name": "Entretien {index} requis"
             },
             "ecomode": {
                 "name": "Mode éco"
@@ -300,7 +309,7 @@
                 "name": "Serpillière installée"
             },
             "incharger": {
-                "name": "En charge"
+                "name": "Sur la station de charge"
             },
             "returntowash": {
                 "name": "Retour au lavage"
@@ -342,7 +351,7 @@
                 "name": "Bac à eau vide"
             },
             "ovcleaning_ended": {
-                "name": "Nettoyage four terminé"
+                "name": "État du nettoyage du four"
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Fin de cuisson par sonde"
@@ -437,6 +446,16 @@
         "fan": {
             "fan": {
                 "name": "Purificateur d'air"
+            }
+        },
+        "humidifier": {
+            "dehumidifier": {
+                "name": "Déshumidificateur"
+            }
+        },
+        "light": {
+            "hood_light": {
+                "name": "Éclairage de hotte"
             }
         },
         "number": {
@@ -614,13 +633,16 @@
                 "name": "Lumière d'affichage"
             },
             "targettemperaturec": {
-                "name": "Température de lavage °C"
+                "name": "Température du compartiment supplémentaire °C"
             },
             "mode": {
                 "name": "Mode"
             },
             "fanspeedsetting": {
                 "name": "Vitesse du ventilateur"
+            },
+            "flapposition": {
+                "name": "Position du volet"
             },
             "hoodfiltergreaseindication": {
                 "name": "Indication du filtre à graisse"
@@ -709,7 +731,7 @@
                 "name": "Statut mise à jour logicielle"
             },
             "swancandrevision": {
-                "name": "Version logiciel ANC"
+                "name": "Version logicielle ANC"
             },
             "swversion": {
                 "name": "Version firmware"
@@ -772,7 +794,7 @@
                 "name": "Préchauffage rapide"
             },
             "preheatcomplete": {
-                "name": "Préchauffage rapide terminé"
+                "name": "Préchauffage du four terminé"
             },
             "targetdurationendaction": {
                 "name": "Action fin de minuterie"
@@ -889,7 +911,7 @@
                 "name": "État régulation température"
             },
             "defrosttemperaturec": {
-                "name": "Température de dégivrage °C"
+                "name": "Température de dégivrage de la machine à glaçons °C"
             },
             "evaporatorfanstate": {
                 "name": "État ventilateur évaporateur"
@@ -1517,7 +1539,7 @@
                 "name": "État sonde thermique"
             },
             "ovcleaning_ended": {
-                "name": "Nettoyage four terminé"
+                "name": "État du nettoyage du four"
             },
             "ovfood_probe_end_of_cooking": {
                 "name": "Fin de cuisson sonde alimentaire"
@@ -1774,13 +1796,13 @@
                 "name": "Mode rapide"
             },
             "refresh": {
-                "name": "Actualiser"
+                "name": "Mode rafraîchir"
             },
             "keytone": {
                 "name": "Tonalité des touches"
             },
             "preselectlast": {
-                "name": "Préselectionner dernier programme"
+                "name": "Préselectionner le dernier programme"
             },
             "extrapoweroption": {
                 "name": "Puissance supplémentaire"
