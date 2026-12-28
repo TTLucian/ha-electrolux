@@ -80,14 +80,18 @@ jobs:
         run: |
           TAG="v${VERSION}"
           
+          # Release state: "true" (draft), "false" (published) or "missing" (no such release).
+          # --jq avoids piping into grep -q, which is racy under pipefail (SC2337).
+          IS_DRAFT="$(gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null || echo missing)"
+
           # Check for published release
-          if gh release view "$TAG" --json isDraft | grep -q '"isDraft":false'; then
+          if [ "$IS_DRAFT" = "false" ]; then
             echo "Published release $TAG already exists. Skipping."
             exit 0
           fi
 
           # Check if draft exists
-          if gh release view "$TAG" --json isDraft | grep -q '"isDraft":true'; then
+          if [ "$IS_DRAFT" = "true" ]; then
             echo "Updating existing draft release $TAG"
             gh release edit "$TAG" \
               --title "$TITLE" \
